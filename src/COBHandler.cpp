@@ -11,8 +11,8 @@
 
 #include <memory.h>
 #include <fstream>
-#include <boost/scoped_array.hpp>
 #include <limits>
+#include <vector>
 
 template< typename T >
 void
@@ -252,7 +252,7 @@ int
 COB::LoadCOB(std::string filename)
 {
     std::streamoff FileSize;
-    boost::scoped_array< char > Membuffer;
+    std::vector< char > Membuffer;
     char *MemWalker;
 
     //int fhan;
@@ -274,9 +274,9 @@ COB::LoadCOB(std::string filename)
     if (FileSize >= std::numeric_limits< unsigned int >::max())
         return -7;
 
-    Membuffer.reset(new char[static_cast< unsigned int >(FileSize)]);
-    MemWalker = Membuffer.get();
-    InFile.read(Membuffer.get(), FileSize);
+    Membuffer.resize(static_cast< unsigned int >(FileSize));
+    MemWalker = Membuffer.data();
+    InFile.read(Membuffer.data(), FileSize);
     InFile.close();
 
     COB_ChunkHeader CHead;
@@ -298,7 +298,7 @@ COB::LoadCOB(std::string filename)
         return -4; // Endian Fail
 
     while (1) {
-        if (MemWalker - Membuffer.get() >= FileSize)
+        if (MemWalker - Membuffer.data() >= FileSize)
             break; //hit filesize end
 
         memcpy(&CHead, MemWalker, sizeof(COB_ChunkHeader));
@@ -356,14 +356,14 @@ Parse_COBBString(char *&localptr)
     memcpy(&len, localptr, sizeof(short));
     localptr += sizeof(short);
 
-    boost::scoped_array< char > str(new char[len + 1]);
+    std::vector< char > str(len + 1);
 
-    memcpy(str.get(), localptr, len);
+    memcpy(str.data(), localptr, len);
     localptr += len;
 
     str[len] = '\0';
 
-    retval = str.get();
+    retval = str.data();
     return retval;
 }
 

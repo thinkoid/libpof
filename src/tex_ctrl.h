@@ -5,14 +5,13 @@
 #if !defined(_tex_ctrl_h_)
 #define _tex_ctrl_h_
 #include <string>
+#include <vector>
 #include "pcs_file.h"
 #include "FileList.h"
 #include <ostream>
 #include "AsyncProgress.h"
 
 #include <epoxy/gl.h>
-#include <boost/scoped_array.hpp>
-
 // forward dec
 class PCS_Model;
 
@@ -43,10 +42,10 @@ private:
 
     size_t SearchVPs(const FileList &vp_list, std::string directory,
                      std::string &filename, size_t &size,
-                     boost::scoped_array< char > &buffer, std::string &rfname,
+                     std::vector< char > &buffer, std::string &rfname,
                      size_t &curvp, size_t searchpos = 0);
     int SearchAVP(std::string &vp, std::string &filename, size_t &size,
-                  boost::scoped_array< char > &buffer, std::string &rfname,
+                  std::vector< char > &buffer, std::string &rfname,
                   size_t searchpos = 0);
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)

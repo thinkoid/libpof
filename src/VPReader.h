@@ -7,9 +7,9 @@
 #if !defined(_VPREADER_H__)
 #define _VPREADER_H__
 #include <string>
+#include <vector>
 #include "FileList.h"
 #include <memory.h>
-#include <boost/scoped_array.hpp>
 
 struct Read_VPHeader
 {
@@ -73,10 +73,7 @@ public:
 
     size_t NumFiles() { return Files.size(); }
 
-    int
-    LoadFile(int fileno,
-             boost::scoped_array< char >
-                 &membuffer); // reference to a pointer - Data is ALLOCED AT READ
+    int LoadFile(int fileno, std::vector< char > &membuffer);
 
     bool OpenFile(int fileno, std::ifstream &infile);
 

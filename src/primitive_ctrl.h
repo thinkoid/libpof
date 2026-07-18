@@ -6,8 +6,6 @@
 #include "pcs2_CIDs.h"
 #include "suggest.xpm"
 
-#include <boost/scoped_array.hpp>
-
 inline wxString
 get_wx_string(wxStaticText *ctrl)
 {
@@ -741,7 +739,7 @@ public:
     {
         //make the radio buttons
         option.resize(list.size());
-        boost::scoped_array< wxString > choices(new wxString[list.size()]);
+        std::vector< wxString > choices(list.size());
         for (size_t i = 0; i < list.size(); i++) {
             choices[i] = wxString(list[i].title.c_str(), wxConvUTF8);
             option[i] = list[i].data;
@@ -749,7 +747,7 @@ public:
 
         //add it to our controls
         combo_box = new wxRadioBox(this, wxID_ANY, _(""), wxDefaultPosition,
-                                   wxDefaultSize, list.size(), choices.get(), 1,
+                                   wxDefaultSize, list.size(), choices.data(), 1,
                                    wxBORDER_NONE | wxRA_SPECIFY_COLS);
         this->add_control(combo_box, 1, wxEXPAND, 1);
         if (!list.empty()) {

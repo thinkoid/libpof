@@ -10,7 +10,7 @@
 #include "BSPHandler.h"
 #include "pcs_pof_bspfuncs.h"
 
-#include <boost/scoped_ptr.hpp>
+#include <memory>
 
 #include "pcs2.h"
 
@@ -76,7 +76,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         progress->incrementWithMessage(cstringtemp);
 
         //memset((char *)&obj, 0, sizeof(OBJ2)); this is NO LONGER ALLOWED - obj2 now contains an class w/ vtable
-        boost::scoped_ptr< OBJ2 > obj(new OBJ2);
+        auto obj = std::make_unique< OBJ2 >();
         obj->submodel_number = i;
         if (!PMFObj_to_POFObj2(i, *obj, bsp_compiled, header.max_radius)) {
             return 2; // error occured in bsp splitting!
@@ -121,8 +121,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     for (i = 0; i < model_info.size(); i++)
         j += model_info[i].length() + 1;
 
-    boost::scoped_ptr< char > pinf(new char[j]);
-    memset(pinf.get(), 0, j);
+    std::vector< char > pinf(j, '\0');
     j = 0;
 
     for (i = 0; i < model_info.size(); i++) {
@@ -130,10 +129,10 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         sprintf(cstringtemp, "Writing String %d", i);
         progress->incrementWithMessage(cstringtemp);
 
-        strncpy(pinf.get() + j, model_info[i].c_str(), model_info[i].length());
+        strncpy(pinf.data() + j, model_info[i].c_str(), model_info[i].length());
         j += model_info[i].length() + 1;
     }
-    poffile.PINF_Set(pinf.get(), j);
+    poffile.PINF_Set(pinf.data(), j);
 
     if (found)
         model_info.resize(idx); // back down to size

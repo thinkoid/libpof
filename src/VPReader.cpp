@@ -78,23 +78,22 @@ VolitionPackfileReader::FindFile(std::string filename)
 //***********************************************************************************************************************
 
 int
-VolitionPackfileReader::LoadFile(int fileno,
-                                 boost::scoped_array< char > &membuffer)
+VolitionPackfileReader::LoadFile(int fileno, std::vector< char > &membuffer)
 {
     std::ifstream readfile(lfname.c_str(), std::ios::binary);
 
     if (!readfile)
         return -2; //cannot open file
 
-    membuffer.reset(NULL);
+    membuffer.clear();
     if (fileno < 0 || fileno > HeaderData.direntries)
         return -1; // bad index;
 
-    membuffer.reset(new char[Files[fileno].size]);
+    membuffer.resize(Files[fileno].size);
     readfile.seekg(0, std::ios::beg);
     readfile.seekg(Files[fileno].offset, std::ios::beg);
 
-    readfile.read(membuffer.get(), Files[fileno].size);
+    readfile.read(membuffer.data(), Files[fileno].size);
 
     readfile.close();
     return Files[fileno].size;
@@ -136,12 +135,12 @@ VolitionPackfileReader::ReadFromVP(std::string vp, std::string filename,
     VolitionPackfileReader VPR(vp);
     int filenum = VPR.FindFile(filename);
     if (filenum != -1) {
-        boost::scoped_array< char > membuffer;
+        std::vector< char > membuffer;
         VPR.LoadFile(filenum,
                      membuffer); // loadfile allocates the required size of memory
 
         ofstream outfile(destination.c_str(), ios::out | ios::binary);
-        outfile.write(membuffer.get(), VPR.FileSize(filenum));
+        outfile.write(membuffer.data(), VPR.FileSize(filenum));
         outfile.close();
         return true;
     }

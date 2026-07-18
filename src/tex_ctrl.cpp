@@ -291,7 +291,7 @@ TextureControl::LoadTexture(std::string texname,
     size_t curvp;
 
     size_t size;
-    boost::scoped_array< char > buffer;
+    std::vector< char > buffer;
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
     texture_log << "-------- Searching for texture: " << texname << " --------"
@@ -353,7 +353,7 @@ TextureControl::LoadTexture(std::string texname,
         if (img_type == IL_TYPE_UNKNOWN && !found) {
             filenum = FileList::new_search;
             img_type = IL_TYPE_UNKNOWN;
-            buffer.reset(NULL);
+            buffer.clear();
             fname = texname;
             curvp = 0; // curvp is used for resuming search
 
@@ -380,9 +380,9 @@ TextureControl::LoadTexture(std::string texname,
 #endif
                 }
 
-                if (img_type == IL_TYPE_UNKNOWN && buffer.get()) {
+                if (img_type == IL_TYPE_UNKNOWN && !buffer.empty()) {
                     rfname = "";
-                    buffer.reset(NULL);
+                    buffer.clear();
                     fname = texname;
                 }
 
@@ -394,7 +394,7 @@ TextureControl::LoadTexture(std::string texname,
             ilGenImages(1, &ImageName);
             ilBindImage(ImageName);
 
-            if (load(img_type, buffer.get(), (int)size)) {
+            if (load(img_type, buffer.data(), (int)size)) {
                 iluGetImageInfo(&imginfo);
                 iluFlipImage();
                 sz = (imginfo.Width > imginfo.Height) ? imginfo.Width
@@ -412,7 +412,7 @@ TextureControl::LoadTexture(std::string texname,
             }
             ilDeleteImages(1, &ImageName);
 
-            buffer.reset(NULL);
+            buffer.clear();
         }
     }
 
@@ -426,8 +426,8 @@ TextureControl::LoadTexture(std::string texname,
 size_t
 TextureControl::SearchVPs(const FileList &vp_list, std::string directory,
                           std::string &filename, size_t &size,
-                          boost::scoped_array< char > &buffer,
-                          std::string &rfname, size_t &curvp, size_t searchpos)
+                          std::vector< char > &buffer, std::string &rfname,
+                          size_t &curvp, size_t searchpos)
 {
     //FileList vp_list(directory, "*.vp");
     std::string File;
@@ -454,8 +454,8 @@ TextureControl::SearchVPs(const FileList &vp_list, std::string directory,
 
 int
 TextureControl::SearchAVP(std::string &vp, std::string &filename, size_t &size,
-                          boost::scoped_array< char > &buffer,
-                          std::string &rfname, size_t searchpos)
+                          std::vector< char > &buffer, std::string &rfname,
+                          size_t searchpos)
 {
     VolitionPackfileReader VPR(vp);
     int fileno = VPR.FindFileWild(filename + ".*", (int)searchpos);

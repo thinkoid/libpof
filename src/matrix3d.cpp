@@ -1,7 +1,8 @@
 #include "matrix3d.h"
-#include <sstream>
 #include <cassert>
-#include <boost/math/constants/constants.hpp>
+#include <cmath>
+#include <numbers>
+#include <sstream>
 
 matrix::matrix(void)
 {
@@ -58,7 +59,7 @@ matrix::matrix(float angle)
         }
     }
     else {
-        angle = angle * boost::math::constants::pi< float >() / 180;
+        angle = angle * std::numbers::pi_v< float > / 180;
         a2d[1][1] = cos(angle);
         a2d[2][1] = sin(angle);
     }

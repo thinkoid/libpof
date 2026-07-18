@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
-#include <boost/scoped_array.hpp>
+#include <vector>
 
 #include "POFHandler.h"
 
@@ -207,14 +207,14 @@ Parse_BPOFstring(char *&localptr)
     memcpy(&len, localptr, sizeof(int));
     localptr += sizeof(int);
 
-    boost::scoped_array< char > str(new char[len + 1]);
+    std::vector< char > str(len + 1);
 
-    memcpy(str.get(), localptr, len);
+    memcpy(str.data(), localptr, len);
     localptr += len;
 
     str[len] = '\0';
 
-    retval = str.get();
+    retval = str.data();
     return retval;
 }
 
@@ -871,7 +871,7 @@ int
 POF::LoadPOF(std::ifstream &infile)
 {
     char main_buffer[5], secondary_buffer[5];
-    boost::scoped_array< char > dynamic_buffer;
+    std::vector< char > dynamic_buffer;
     int len;
     std::string sig("PSPO");
 
@@ -903,62 +903,62 @@ POF::LoadPOF(std::ifstream &infile)
         infile.read(secondary_buffer, 4);
         memcpy(&len, secondary_buffer, 4);
 
-        dynamic_buffer.reset(new char[len]);
-        infile.read(dynamic_buffer.get(), len);
+        dynamic_buffer.resize(len);
+        infile.read(dynamic_buffer.data(), len);
 
         if (!strncasecmp(main_buffer, "TXTR", 4))
-            Parse_Memory_TXTR(dynamic_buffer.get());
+            Parse_Memory_TXTR(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "HDR2", 4))
-            Parse_Memory_HDR2(dynamic_buffer.get());
+            Parse_Memory_HDR2(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "OBJ2", 4))
-            Parse_Memory_OBJ2(dynamic_buffer.get());
+            Parse_Memory_OBJ2(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "SPCL", 4))
-            Parse_Memory_SPCL(dynamic_buffer.get());
+            Parse_Memory_SPCL(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "GPNT", 4))
-            Parse_Memory_GPNT(dynamic_buffer.get());
+            Parse_Memory_GPNT(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "MPNT", 4))
-            Parse_Memory_MPNT(dynamic_buffer.get());
+            Parse_Memory_MPNT(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "TGUN", 4))
-            Parse_Memory_TGUN(dynamic_buffer.get());
+            Parse_Memory_TGUN(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "TMIS", 4))
-            Parse_Memory_TMIS(dynamic_buffer.get());
+            Parse_Memory_TMIS(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "DOCK", 4))
-            Parse_Memory_DOCK(dynamic_buffer.get());
+            Parse_Memory_DOCK(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "FUEL", 4))
-            Parse_Memory_FUEL(dynamic_buffer.get());
+            Parse_Memory_FUEL(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "SHLD", 4))
-            Parse_Memory_SHLD(dynamic_buffer.get());
+            Parse_Memory_SHLD(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "EYE ", 4))
-            Parse_Memory_EYE(dynamic_buffer.get());
+            Parse_Memory_EYE(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "ACEN", 4))
-            Parse_Memory_ACEN(dynamic_buffer.get());
+            Parse_Memory_ACEN(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "INSG", 4))
-            Parse_Memory_INSG(dynamic_buffer.get());
+            Parse_Memory_INSG(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "PATH", 4))
-            Parse_Memory_PATH(dynamic_buffer.get());
+            Parse_Memory_PATH(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "GLOW", 4))
-            Parse_Memory_GLOW(dynamic_buffer.get());
+            Parse_Memory_GLOW(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "SLDC", 4))
-            Parse_Memory_SLDC(dynamic_buffer.get());
+            Parse_Memory_SLDC(dynamic_buffer.data());
 
         else if (!strncasecmp(main_buffer, "PINF ", 4))
-            Parse_Memory_PINF(dynamic_buffer.get(), len);
+            Parse_Memory_PINF(dynamic_buffer.data(), len);
 
         // if it's not recognized it's simply skipped
     }

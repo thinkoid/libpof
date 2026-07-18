@@ -4,7 +4,7 @@ project(
     version: '2.1',
     meson_version: '>=1.1.0',
     default_options: [
-        'cpp_std=c++14',
+        'cpp_std=c++23',
         'warning_level=1',
     ],
 )
@@ -62,7 +62,6 @@ pcs2_sources = files(
 )
 
 pcs2_dependencies = [
-    dependency('boost', version: '>=1.72.0'),
     dependency('epoxy'),
     dependency('gl'),
     dependency('glu'),

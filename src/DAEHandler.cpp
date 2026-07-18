@@ -7,13 +7,23 @@
 #include <iomanip>
 #include <limits>
 #include <map>
+#include <string_view>
 #include <unordered_map>
-#include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
+#include "ascii_case.h"
 
 #undef max
 
 using namespace std;
+
+namespace {
+
+bool
+text_equals(std::string_view lhs, std::string_view rhs)
+{
+    return lhs == rhs;
+}
+
+} // namespace
 
 namespace std {
 template<>
@@ -117,7 +127,7 @@ find_helper(pugi::xml_node parent)
 {
     pugi::xml_node helper_parent;
     for (auto helper : parent.children("node")) {
-        if (boost::algorithm::istarts_with(get_name(helper), "helper")) {
+        if (ascii_istarts_with(get_name(helper), "helper")) {
             return helper;
         }
     }
@@ -138,10 +148,10 @@ DAEHandler::DAEHandler(string filename_in, PCS_Model *model_in,
 
     pugi::xml_node temp = find_node(root, "up_axis");
     if (temp) {
-        if (boost::algorithm::equals(temp.child_value(), "X_UP")) {
+        if (text_equals(temp.child_value(), "X_UP")) {
             up_axis = 0;
         }
-        else if (boost::algorithm::equals(temp.child_value(), "Y_UP")) {
+        else if (text_equals(temp.child_value(), "Y_UP")) {
             up_axis = 1;
             front = { 0, 0, 1 };
             up = { 0, 1, 0 };
@@ -177,34 +187,34 @@ DAEHandler::populate(void)
     for (auto helper : scene.children("node")) {
         name = get_name(helper);
         progress->incrementWithMessage("Processing " + name);
-        if (boost::algorithm::istarts_with(name, "subsystem")) {
+        if (ascii_istarts_with(name, "subsystem")) {
             subsystem_handler(helper, true);
         }
-        else if (boost::algorithm::istarts_with(name, "special")) {
+        else if (ascii_istarts_with(name, "special")) {
             subsystem_handler(helper, false);
         }
-        else if (boost::algorithm::istarts_with(name, "shield")) {
+        else if (ascii_istarts_with(name, "shield")) {
             shield_handler(helper);
         }
-        else if (boost::algorithm::istarts_with(name, "thrusters")) {
+        else if (ascii_istarts_with(name, "thrusters")) {
             process_thrusters(helper, {}, {}, {});
         }
-        else if (boost::algorithm::istarts_with(name, "insigLOD")) {
+        else if (ascii_istarts_with(name, "insigLOD")) {
             process_insignia(helper);
         }
-        else if (boost::algorithm::istarts_with(name, "debris")) {
+        else if (ascii_istarts_with(name, "debris")) {
             debris[name] = helper;
         }
-        else if (boost::algorithm::istarts_with(name, "dockpoint")) {
+        else if (ascii_istarts_with(name, "dockpoint")) {
             process_dockpoint(helper);
         }
-        else if (boost::algorithm::istarts_with(name, "bay")) {
+        else if (ascii_istarts_with(name, "bay")) {
             process_path(helper, "", {}, {});
         }
-        else if (boost::algorithm::istarts_with(name, "detail")) {
+        else if (ascii_istarts_with(name, "detail")) {
             detail[name] = helper;
         }
-        else if (boost::algorithm::istarts_with(name, "eyepoint")) {
+        else if (ascii_istarts_with(name, "eyepoint")) {
             unsigned int eye;
             if (name.length() > strlen("eyepoint")) {
                 eye = atoi(name.substr(strlen("eyepoint"), 2).c_str()) - 1;
@@ -217,7 +227,7 @@ DAEHandler::populate(void)
             }
             eyes[eye] = process_eyepoint(helper);
         }
-        else if (boost::algorithm::istarts_with(name, "gunbank")) {
+        else if (ascii_istarts_with(name, "gunbank")) {
             unsigned int bank;
             if (name.length() > strlen("gunbank")) {
                 bank = atoi(name.substr(strlen("gunbank"), 2).c_str()) - 1;
@@ -230,7 +240,7 @@ DAEHandler::populate(void)
             }
             guns[bank] = process_gunbank(helper, 0);
         }
-        else if (boost::algorithm::istarts_with(name, "missilebank")) {
+        else if (ascii_istarts_with(name, "missilebank")) {
             unsigned int bank;
             if (name.length() > strlen("missilebank")) {
                 bank = atoi(name.substr(strlen("missilebank"), 2).c_str()) - 1;
@@ -243,16 +253,16 @@ DAEHandler::populate(void)
             }
             missiles[bank] = process_gunbank(helper, 1);
         }
-        else if (boost::algorithm::istarts_with(name, "mass")) {
+        else if (ascii_istarts_with(name, "mass")) {
             process_mass(helper);
         }
-        else if (boost::algorithm::istarts_with(name, "moi")) {
+        else if (ascii_istarts_with(name, "moi")) {
             process_moment_of_inertia(helper);
         }
-        else if (boost::algorithm::istarts_with(name, "com")) {
+        else if (ascii_istarts_with(name, "com")) {
             model->SetCenterOfMass(get_translation(helper));
         }
-        else if (boost::algorithm::istarts_with(name, "acen")) {
+        else if (ascii_istarts_with(name, "acen")) {
             model->SetAutoCenter(get_translation(helper));
         }
     }
@@ -271,8 +281,7 @@ DAEHandler::populate(void)
     int num_guns = guns.size();
     guns.resize(guns.size() + missiles.size());
     for (unsigned int i = 0; i < missiles.size(); i++) {
-        progress->incrementWithMessage("Finalising gun " +
-                                       boost::lexical_cast< std::string >(i));
+        progress->incrementWithMessage("Finalising gun " + std::to_string(i));
         guns[i + num_guns] = missiles[i];
     }
     model->set_weapons(guns);
@@ -373,9 +382,8 @@ DAEHandler::process_subobj(const pugi::xml_node &element, int parent,
     pugi::xml_node sobj_helpers;
     std::map< std::string, pugi::xml_node > subobj_map;
     for (auto subobj_node : element.children()) {
-        if (boost::algorithm::equals(subobj_node.name(), "node")) {
-            if (!boost::algorithm::istarts_with(get_name(subobj_node),
-                                                "helper")) {
+        if (text_equals(subobj_node.name(), "node")) {
+            if (!ascii_istarts_with(get_name(subobj_node), "helper")) {
                 if (!strstr(get_name(subobj_node).c_str(), "-trans")) {
                     subobj_map[get_name(subobj_node)] = subobj_node;
                 }
@@ -384,7 +392,7 @@ DAEHandler::process_subobj(const pugi::xml_node &element, int parent,
                 sobj_helpers = subobj_node;
             }
         }
-        else if (boost::algorithm::equals(subobj_node.name(), "extra")) {
+        else if (text_equals(subobj_node.name(), "extra")) {
             pugi::xml_node props = find_node(subobj_node, "user_properties");
             if (props) {
                 subobj->properties = props.child_value();
@@ -408,7 +416,7 @@ DAEHandler::process_dockpoint(pugi::xml_node &dockpoint_helper)
     pcs_dock_point *dockpoint = &model->Dock(model->GetDockingCount() - 1);
     pcs_hardpoint temp;
     for (auto helper : dockpoint_helper.children("node")) {
-        if (!boost::algorithm::istarts_with(get_name(helper), "helper")) {
+        if (!ascii_istarts_with(get_name(helper), "helper")) {
             temp.norm = fix_axes(up, get_rotation(helper));
             temp.point = get_translation(helper);
             dockpoint->dockpoints.push_back(temp);
@@ -478,48 +486,48 @@ DAEHandler::process_sobj_helpers(pugi::xml_node &element, int current_sobj_id,
                                            model);
     for (auto helper : element.children("node")) {
         // better check for custom properties first
-        if (boost::algorithm::istarts_with(get_name(helper), "properties")) {
+        if (ascii_istarts_with(get_name(helper), "properties")) {
             process_properties(helper, &model->SOBJ(current_sobj_id).properties);
         }
     }
     for (auto helper : element.children("node")) {
         std::string name = get_name(helper);
-        if (boost::algorithm::istarts_with(name, "thrusters")) {
+        if (ascii_istarts_with(name, "thrusters")) {
             process_thrusters(helper, model->SOBJ(current_sobj_id).name,
                               rotation_matrix, offset);
         }
-        else if (boost::algorithm::istarts_with(name, "multifirepoints")) {
+        else if (ascii_istarts_with(name, "multifirepoints")) {
             process_firepoints(helper, parent_sobj_id, current_sobj_id,
                                rotation_matrix);
         }
-        else if (boost::algorithm::istarts_with(name, "firepoints")) {
+        else if (ascii_istarts_with(name, "firepoints")) {
             process_firepoints(helper, current_sobj_id, current_sobj_id,
                                rotation_matrix);
         }
-        else if (boost::algorithm::istarts_with(name, "glowbank")) {
+        else if (ascii_istarts_with(name, "glowbank")) {
             process_glowpoints(helper, current_sobj_id, rotation_matrix, offset);
         }
-        else if (boost::algorithm::istarts_with(name, "bay")) {
+        else if (ascii_istarts_with(name, "bay")) {
             process_path(helper, model->SOBJ(current_sobj_id).name,
                          rotation_matrix, offset);
         }
-        else if (boost::algorithm::istarts_with(name, "path")) {
+        else if (ascii_istarts_with(name, "path")) {
             process_path(helper, model->SOBJ(current_sobj_id).name,
                          rotation_matrix, offset);
         }
-        else if (boost::algorithm::istarts_with(name, "vec")) {
+        else if (ascii_istarts_with(name, "vec")) {
             process_sobj_vec(helper, rotation_matrix,
                              &model->SOBJ(current_sobj_id).properties);
         }
-        else if (boost::algorithm::istarts_with(name, "rotate-nospeed")) {
+        else if (ascii_istarts_with(name, "rotate-nospeed")) {
             process_sobj_rotate(helper, rotation_matrix,
                                 &model->SOBJ(current_sobj_id), false);
         }
-        else if (boost::algorithm::istarts_with(name, "rotate")) {
+        else if (ascii_istarts_with(name, "rotate")) {
             process_sobj_rotate(helper, rotation_matrix,
                                 &model->SOBJ(current_sobj_id));
         }
-        else if (boost::algorithm::istarts_with(name, "eyepoint")) {
+        else if (ascii_istarts_with(name, "eyepoint")) {
             unsigned int eye;
             if (name.length() > strlen("eyepoint")) {
                 eye = atoi(name.substr(strlen("eyepoint"), 2).c_str()) - 1;
@@ -546,18 +554,18 @@ DAEHandler::process_special_helpers(pugi::xml_node &element, pcs_special *specia
     vector3d offset = special->point;
     for (auto helper : helper_parent.children("node")) {
         // better check for custom properties first
-        if (boost::algorithm::istarts_with(get_name(helper), "properties")) {
+        if (ascii_istarts_with(get_name(helper), "properties")) {
             process_properties(helper, &special->properties);
         }
     }
     for (auto helper : helper_parent.children("node")) {
-        if (boost::algorithm::istarts_with(get_name(helper), "thrusters")) {
+        if (ascii_istarts_with(get_name(helper), "thrusters")) {
             process_thrusters(helper, special->name, rotation, offset);
         }
-        else if (boost::algorithm::istarts_with(get_name(helper), "bay")) {
+        else if (ascii_istarts_with(get_name(helper), "bay")) {
             process_path(helper, special->name, rotation, offset);
         }
-        else if (boost::algorithm::istarts_with(get_name(helper), "path")) {
+        else if (ascii_istarts_with(get_name(helper), "path")) {
             process_path(helper, special->name, rotation, offset);
         }
     }
@@ -579,12 +587,12 @@ DAEHandler::process_dock_helpers(pugi::xml_node &element,
     vector3d offset = {};
     for (auto helper : helper_parent.children("node")) {
         // better check for custom properties first
-        if (boost::algorithm::istarts_with(get_name(helper), "properties")) {
+        if (ascii_istarts_with(get_name(helper), "properties")) {
             process_properties(helper, &dockpoint->properties);
         }
     }
     for (auto helper : helper_parent.children("node")) {
-        if (boost::algorithm::istarts_with(get_name(helper), "path")) {
+        if (ascii_istarts_with(get_name(helper), "path")) {
             process_path(helper, "", {}, offset, dockpoint);
         }
     }
@@ -767,8 +775,8 @@ DAEHandler::process_glowpoints(pugi::xml_node &element, int parent,
     glowbank.obj_parent = parent;
     pcs_thrust_glow glow;
     for (auto glow_node : element.children()) {
-        if (boost::algorithm::equals(glow_node.name(), "node")) {
-            if (boost::algorithm::istarts_with(get_name(glow_node), "helper")) {
+        if (text_equals(glow_node.name(), "node")) {
+            if (ascii_istarts_with(get_name(glow_node), "helper")) {
                 process_properties(glow_node.child("node"), &glowbank.properties);
             }
             else {
@@ -778,7 +786,7 @@ DAEHandler::process_glowpoints(pugi::xml_node &element, int parent,
                 glowbank.lights.push_back(glow);
             }
         }
-        else if (boost::algorithm::equals(glow_node.name(), "extra")) {
+        else if (text_equals(glow_node.name(), "extra")) {
             pugi::xml_node props = find_node(glow_node, "user_properties");
             if (props) {
                 glowbank.properties = props.child_value();
@@ -803,23 +811,19 @@ DAEHandler::process_glowpoints_properties(pcs_glow_array &glowbank)
             size_t offset = temp.find_first_of("=");
             if (offset != string::npos) {
                 int value = atoi(temp.substr(offset + 1).c_str());
-                if (boost::algorithm::iequals(temp.substr(0, offset), "type")) {
+                if (ascii_iequals(temp.substr(0, offset), "type")) {
                     glowbank.type = value;
                 }
-                else if (boost::algorithm::iequals(temp.substr(0, offset),
-                                                   "on")) {
+                else if (ascii_iequals(temp.substr(0, offset), "on")) {
                     glowbank.on_time = value;
                 }
-                else if (boost::algorithm::iequals(temp.substr(0, offset),
-                                                   "off")) {
+                else if (ascii_iequals(temp.substr(0, offset), "off")) {
                     glowbank.off_time = value;
                 }
-                else if (boost::algorithm::iequals(temp.substr(0, offset),
-                                                   "displacement")) {
+                else if (ascii_iequals(temp.substr(0, offset), "displacement")) {
                     glowbank.disp_time = value;
                 }
-                else if (boost::algorithm::iequals(temp.substr(0, offset),
-                                                   "lod")) {
+                else if (ascii_iequals(temp.substr(0, offset), "lod")) {
                     glowbank.LOD = value;
                 }
             }
@@ -1364,35 +1368,33 @@ DAEInputs::DAEInputs(pugi::xml_node &element)
     int uv_set_id = std::numeric_limits< int >::max();
     pugi::xml_node mesh = element.parent();
     for (auto poly_bit : element.children()) {
-        if (boost::algorithm::equals(poly_bit.attribute("semantic").value(),
-                                     "VERTEX")) {
+        if (text_equals(poly_bit.attribute("semantic").value(), "VERTEX")) {
             vert_offset = atoi(poly_bit.attribute("offset").value());
             max_offset = max(max_offset, vert_offset);
             pugi::xml_node vertices = mesh.child("vertices");
             for (auto vertex : vertices.children()) {
-                if (boost::algorithm::equals(vertex.attribute("semantic").value(),
-                                             "POSITION")) {
+                if (text_equals(vertex.attribute("semantic").value(),
+                                "POSITION")) {
                     pos_offset = vert_offset;
                     pos = DAEVectorInput(mesh.find_child_by_attribute(
                         "id", &vertex.attribute("source").value()[1]));
                 }
-                else if (boost::algorithm::equals(
-                             vertex.attribute("semantic").value(), "NORMAL")) {
+                else if (text_equals(vertex.attribute("semantic").value(),
+                                     "NORMAL")) {
                     norm_offset = vert_offset;
                     norm = DAEVectorInput(mesh.find_child_by_attribute(
                         "id", &vertex.attribute("source").value()[1]));
                 }
             }
         }
-        else if (boost::algorithm::equals(poly_bit.attribute("semantic").value(),
-                                          "NORMAL")) {
+        else if (text_equals(poly_bit.attribute("semantic").value(), "NORMAL")) {
             norm_offset = atoi(poly_bit.attribute("offset").value());
             max_offset = max(max_offset, norm_offset);
             norm = DAEVectorInput(mesh.find_child_by_attribute(
                 "id", &poly_bit.attribute("source").value()[1]));
         }
-        else if (boost::algorithm::equals(poly_bit.attribute("semantic").value(),
-                                          "TEXCOORD")) {
+        else if (text_equals(poly_bit.attribute("semantic").value(),
+                             "TEXCOORD")) {
             int current_offset = atoi(poly_bit.attribute("offset").value());
             max_offset = max(max_offset, current_offset);
             if (poly_bit.attribute("set")) {
@@ -1473,13 +1475,13 @@ DAEHandler::get_rotation(const pugi::xml_node &element, matrix old)
     matrix rot;
     matrix base;
     for (auto child : element.children()) {
-        if (boost::algorithm::equals(child.name(), "rotate")) {
+        if (text_equals(child.name(), "rotate")) {
             auto temp = parse_float_array(child.child_value(), 4);
             rot = matrix(temp[3]);
             base = matrix(vector3d(temp[0], temp[1], temp[2]));
             old = old % base.invert() % rot % base;
         }
-        else if (boost::algorithm::equals(child.name(), "scale")) {
+        else if (text_equals(child.name(), "scale")) {
             auto temp = parse_float_array(child.child_value(), 3);
             base = {};
             for (int j = 0; j < 3; j++) {
@@ -1487,7 +1489,7 @@ DAEHandler::get_rotation(const pugi::xml_node &element, matrix old)
             }
             old = old % base;
         }
-        else if (boost::algorithm::equals(child.name(), "matrix")) {
+        else if (text_equals(child.name(), "matrix")) {
             auto temp = parse_float_array(child.child_value(), 16);
             rot = matrix(&temp);
             old = old % rot;
@@ -2084,7 +2086,7 @@ DAESaver::add_thrusters()
         thruster = &model->Thruster(i);
         engine_name = thruster->properties;
         if (!engine_name.empty() &&
-            boost::algorithm::istarts_with(engine_name, "$engine_subsystem=")) {
+            ascii_istarts_with(engine_name, "$engine_subsystem=")) {
             engine_name = engine_name.substr(engine_name.find("="));
             helper = find_subsystem(engine_name, offset, scale_vec);
         }
@@ -2585,7 +2587,7 @@ DAESaver::add_helper(pugi::xml_node &element, string properties)
                 temp.str(result.c_str());
                 while (!temp.eof()) {
                     temp >> properti;
-                    if (boost::algorithm::iequals(properti, previous)) {
+                    if (ascii_iequals(properti, previous)) {
                         add_property(props, properti.c_str());
                     }
                     previous = properti;
@@ -2619,7 +2621,7 @@ DAESaver::find_subsystem(string name, vector3d &offset, vector3d &scale)
     offset = { 0, 0, 0 };
     scale = { 1, 1, 1 };
     for (unsigned int i = 0; i < subobjs.size(); i++) {
-        if (boost::algorithm::iequals(model->SOBJ(i).name, name)) {
+        if (ascii_iequals(model->SOBJ(i).name, name)) {
             offset = relative_to_absolute({ 0, 0, 0 }, &model->SOBJ(i),
                                           model_subobjs);
             answer = subobjs[i];
@@ -2628,7 +2630,7 @@ DAESaver::find_subsystem(string name, vector3d &offset, vector3d &scale)
     }
     if (!answer) {
         for (int i = 0; i < model->GetSpecialCount(); i++) {
-            if (boost::algorithm::iequals(model->Special(i).name, name)) {
+            if (ascii_iequals(model->Special(i).name, name)) {
                 offset = model->Special(i).point;
                 scale = radius_to_scale(model->Special(i).radius);
                 answer = specials[i];
@@ -2644,7 +2646,7 @@ DAESaver::find_subsystem(string name, vector3d &offset, vector3d &scale)
             name.erase(0, 1);
         }
         for (unsigned int i = 0; i < subobjs.size(); i++) {
-            if (boost::algorithm::iequals(model->SOBJ(i).name, name)) {
+            if (ascii_iequals(model->SOBJ(i).name, name)) {
                 offset = relative_to_absolute({ 0, 0, 0 }, &model->SOBJ(i),
                                               model_subobjs);
                 answer = subobjs[i];
@@ -2653,7 +2655,7 @@ DAESaver::find_subsystem(string name, vector3d &offset, vector3d &scale)
         }
         if (!answer) {
             for (int i = 0; i < model->GetSpecialCount(); i++) {
-                if (boost::algorithm::iequals(model->Special(i).name, name)) {
+                if (ascii_iequals(model->Special(i).name, name)) {
                     offset = model->Special(i).point;
                     scale = radius_to_scale(model->Special(i).radius);
                     answer = specials[i];
