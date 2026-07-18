@@ -121,7 +121,7 @@ add_subdirectory(fmt)
 add_executable(pcs2 ${EXE_GUI_TYPE} ${PCS2_SOURCES} ${PCS2_HEADERS} ${COMPAT_FILES} ${RESOURCES})
 target_include_directories(pcs2 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/pugixml")
 target_include_directories(pcs2 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../res")
-target_compile_features(pcs2 PRIVATE cxx_auto_type)
+target_compile_features(pcs2 PRIVATE cxx_std_14)
 
 target_link_libraries(pcs2 PRIVATE compiler platform fmt)
 
@@ -138,7 +138,7 @@ if(WIN32)
 
 	set(Boost_USE_STATIC_RUNTIME    OFF)
 endif()
-find_package(Boost 1.72.0 REQUIRED COMPONENTS system filesystem regex)
+find_package(Boost 1.72.0 REQUIRED COMPONENTS regex)
 
 target_link_libraries(pcs2 PRIVATE ${Boost_LIBRARIES})
 target_include_directories(pcs2 PRIVATE ${Boost_INCLUDE_DIRS})
@@ -146,9 +146,8 @@ target_include_directories(pcs2 PRIVATE ${Boost_INCLUDE_DIRS})
 
 find_package(DevIL REQUIRED)
 
-target_link_libraries(pcs2 PRIVATE ${IL_LIBRARIES} ${ILU_LIBRARIES} ${ILUT_LIBRARIES})
+target_link_libraries(pcs2 PRIVATE ${IL_LIBRARIES} ${ILU_LIBRARIES})
 target_include_directories(pcs2 PRIVATE ${IL_INCLUDE_DIR}/..)
-target_compile_definitions(pcs2 PRIVATE ILUT_USE_OPENGL)
 
 if(WIN32)
 else()

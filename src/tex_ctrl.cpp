@@ -145,7 +145,6 @@
 #include "VPReader.h"
 #include <IL/il.h>
 #include <IL/ilu.h>
-#include <IL/ilut.h>
 #include <fstream>
 #include "pcs2.h"
 #include "main_panel.h"
@@ -188,6 +187,29 @@ try{
 }
 #endif
 }
+
+static GLuint bind_current_image()
+{
+	if (ilConvertImage(IL_RGBA, IL_UNSIGNED_BYTE) == IL_FALSE)
+		return 0;
+
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexImage2D(GL_TEXTURE_2D,
+	             0,
+	             GL_RGBA,
+	             ilGetInteger(IL_IMAGE_WIDTH),
+	             ilGetInteger(IL_IMAGE_HEIGHT),
+	             0,
+	             GL_RGBA,
+	             GL_UNSIGNED_BYTE,
+	             ilGetData());
+
+	return texture;
+}
 // ****************************************************************************************************************
 // Texture Control code members
 // ****************************************************************************************************************
@@ -220,7 +242,6 @@ void TextureControl::LoadTextures(PCS_Model &pf, std::vector<std::string> &paths
 	textures.resize(pf.GetTexturesCount());
 	texturenames.resize(pf.GetTexturesCount());
 
-	ilutRenderer(ILUT_OPENGL); // call this here to make sure it's called AFTER openGL init
 	//int RetVal;
 
 
@@ -238,7 +259,7 @@ void TextureControl::LoadTextures(PCS_Model &pf, std::vector<std::string> &paths
 		iluFlipImage();
 		float sz = (imginfo.Width > imginfo.Height)?imginfo.Width:imginfo.Height;
 		iluScale(sz, sz, imginfo.Depth);
-		ilutGLBindTexImage();
+		bind_current_image();
 	}
 	ilDeleteImages(1, &ImageName);
 
@@ -547,7 +568,7 @@ GLuint TextureControl::LoadTexture(std::string texname,
 				iluFlipImage();
 				sz = (imginfo.Width > imginfo.Height)?imginfo.Width:imginfo.Height;
 				iluScale(sz, sz, imginfo.Depth);
-				texId = ilutGLBindTexImage();
+				texId = bind_current_image();
 
 				//write file to disk for debug purposes
 				//ofstream out(fname.c_str());
@@ -638,7 +659,7 @@ GLuint LoadFile(std::string Filename)
 		sz = (imginfo.Width > imginfo.Height)?imginfo.Width:imginfo.Height;
 		iluScale(sz, sz, imginfo.Depth);
 
-		OpenGL_TextureID = ilutGLBindTexImage();					// Send the Image to OpenGL
+		OpenGL_TextureID = bind_current_image();					// Send the Image to OpenGL
 	}
 	//else
 	//f	TexNum = ilGetError();				// just some test shiat
