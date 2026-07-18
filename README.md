@@ -1,6 +1,18 @@
 # POF Constructor Suite 2.1 - Official Release
 ==================================================
 
+## Building
+
+PCS2 uses Meson and Ninja:
+
+```sh
+meson setup build
+ninja -C build
+```
+
+The build requires wxWidgets, OpenGL and GLU, Boost.Regex, DevIL with ILU,
+and SDL 1.2 on Unix-like systems.
+
 Contents:
 1. Changes from 1.x
 2. What is PMF?
