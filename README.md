@@ -10,8 +10,8 @@ meson setup build
 ninja -C build
 ```
 
-The Linux build requires wxWidgets, OpenGL and GLU, Boost.Regex, DevIL with
-ILU, and pugixml.
+The Linux build requires wxWidgets, OpenGL and GLU, the Boost headers, DevIL
+with ILU, and pugixml.
 
 Contents:
 1. Changes from 1.x

@@ -8,7 +8,6 @@
 #include <limits>
 #include <map>
 #include <unordered_map>
-#include <boost/regex.hpp>
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 
@@ -832,10 +831,17 @@ DAEHandler::process_glowpoints_properties(pcs_glow_array &glowbank)
 string
 strip_texture(string name)
 {
-    boost::regex re("([^/\\\\]+?)(?:\\.[^./\\\\]+)?$");
-    return boost::regex_replace(name, re, "$1",
-                                boost::regex_constants::format_no_copy |
-                                    boost::regex_constants::format_first_only);
+    const auto separator = name.find_last_of("/\\\\");
+    if (separator != string::npos) {
+        name.erase(0, separator + 1);
+    }
+
+    const auto extension = name.find_last_of('.');
+    if (extension != string::npos && extension != 0 &&
+        extension + 1 < name.size()) {
+        name.erase(extension);
+    }
+    return name;
 }
 
 int

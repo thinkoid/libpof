@@ -63,7 +63,7 @@ pcs2_sources = files(
 )
 
 pcs2_dependencies = [
-    dependency('boost', modules: 'regex', version: '>=1.72.0'),
+    dependency('boost', version: '>=1.72.0'),
     dependency('gl'),
     dependency('glu'),
     dependency('ILU'),
