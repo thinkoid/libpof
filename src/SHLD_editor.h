@@ -26,9 +26,9 @@ public:
     void set_value(const std::vector< pcs_shield_triangle > &t)
     {
         data = t;
-        info->set_value(fmt::sprintf(
-            "Editing of shield data is currently unavailable\nshield has %zu faces",
-            data.size()));
+        info->set_value(
+            "Editing of shield data is currently unavailable\nshield has " +
+            std::to_string(data.size()) + " faces");
     }
 
     //return's the control's value

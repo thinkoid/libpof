@@ -1,5 +1,8 @@
 #pragma once
 
+#include <iomanip>
+#include <sstream>
+
 #include "model_editor_ctrl.h"
 #include "array_ctrl.h"
 
@@ -179,9 +182,10 @@ public:
                                 ? data.max_bounding_override
                                 : data.max_bounding;
         vector3d size = max_box - min_box;
-        hinfo->set_value(fmt::sprintf("H: %0.2f, W: %0.2f, D: %0.2f",
-                                      std::fabs(size.y), std::fabs(size.x),
-                                      std::fabs(size.z)));
+        std::ostringstream info;
+        info << std::fixed << std::setprecision(2) << "H: " << std::fabs(size.y)
+             << ", W: " << std::fabs(size.x) << ", D: " << std::fabs(size.z);
+        hinfo->set_value(info.str());
     }
 
     //applies the data in the control to the model

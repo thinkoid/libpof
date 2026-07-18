@@ -11,7 +11,7 @@ ninja -C build
 ```
 
 The Linux build requires wxWidgets, OpenGL and GLU, Boost.Regex, DevIL with
-ILU, and SDL 1.2.
+ILU, pugixml, and SDL 1.2.
 
 Contents:
 1. Changes from 1.x

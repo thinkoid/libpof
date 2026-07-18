@@ -26,22 +26,6 @@ cpp_args = cpp.get_supported_arguments(
     '-fext-numeric-literals',
 )
 
-fmt = static_library(
-    'fmt',
-    files(
-        'src/fmt/fmt/format.cc',
-        'src/fmt/fmt/ostream.cc',
-        'src/fmt/fmt/posix.cc',
-    ),
-    include_directories: include_directories('src/fmt'),
-    cpp_args: cpp.get_supported_arguments('-Wno-unused-function'),
-)
-
-fmt_dependency = declare_dependency(
-    link_with: fmt,
-    include_directories: include_directories('src/fmt'),
-)
-
 pcs2_sources = files(
     'src/AsyncProgress.cpp',
     'src/BSPDataStructs.cpp',
@@ -83,19 +67,19 @@ pcs2_dependencies = [
     dependency('gl'),
     dependency('glu'),
     dependency('ILU'),
+    dependency('pugixml'),
     dependency('sdl'),
     dependency(
         'wxwidgets',
         modules: ['core', 'base', 'gl', 'adv'],
         version: '>=3.0.5',
     ),
-    fmt_dependency,
 ]
 
 executable(
     'pcs2',
     pcs2_sources,
-    include_directories: include_directories('src', 'src/pugixml', 'res'),
+    include_directories: include_directories('src', 'res'),
     dependencies: pcs2_dependencies,
     cpp_args: cpp_args,
     install: true,

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <iomanip>
+#include <sstream>
 #include <unordered_set>
 #include <wx/event.h>
 
@@ -244,22 +246,23 @@ public:
                                 ? data.bounding_box_max_point_override
                                 : data.bounding_box_max_point;
         vector3d size = max_box - min_box;
-        std::string info(fmt::sprintf(
-            "Poly Count:       %zu\nChild Poly Count: %zu\nTotal:            %zu\n",
-            data.polygons.size(), model.get_child_subobj_poly_count(sobj_num),
-            data.polygons.size() + model.get_child_subobj_poly_count(sobj_num)));
-        info += fmt::sprintf("Vertices: %zu\n", count_vertices());
-        info += fmt::sprintf("Normals: %zu\n", count_normals());
-        info += fmt::sprintf(
-            "H: %0.2f, W: %0.2f, D: %0.2f\nParent submodel:  ", std::fabs(size.y),
-            std::fabs(size.x), std::fabs(size.z));
+        const auto child_polygons = model.get_child_subobj_poly_count(sobj_num);
+        std::ostringstream stream;
+        stream << "Poly Count:       " << data.polygons.size()
+               << "\nChild Poly Count: " << child_polygons
+               << "\nTotal:            " << data.polygons.size() + child_polygons
+               << "\nVertices: " << count_vertices()
+               << "\nNormals: " << count_normals() << '\n'
+               << std::fixed << std::setprecision(2) << "H: " << std::fabs(size.y)
+               << ", W: " << std::fabs(size.x) << ", D: " << std::fabs(size.z)
+               << "\nParent submodel:  ";
         if (data.parent_sobj > -1) {
-            info += model.SOBJ(data.parent_sobj).name.c_str();
+            stream << model.SOBJ(data.parent_sobj).name;
         }
         else {
-            info += "*NONE*";
+            stream << "*NONE*";
         }
-        sobj_info->set_value(info);
+        sobj_info->set_value(stream.str());
     }
 
     //applies the data in the control to the model
