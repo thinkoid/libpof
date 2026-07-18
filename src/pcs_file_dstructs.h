@@ -151,7 +151,7 @@ struct pcs_polygon
     int texture_id;
     vector3d norm;
 
-    // this variable is NOT saved to disk - Kazan 6/27/2007
+    // This derived value is not saved to disk.
     vector3d centeroid;
 
     void Read(std::istream &in, int ver);

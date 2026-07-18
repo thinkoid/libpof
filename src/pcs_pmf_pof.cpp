@@ -519,9 +519,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
 
     can_bsp_cache = false;
     for (i = 0; i < model_info.size(); i++) {
-        if ( //strstr(model_info[i].c_str(), "BSPGEN") || // Volition's Compiler - caching revoked 2008-02-11 by Kazan because cannot gaurantee that tagged models actually game from V's compiler
-            //strstr(model_info[i].c_str(), "POF-CS Compiler v1.3.4") ||  // removed PCS1 from recognized cacheable list 2008-01-10 - Kazan
-            strstr(model_info[i].c_str(), PCS2_COMP_VERSION.mb_str())) {
+        if (strstr(model_info[i].c_str(), PCS2_COMP_VERSION.mb_str())) {
             can_bsp_cache = true;
             break;
         }

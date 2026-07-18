@@ -14,31 +14,6 @@
 
 #include "POFHandler.h"
 
-//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-// Notes: 1/18/2001
-// Complete [X]: Need to Finished up FUEL and DOCK structures
-// Complete [*]: [most] Array resizing functions need to be updated to the more efficient way i realized while writing the program
-// Complete [X]: Need to Finish up Parse_Memory_XXXX functions
-// Complete [X]: Need to write file output function
-
-// Notes: 1/26/2001
-// Correct a few mistakes in the SavePOF() function
-
-// Notes:11/16/2001
-// Moved Notes to top of file
-
-// Notes: 11/17/2001
-// Array resizing optimized, found some memory leaks in it too
-
-// Notes: 07/18/2002
-// Complete [!]: Search and destroy memory leaks created by destroing (pof)strings without remembering to first delete[] string.str
-// Added Parse_Memory_GLOW function and added all of GLOW chunk's functions
-
-// Notes: 10/18/2007
-// Replaced all instances of POFstring with std::string
-
-//**********************************************************************************************************************
-
 template< typename T >
 void
 write_to_file(std::ostream &out, const T &value)
