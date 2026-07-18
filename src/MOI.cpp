@@ -63,7 +63,6 @@ calc_under_tri(vector3d tri[3], int res)
     vector3d pcenter = AverageVectors(3, tri);
 
     MOI ret;
-    memset(&ret, 0, sizeof(MOI));
     if (norm.y == 0.0)
         return ret;
 
@@ -215,7 +214,6 @@ calc_geometry_MOI(PCS_Model &model)
     vector< pcs_polygon > &geometry = model.SOBJ(useable_model).polygons;
 
     MOI ret;
-    memset(&ret, 0, sizeof(MOI));
     for (unsigned int i = 0; i < geometry.size(); i++) {
         vector3d tri[3];
         tri[0] = geometry[i].verts[0].point;

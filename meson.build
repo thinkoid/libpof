@@ -93,3 +93,14 @@ file_list_test = executable(
 )
 
 test('file-list', file_list_test)
+
+matrix_test = executable(
+    'matrix-test',
+    files(
+        'tests/matrix_test.cpp',
+        'src/matrix.cpp',
+    ),
+    include_directories: include_directories('src'),
+)
+
+test('matrix', matrix_test)

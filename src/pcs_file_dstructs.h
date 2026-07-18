@@ -473,11 +473,10 @@ operator==(const pcs_shield_triangle &t, const pcs_shield_triangle &o)
 
 struct pcs_insig_face
 {
-    vector3d verts[3];
-    float u[3];
-    float v[3];
+    vector3d verts[3]{};
+    float u[3]{};
+    float v[3]{};
 
-    pcs_insig_face() { memset(this, 0, sizeof(pcs_insig_face)); }
     void Transform(const matrix &transform, const vector3d &translation);
 };
 

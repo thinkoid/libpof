@@ -7,6 +7,10 @@ union MOI
     double a2d[3][3];
     double a1d[9];
 
+    MOI()
+        : a1d{}
+    { }
+
     MOI &operator=(const MOI &b)
     {
         for (int i = 0; i < 9; i++) {

@@ -217,7 +217,7 @@ public:
     vector3d get_eye_pos()
     {
         matrix_4x4 M;
-        glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
+        glGetFloatv(GL_MODELVIEW_MATRIX, M[0]);
         M.Invert();
         return M * vector3d(0, 0, 0);
     }
@@ -225,7 +225,7 @@ public:
     vector3d get_eye_rvec()
     {
         matrix_4x4 M;
-        glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
+        glGetFloatv(GL_MODELVIEW_MATRIX, M[0]);
         M.Invert();
         vector3d v = M.multiply_rot(vector3d(1, 0, 0));
         return v;
@@ -254,10 +254,10 @@ public:
         matrix_4x4 M, R;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
         M.Invert();
-        R.rvec() = M.multiply_rot(vector3d(1, 0, 0));
-        R.uvec() = M.multiply_rot(vector3d(0, 1, 0));
-        R.fvec() = M.multiply_rot(vector3d(0, 0, 1));
-        R.pos() = M * vector3d(0, 0, 0);
+        R.set_right(M.multiply_rot(vector3d(1, 0, 0)));
+        R.set_up(M.multiply_rot(vector3d(0, 1, 0)));
+        R.set_forward(M.multiply_rot(vector3d(0, 0, 1)));
+        R.set_position(M * vector3d(0, 0, 0));
         R(3, 3) = 1;
         return R;
     }
@@ -267,9 +267,9 @@ public:
         matrix_4x4 M, R;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
         //	M.Invert();
-        R.rvec() = M.multiply_rot(vector3d(1, 0, 0));
-        R.uvec() = M.multiply_rot(vector3d(0, 1, 0));
-        R.fvec() = M.multiply_rot(vector3d(0, 0, 1));
+        R.set_right(M.multiply_rot(vector3d(1, 0, 0)));
+        R.set_up(M.multiply_rot(vector3d(0, 1, 0)));
+        R.set_forward(M.multiply_rot(vector3d(0, 0, 1)));
         R(3, 3) = 1;
         return R;
     }

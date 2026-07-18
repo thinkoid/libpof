@@ -19,17 +19,15 @@
 #define __matrix__h_
 
 #include "vector3d.h"
-#include <memory.h>
+#include <array>
 #include <cmath>
 #include <stack>
 
 struct m4x4
 {
-    float vals[4][4];
-    m4x4() { memset(vals, 0, sizeof(float) * 16); }
+    std::array< std::array< float, 4 >, 4 > vals{};
 
-    m4x4 operator*(const m4x4 rhv) const;
-    void operator=(const m4x4 rhv) { memcpy(vals, &rhv, sizeof(m4x4)); }
+    m4x4 operator*(const m4x4 &rhv) const;
 };
 
 class matrix_4x4
@@ -45,11 +43,13 @@ public:
         myMatrix.vals[2][2] = myMatrix.vals[3][3] = 1;
     }
 
-    matrix_4x4(m4x4 val) { memcpy(&myMatrix, &val, sizeof(m4x4)); }
+    explicit matrix_4x4(const m4x4 &val)
+        : myMatrix(val)
+    { }
 
     void LoadIdentity()
     {
-        memset(&myMatrix, 0, sizeof(m4x4));
+        myMatrix = {};
         myMatrix.vals[0][0] = myMatrix.vals[1][1] = 1;
         myMatrix.vals[2][2] = myMatrix.vals[3][3] = 1;
     }
@@ -60,15 +60,15 @@ public:
     //thus only takes rotation into account
 
     // matrix arithmetic
-    matrix_4x4 operator+(const matrix_4x4 rhv) const;
-    matrix_4x4 operator*(const matrix_4x4 rhv) const;
+    matrix_4x4 operator*(const matrix_4x4 &rhv) const;
 
     // accessors
-    const float *operator[](int n) const { return myMatrix.vals[n]; }
+    float *operator[](int n) { return myMatrix.vals[n].data(); }
+    const float *operator[](int n) const { return myMatrix.vals[n].data(); }
 
     float &operator()(int x, int y) { return myMatrix.vals[x][y]; }
 
-    const m4x4 MyMatrix() const { return myMatrix; }
+    const m4x4 &MyMatrix() const { return myMatrix; }
 
     //mutliplies the current matrix by a matrix produced by the named operation
     void RotateX(float xr);
@@ -88,10 +88,10 @@ public:
         matrixStack.pop();
     }
 
-    vector3d &rvec() { return *((vector3d *)myMatrix.vals[0]); }
-    vector3d &uvec() { return *((vector3d *)myMatrix.vals[1]); }
-    vector3d &fvec() { return *((vector3d *)myMatrix.vals[2]); }
-    vector3d &pos() { return *((vector3d *)myMatrix.vals[3]); }
+    void set_right(const vector3d &value);
+    void set_up(const vector3d &value);
+    void set_forward(const vector3d &value);
+    void set_position(const vector3d &value);
 
     void Invert();
 };

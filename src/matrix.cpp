@@ -17,6 +17,8 @@
 
 #include "matrix.h"
 
+#include <cstddef>
+
 vector3d
 matrix_4x4::operator*(const vector3d &point) const
 {
@@ -84,7 +86,7 @@ matrix_4x4::multiply_rot(const vector3d &point) const
 //****************************************************************************
 
 m4x4
-m4x4::operator*(const m4x4 rhv) const
+m4x4::operator*(const m4x4 &rhv) const
 {
     m4x4 outmatrix;
 
@@ -111,9 +113,45 @@ m4x4::operator*(const m4x4 rhv) const
 }
 
 matrix_4x4
-matrix_4x4::operator*(const matrix_4x4 rhv) const
+matrix_4x4::operator*(const matrix_4x4 &rhv) const
 {
     return matrix_4x4(myMatrix * rhv.MyMatrix());
+}
+
+namespace {
+
+void
+set_matrix_row(m4x4 &matrix, std::size_t row, const vector3d &value)
+{
+    matrix.vals[row][0] = value.x;
+    matrix.vals[row][1] = value.y;
+    matrix.vals[row][2] = value.z;
+}
+
+} // namespace
+
+void
+matrix_4x4::set_right(const vector3d &value)
+{
+    set_matrix_row(myMatrix, 0, value);
+}
+
+void
+matrix_4x4::set_up(const vector3d &value)
+{
+    set_matrix_row(myMatrix, 1, value);
+}
+
+void
+matrix_4x4::set_forward(const vector3d &value)
+{
+    set_matrix_row(myMatrix, 2, value);
+}
+
+void
+matrix_4x4::set_position(const vector3d &value)
+{
+    set_matrix_row(myMatrix, 3, value);
 }
 
 //****************************************************************************
