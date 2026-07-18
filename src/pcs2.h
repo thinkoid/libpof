@@ -7,7 +7,7 @@
 #if !defined(_pcs2_h_)
 #define _pcs2_h_
 
-#include "GLee.h"
+#include "gl_extensions.h"
 
 #include <wx/wx.h>
 #include <wx/setup.h>

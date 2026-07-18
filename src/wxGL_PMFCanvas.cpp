@@ -149,12 +149,13 @@ wxGL_PMFCanvas::Reinit(bool should_reset_view)
     FreezeRender = true;
     while (IsRendering)
         ;
+    SetCurrent(*m_context);
     int itemp;
     wxConfigBase *pConfig = wxConfigBase::Get();
     pConfig->SetPath(_T("/gr_options/"));
     pConfig->Read(_("use_vertex_buffer_objects"), &itemp, 0); // default to off
-    UseVBOs = (itemp == 1);
-    model.init_vertex_buffers(itemp == 1);
+    UseVBOs = itemp == 1 && gl_supports_vertex_buffer_objects();
+    model.init_vertex_buffers(UseVBOs);
     if (model.GetSOBJCount()) {
         if (should_reset_view) {
             reset_view();
@@ -164,7 +165,7 @@ wxGL_PMFCanvas::Reinit(bool should_reset_view)
     }
 
     static geo_sphere sphere(3);
-    if (GLEE_ARB_vertex_buffer_object)
+    if (gl_supports_vertex_buffer_objects())
         omni_point_buffer = sphere.make_vertex_buffer(3);
 
     FreezeRender = false;
@@ -410,9 +411,8 @@ wxGL_PMFCanvas::draw_omnipoints()
     unsigned int i;
     unsigned int j;
 
-    if (GLEE_ARB_vertex_buffer_object) {
+    if (gl_supports_vertex_buffer_objects()) {
         glBindBuffer(GL_ARRAY_BUFFER, omni_point_buffer.buffer);
-        glLockArraysEXT(0, omni_point_buffer.n_verts);
         ERROR_CHECK;
         glEnableClientState(GL_NORMAL_ARRAY);
         glEnableClientState(GL_VERTEX_ARRAY);
@@ -436,7 +436,7 @@ wxGL_PMFCanvas::draw_omnipoints()
             if (!(omni.flags & OMNIPOINT_RAD))
                 omni.point[i][j].rad = model.get_avg_dimintion() / 61.80f;
 
-            if (GLEE_ARB_vertex_buffer_object) {
+            if (gl_supports_vertex_buffer_objects()) {
                 glPushMatrix();
 
                 vector3d pnt = omni.point[i][j].pos +
@@ -475,10 +475,9 @@ wxGL_PMFCanvas::draw_omnipoints()
         }
     }
 
-    if (GLEE_ARB_vertex_buffer_object) {
+    if (gl_supports_vertex_buffer_objects()) {
         glColor4ubv((GLubyte *)color(255, 255, 255, 255).col);
 
-        glUnlockArraysEXT();
         glBindBuffer(GL_ARRAY_BUFFER, 0);
 
         glDisableClientState(GL_VERTEX_ARRAY);

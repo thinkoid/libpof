@@ -7,8 +7,6 @@
 #if !defined(_pcs2_filethread_h_)
 #define _pcs2_filethread_h_
 
-#include "GLee.h"
-
 #include <wx/thread.h>
 #include "pcs_file.h"
 #include <wx/glcanvas.h>

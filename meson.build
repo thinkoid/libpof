@@ -37,7 +37,6 @@ pcs2_sources = files(
     'src/editor.cpp',
     'src/FileList.cpp',
     'src/geo_sphere.cpp',
-    'src/GLee.c',
     'src/Main_Panel.cpp',
     'src/matrix3d.cpp',
     'src/matrix.cpp',
@@ -64,6 +63,7 @@ pcs2_sources = files(
 
 pcs2_dependencies = [
     dependency('boost', version: '>=1.72.0'),
+    dependency('epoxy'),
     dependency('gl'),
     dependency('glu'),
     dependency('ILU'),

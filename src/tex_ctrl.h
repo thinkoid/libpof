@@ -10,7 +10,7 @@
 #include <ostream>
 #include "AsyncProgress.h"
 
-#include "GLee.h"
+#include <epoxy/gl.h>
 #include <boost/scoped_array.hpp>
 
 // forward dec

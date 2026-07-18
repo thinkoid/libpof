@@ -90,26 +90,26 @@ pcs_sobj::make_vertex_buffer(int tid, int texture_slot)
         return;
 
     //	glSetStrideSize(vertex_buffer[texture_slot].vertex_size);
-    glGenBuffersARB(1, &vertex_buffer[texture_slot].buffer);
+    glGenBuffers(1, &vertex_buffer[texture_slot].buffer);
     ERROR_CHECK;
-    glBindBufferARB(GL_ARRAY_BUFFER_ARB, vertex_buffer[texture_slot].buffer);
-    glBufferDataARB(GL_ARRAY_BUFFER_ARB, tri.size() * sizeof(OGL_vert), &tri[0],
-                    GL_STATIC_DRAW_ARB);
-    //float*map = (float *)glMapBufferARB(GL_ARRAY_BUFFER_ARB, GL_WRITE_ONLY_ARB);
+    glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer[texture_slot].buffer);
+    glBufferData(GL_ARRAY_BUFFER, tri.size() * sizeof(OGL_vert), &tri[0],
+                 GL_STATIC_DRAW);
+    //float*map = (float *)glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
     ERROR_CHECK;
     //memcpy(map, &tri[0], tri.size()*sizeof(OGL_vert));
-    //glUnmapBufferARB(GL_ARRAY_BUFFER_ARB);
+    //glUnmapBuffer(GL_ARRAY_BUFFER);
 
-    glGenBuffersARB(1, &line_vertex_buffer[texture_slot].buffer);
+    glGenBuffers(1, &line_vertex_buffer[texture_slot].buffer);
     ERROR_CHECK;
-    glBindBufferARB(GL_ARRAY_BUFFER_ARB, line_vertex_buffer[texture_slot].buffer);
-    glBufferDataARB(GL_ARRAY_BUFFER_ARB, line.size() * sizeof(vector3d), &line[0],
-                    GL_STATIC_DRAW_ARB);
-    //map = (float *)glMapBufferARB(GL_ARRAY_BUFFER_ARB, GL_WRITE_ONLY_ARB);
+    glBindBuffer(GL_ARRAY_BUFFER, line_vertex_buffer[texture_slot].buffer);
+    glBufferData(GL_ARRAY_BUFFER, line.size() * sizeof(vector3d), &line[0],
+                 GL_STATIC_DRAW);
+    //map = (float *)glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
     ERROR_CHECK;
     //memcpy(map, &line[0], line.size()*sizeof(vector3d));
-    //glUnmapBufferARB(GL_ARRAY_BUFFER_ARB);
-    glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
+    //glUnmapBuffer(GL_ARRAY_BUFFER);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
 void
@@ -117,11 +117,11 @@ pcs_sobj::destroy_vertex_buffer()
 {
     for (unsigned int i = 0; i < vertex_buffer.size(); i++) {
         if (vertex_buffer[i].buffer) {
-            glDeleteBuffersARB(1, &vertex_buffer[i].buffer);
+            glDeleteBuffers(1, &vertex_buffer[i].buffer);
             vertex_buffer[i].buffer = 0;
         }
         if (line_vertex_buffer[i].buffer) {
-            glDeleteBuffersARB(1, &line_vertex_buffer[i].buffer);
+            glDeleteBuffers(1, &line_vertex_buffer[i].buffer);
             line_vertex_buffer[i].buffer = 0;
         }
     }

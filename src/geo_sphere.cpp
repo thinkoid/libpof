@@ -195,17 +195,17 @@ geo_sphere::make_vertex_buffer(int res)
         return ret;
 
     //	glSetStrideSize(vertex_buffer[tid].vertex_size);
-    glGenBuffersARB(1, &ret.buffer);
+    glGenBuffers(1, &ret.buffer);
     ERROR_CHECK;
-    glBindBufferARB(GL_ARRAY_BUFFER_ARB, ret.buffer);
-    glBufferDataARB(GL_ARRAY_BUFFER_ARB, tri.size() * sizeof(vector3d), NULL,
-                    GL_STATIC_DRAW_ARB);
-    float *map = (float *)glMapBufferARB(GL_ARRAY_BUFFER_ARB, GL_WRITE_ONLY_ARB);
+    glBindBuffer(GL_ARRAY_BUFFER, ret.buffer);
+    glBufferData(GL_ARRAY_BUFFER, tri.size() * sizeof(vector3d), NULL,
+                 GL_STATIC_DRAW);
+    float *map = (float *)glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
     ERROR_CHECK;
     memcpy(map, &tri[0], tri.size() * sizeof(vector3d));
-    glUnmapBufferARB(GL_ARRAY_BUFFER_ARB);
+    glUnmapBuffer(GL_ARRAY_BUFFER);
 
-    glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     return ret;
 }

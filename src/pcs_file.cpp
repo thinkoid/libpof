@@ -3,7 +3,7 @@
 //	POF Constructor Suite 2 File Format
 //****************************************************************************
 
-#include "GLee.h"
+#include "gl_extensions.h"
 #include <GL/glu.h>
 #include "pcs_file.h"
 #include "pcs_pof_bspfuncs.h"
@@ -1612,7 +1612,8 @@ PCS_Model::draw_insignia(int lod, const omnipoints &omni)
     glDisable(GL_CULL_FACE);
     ERROR_CHECK;
     if (!Textureless) {
-        glActiveTexture(GL_TEXTURE0);
+        if (gl_supports_multitexture())
+            glActiveTexture(GL_TEXTURE0);
         glEnable(GL_TEXTURE_2D);
         glBindTexture(GL_TEXTURE_2D, 1);
         //for completness, set the first stage to multiply the base texture with light
@@ -1625,7 +1626,8 @@ PCS_Model::draw_insignia(int lod, const omnipoints &omni)
         glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 1.0f);
     }
     else {
-        glActiveTexture(GL_TEXTURE0);
+        if (gl_supports_multitexture())
+            glActiveTexture(GL_TEXTURE0);
         glDisable(GL_TEXTURE_2D);
     }
 
@@ -1709,8 +1711,8 @@ PCS_Model::Render(TextureControl &tc, bool use_vbos, bool highlight)
 void
 PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
 {
-    bool vertex_buffers = GLEE_ARB_vertex_buffer_object ==
-                          GL_TRUE; // can we use VBOs?
+    bool vertex_buffers = gl_supports_vertex_buffer_objects();
+    const bool multitexture = gl_supports_multitexture();
     //bool vertex_buffers = false; // Vertex buffer code was incompatable and busted context features
     // editor formats are supposed to be easily editable - VBO is NOT.
 
@@ -1769,7 +1771,8 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
                 glow_tex_id = tc.TextureTranslate(polygons[i].texture_id,
                                                   TC_GLOW);
                 if (tex_id != -1 && !Textureless) {
-                    glActiveTexture(GL_TEXTURE0);
+                    if (multitexture)
+                        glActiveTexture(GL_TEXTURE0);
                     glEnable(GL_TEXTURE_2D);
                     glBindTexture(GL_TEXTURE_2D, tex_id);
                     //for completness, set the first stage to multiply the base texture with light
@@ -1780,7 +1783,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
                     glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_TEXTURE);
                     glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_RGB, GL_SRC_COLOR);
                     glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 1.0f);
-                    if (glow_tex_id > -1 && GLEE_ARB_multitexture) {
+                    if (glow_tex_id > -1 && multitexture) {
                         //if we have a glow map add it to the lit first stage
                         glActiveTexture(GL_TEXTURE1);
                         glEnable(GL_TEXTURE_2D);
@@ -1794,7 +1797,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
                         glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_RGB, GL_SRC_COLOR);
                         glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 1.0f);
                     }
-                    else {
+                    else if (multitexture) {
                         //if we don't have a glowmap, just pass it through
                         glActiveTexture(GL_TEXTURE1);
                         glDisable(GL_TEXTURE_2D);
@@ -1804,9 +1807,10 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
                     }
                 }
                 else {
-                    glActiveTexture(GL_TEXTURE0);
+                    if (multitexture)
+                        glActiveTexture(GL_TEXTURE0);
                     glDisable(GL_TEXTURE_2D);
-                    if (GLEE_ARB_multitexture) {
+                    if (multitexture) {
                         glActiveTexture(GL_TEXTURE1);
                         glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_REPLACE);
                         glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_PREVIOUS);
@@ -1823,10 +1827,16 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
             glNormal3fv((GLfloat *)&polygons[i].norm);
             for (unsigned int j = 0; j < polygons[i].verts.size(); j++) {
                 if (!Wireframe && tex_id != -1 && !Textureless) {
-                    glMultiTexCoord2f(GL_TEXTURE0, polygons[i].verts[j].u,
-                                      polygons[i].verts[j].v);
-                    glMultiTexCoord2f(GL_TEXTURE1, polygons[i].verts[j].u,
-                                      polygons[i].verts[j].v);
+                    if (multitexture) {
+                        glMultiTexCoord2f(GL_TEXTURE0, polygons[i].verts[j].u,
+                                          polygons[i].verts[j].v);
+                        glMultiTexCoord2f(GL_TEXTURE1, polygons[i].verts[j].u,
+                                          polygons[i].verts[j].v);
+                    }
+                    else {
+                        glTexCoord2f(polygons[i].verts[j].u,
+                                     polygons[i].verts[j].v);
+                    }
                 }
                 glNormal3fv((GLfloat *)&polygons[i].verts[j].norm);
                 glVertex3fv((GLfloat *)&polygons[i].verts[j].point);
@@ -1840,7 +1850,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
             glEnd();
         }
 
-        if (glow_tex_id > -1 && GLEE_ARB_multitexture) {
+        if (glow_tex_id > -1 && multitexture) {
             glActiveTexture(GL_TEXTURE1);
             glDisable(GL_TEXTURE_2D);
             glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_REPLACE);
@@ -1857,7 +1867,8 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
             glBlendFunc(GL_ONE, GL_ONE);
             glDepthMask(GL_FALSE);
 
-            glActiveTexture(GL_TEXTURE0);
+            if (multitexture)
+                glActiveTexture(GL_TEXTURE0);
 
             glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, light_zero);
             glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, light_one);
@@ -1882,8 +1893,15 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
                     glNormal3fv((GLfloat *)&polygons[i].norm);
                     for (unsigned int j = 0; j < polygons[i].verts.size(); j++) {
                         if (!Wireframe && tex_id != -1 && !Textureless) {
-                            glMultiTexCoord2f(GL_TEXTURE0, polygons[i].verts[j].u,
-                                              polygons[i].verts[j].v);
+                            if (multitexture) {
+                                glMultiTexCoord2f(GL_TEXTURE0,
+                                                  polygons[i].verts[j].u,
+                                                  polygons[i].verts[j].v);
+                            }
+                            else {
+                                glTexCoord2f(polygons[i].verts[j].u,
+                                             polygons[i].verts[j].v);
+                            }
                         }
                         glNormal3fv((GLfloat *)&polygons[i].verts[j].norm);
                         glVertex3fv((GLfloat *)&polygons[i].verts[j].point);
@@ -1959,12 +1977,14 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
 
     // return to parents position
     glTranslatef(-trans.x, -trans.y, -trans.z);
-    glActiveTexture(GL_TEXTURE0);
+    if (multitexture)
+        glActiveTexture(GL_TEXTURE0);
 }
 
 void
 PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
 {
+    const bool multitexture = gl_supports_multitexture();
     // Prep for rendering the geometry
     float light_one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
     float light_zero[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -1995,11 +2015,11 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
 
             glBindBuffer(GL_ARRAY_BUFFER,
                          subobjects[sobj].vertex_buffer[t].buffer);
-            glLockArraysEXT(0, subobjects[sobj].vertex_buffer[t].n_verts);
             ERROR_CHECK;
             //	glInterleavedArrays(subobjects[sobj].vertex_buffer[t].format, subobjects[sobj].vertex_buffer[t].vertex_size, (void*)NULL);
 
-            glClientActiveTextureARB(GL_TEXTURE0);
+            if (multitexture)
+                glClientActiveTexture(GL_TEXTURE0);
             glEnableClientState(GL_TEXTURE_COORD_ARRAY);
             glEnableClientState(GL_NORMAL_ARRAY);
             glEnableClientState(GL_VERTEX_ARRAY);
@@ -2017,7 +2037,8 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
             glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, light_zero);
 
             if (tex_id != -1 && !Textureless) {
-                glActiveTexture(GL_TEXTURE0);
+                if (multitexture)
+                    glActiveTexture(GL_TEXTURE0);
                 glBindTexture(GL_TEXTURE_2D, tex_id);
                 glEnable(GL_TEXTURE_2D);
                 //for completness, set the first stage to multiply the base texture with light
@@ -2029,9 +2050,9 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                 glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_RGB, GL_SRC_COLOR);
                 glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 1.0f);
                 //glTexCoordPointer( 2, GL_FLOAT, subobjects[sobj].vertex_buffer[t].vertex_size, (void*)NULL );
-                if (glow_tex_id > -1 && GLEE_ARB_multitexture) {
+                if (glow_tex_id > -1 && multitexture) {
                     //if we have a glow map add it to the lit first stage
-                    glClientActiveTextureARB(GL_TEXTURE1);
+                    glClientActiveTexture(GL_TEXTURE1);
                     glEnableClientState(GL_TEXTURE_COORD_ARRAY);
                     glTexCoordPointer(
                         2, GL_FLOAT,
@@ -2039,7 +2060,7 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                         (void *)((vector3d *)NULL + 2));
                     glActiveTexture(GL_TEXTURE1);
                     glEnable(GL_TEXTURE_2D);
-                    //	glBindBuffer(GL_ARRAY_BUFFER_ARB, subobjects[sobj].vertex_buffer[t].buffer);
+                    //	glBindBuffer(GL_ARRAY_BUFFER, subobjects[sobj].vertex_buffer[t].buffer);
 
                     glBindTexture(GL_TEXTURE_2D, glow_tex_id);
                     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE);
@@ -2050,7 +2071,7 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                     glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_RGB, GL_SRC_COLOR);
                     glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE, 1.0f);
                 }
-                else {
+                else if (multitexture) {
                     //if we don't have a glowmap, just pass it through
                     glActiveTexture(GL_TEXTURE1);
                     glDisable(GL_TEXTURE_2D);
@@ -2060,9 +2081,10 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                 }
             }
             else {
-                glActiveTexture(GL_TEXTURE0);
+                if (multitexture)
+                    glActiveTexture(GL_TEXTURE0);
                 glDisable(GL_TEXTURE_2D);
-                if (GLEE_ARB_multitexture) {
+                if (multitexture) {
                     glActiveTexture(GL_TEXTURE1);
                     glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_REPLACE);
                     glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB, GL_PREVIOUS);
@@ -2076,7 +2098,7 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                          subobjects[sobj].vertex_buffer[t].n_verts);
 
             if (tex_id != -1 && !Textureless && glow_tex_id > -1 &&
-                GLEE_ARB_multitexture) {
+                multitexture) {
                 glActiveTexture(GL_TEXTURE1);
                 glDisable(GL_TEXTURE_2D);
                 glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_REPLACE);
@@ -2090,7 +2112,8 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                 glBlendFunc(GL_ONE, GL_ONE);
                 glDepthMask(GL_FALSE);
 
-                glActiveTexture(GL_TEXTURE0);
+                if (multitexture)
+                    glActiveTexture(GL_TEXTURE0);
                 glEnable(GL_TEXTURE_2D);
                 glBindTexture(GL_TEXTURE_2D, shine_tex_id);
 
@@ -2115,7 +2138,6 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                 glDepthMask(GL_TRUE);
                 glDisable(GL_TEXTURE_2D);
             }
-            glUnlockArraysEXT();
         }
     ERROR_CHECK;
 
@@ -2139,11 +2161,11 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
             if (subobjects[sobj].line_vertex_buffer[t].buffer != 0) {
                 glBindBuffer(GL_ARRAY_BUFFER,
                              subobjects[sobj].line_vertex_buffer[t].buffer);
-                glLockArraysEXT(0,
-                                subobjects[sobj].line_vertex_buffer[t].n_verts);
 
-                glActiveTexture(GL_TEXTURE0);
-                glClientActiveTextureARB(GL_TEXTURE0);
+                if (multitexture) {
+                    glActiveTexture(GL_TEXTURE0);
+                    glClientActiveTexture(GL_TEXTURE0);
+                }
                 glDisableClientState(GL_TEXTURE_COORD_ARRAY);
                 glDisableClientState(GL_NORMAL_ARRAY);
                 glEnableClientState(GL_VERTEX_ARRAY);
@@ -2162,7 +2184,6 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                 ERROR_CHECK;
                 glDrawArrays(GL_LINES, 0,
                              subobjects[sobj].line_vertex_buffer[t].n_verts);
-                glUnlockArraysEXT();
             }
         }
     }
@@ -2173,11 +2194,11 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
         glColor4ubv((GLubyte *)get_TXTR_color().col);
         glBindBuffer(GL_ARRAY_BUFFER,
                      subobjects[sobj].line_vertex_buffer[active_texture].buffer);
-        glLockArraysEXT(
-            0, subobjects[sobj].line_vertex_buffer[active_texture].n_verts);
         ERROR_CHECK;
-        glActiveTexture(GL_TEXTURE0);
-        glClientActiveTextureARB(GL_TEXTURE0);
+        if (multitexture) {
+            glActiveTexture(GL_TEXTURE0);
+            glClientActiveTexture(GL_TEXTURE0);
+        }
         glDisableClientState(GL_TEXTURE_COORD_ARRAY);
         glDisableClientState(GL_NORMAL_ARRAY);
         glEnableClientState(GL_VERTEX_ARRAY);
@@ -2196,11 +2217,14 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
         ERROR_CHECK;
         glDrawArrays(GL_LINES, 0,
                      subobjects[sobj].line_vertex_buffer[active_texture].n_verts);
-        glUnlockArraysEXT();
     }
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
+    if (multitexture) {
+        glActiveTexture(GL_TEXTURE0);
+        glClientActiveTexture(GL_TEXTURE0);
+    }
     glDisableClientState(GL_VERTEX_ARRAY);
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
     glDisableClientState(GL_NORMAL_ARRAY);

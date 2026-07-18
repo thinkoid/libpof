@@ -4,10 +4,8 @@
 //
 //****************************************************************************
 
-#include "GLee.h"
 #include "pcs2_filethread.h"
 #include "pcs2.h"
-#include <GL/glu.h>
 
 wxPCS2SaveThread::wxPCS2SaveThread(PCS_Model *ship, std::string filename,
                                    AsyncProgress *_progress)

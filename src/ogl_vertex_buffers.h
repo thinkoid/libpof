@@ -1,5 +1,5 @@
 #pragma once
-#include "GLee.h"
+#include <epoxy/gl.h>
 
 struct ogl_vertex_buffer
 {
