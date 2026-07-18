@@ -984,9 +984,6 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
         if (points.Write(&dst.bsp_data.front()) != points.head.size)
             return false; // calculation error
 
-        //std::ofstream bsp_debug("c:\\bsp.txt");
-        //DebugPrintTree(root, bsp_debug);
-
         // pack the tree
         int error_flags = 0;
         PackTreeInBSP(root.get(), points.head.size, &dst.bsp_data.front(),

@@ -321,7 +321,6 @@ PCS_Preferences::OnOK(wxCommandEvent &event)
     // -------- Flush to Disk --------
     wxFileOutputStream cfg_out(wxStandardPaths::Get().GetUserConfigDir() +
                                wxString(CONFIG_FILE));
-    //	wxMessageBox(wxString::Format("saveing config to \"%s\"",get_root_path()+wxString("\\pcs2.ini"));
     ((wxFileConfig *)pConfig)->Save(cfg_out);
 
     // -------- Close ourself out ----------

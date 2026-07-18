@@ -11,6 +11,10 @@ project(
 
 cpp = meson.get_compiler('cpp')
 
+if host_machine.system() != 'linux'
+    error('PCS2 supports Linux only')
+endif
+
 cpp_args = cpp.get_supported_arguments(
     '-fsigned-char',
     '-Wno-unknown-pragmas',
@@ -21,55 +25,6 @@ cpp_args = cpp.get_supported_arguments(
     '-Wno-unused-local-typedefs',
     '-fext-numeric-literals',
 )
-
-platform_args = []
-platform_dependencies = []
-resource_sources = []
-
-if host_machine.system() == 'windows'
-    platform_args += [
-        '-DWIN32',
-        '-DUSE_OPENAL',
-        '-D_WINDOWS',
-        '-DNTDDI_VERSION=0x05010000',
-        '-D_WIN32_WINNT=0x0501',
-        '-D_CRT_SECURE_NO_DEPRECATE',
-        '-D_CRT_SECURE_NO_WARNINGS',
-        '-D_SECURE_SCL=0',
-        '-DNOMINMAX',
-    ]
-
-    foreach library : [
-        'comctl32',
-        'msacm32',
-        'odbc32',
-        'odbccp32',
-        'vfw32',
-        'winmm',
-        'wsock32',
-    ]
-        platform_dependencies += cpp.find_library(library)
-    endforeach
-
-    windows = import('windows')
-    resource_sources = windows.compile_resources(
-        'src/pcs2.rc',
-        include_directories: include_directories('src', 'res'),
-    )
-else
-    platform_args += [
-        '-DUNIX',
-        '-DHAVE_SYS_TYPES_H',
-        '-DHAVE_SYS_STAT_H',
-        '-DHAVE_UNISTD_H',
-        '-DUSE_SDL',
-    ]
-    platform_dependencies += dependency('sdl')
-
-    if host_machine.system() == 'darwin'
-        platform_dependencies += dependency('appleframeworks', modules: 'Cocoa')
-    endif
-endif
 
 fmt = static_library(
     'fmt',
@@ -121,8 +76,6 @@ pcs2_sources = files(
     'src/VPReader.cpp',
     'src/wxGL_PMFCanvas.cpp',
     'src/wxPCSPref.cpp',
-    'src/compat/filelength.cpp',
-    'src/compat/strncmp.cpp',
 )
 
 pcs2_dependencies = [
@@ -130,22 +83,20 @@ pcs2_dependencies = [
     dependency('gl'),
     dependency('glu'),
     dependency('ILU'),
+    dependency('sdl'),
     dependency(
         'wxwidgets',
         modules: ['core', 'base', 'gl', 'adv'],
         version: '>=3.0.5',
     ),
     fmt_dependency,
-] + platform_dependencies
+]
 
 executable(
     'pcs2',
     pcs2_sources,
-    resource_sources,
     include_directories: include_directories('src', 'src/pugixml', 'res'),
     dependencies: pcs2_dependencies,
-    cpp_args: cpp_args + platform_args,
-    c_args: platform_args,
-    win_subsystem: host_machine.system() == 'windows' ? 'windows' : 'console',
+    cpp_args: cpp_args,
     install: true,
 )

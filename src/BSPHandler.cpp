@@ -4,10 +4,6 @@
 // Implementation of the BSP Handler
 //****************************************************************************
 
-#if !defined(_WIN32)
-#include "compat/filelength.h"
-#include "compat/strncmp.h"
-#endif
 #include "BSPHandler.h"
 #include <cstdio>
 #include <memory.h>

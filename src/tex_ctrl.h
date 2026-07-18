@@ -10,11 +10,6 @@
 #include <ostream>
 #include "AsyncProgress.h"
 
-#if defined(_WIN32) // win32
-#include <windows.h>
-#include <wx/msw/winundef.h>
-#endif
-
 #include "GLee.h"
 #include <boost/scoped_array.hpp>
 //#include <GL/gl.h>

@@ -2,11 +2,8 @@
 // Derek Meek
 // For Reading Volition Packfiles associated with freespace 2
 
-#if !defined(_WIN32)
-#include "compat/filelength.h"
-#include "compat/strncmp.h"
-#endif
 #include "VPReader.h"
+#include <strings.h>
 #include <cstring>
 #include <fstream>
 
@@ -25,7 +22,7 @@ VolitionPackfileReader::LoadVPDirectory()
     VPFile.seekg(0);
     VPFile.read((char *)&HeaderData, sizeof(Read_VPHeader));
 
-    if (_strnicmp(HeaderData.signature, "VPVP", 4))
+    if (strncasecmp(HeaderData.signature, "VPVP", 4))
         return -1; // bad signature
 
     if (HeaderData.version != 2)
@@ -58,13 +55,7 @@ int
 VolitionPackfileReader::FindFileWild(std::string pattern, int start)
 {
     for (int i = start + 1; i < HeaderData.direntries; i++) {
-#ifdef UNIX
-#define _strlwr(s) (s)
-#endif
-        if (wildcmp(_strlwr((char *)pattern.c_str()), _strlwr(Files[i].filename)))
-#ifdef UNIX
-#undef _strlwr
-#endif
+        if (wildcmp(pattern.c_str(), Files[i].filename))
             return i;
     }
 
@@ -77,7 +68,7 @@ int
 VolitionPackfileReader::FindFile(std::string filename)
 {
     for (int i = 0; i < HeaderData.direntries; i++) {
-        if (!_strnicmp(filename.c_str(), Files[i].filename, 32))
+        if (!strncasecmp(filename.c_str(), Files[i].filename, 32))
             return i;
     }
 

@@ -4,18 +4,10 @@
 // Implementation of the COB Handler class
 //****************************************************************************
 
-#if !defined(_WIN32)
-#include "compat/filelength.h"
-#include "compat/strncmp.h"
-#endif
 #include "COBHandler.h"
 #include <cstring>
 #include <cstdio> //for file_length
-
-#ifdef _WIN32
-#include <io.h> //for file_length
-#include <fcntl.h> // for filesize function
-#endif
+#include <strings.h>
 
 #include <memory.h>
 #include <fstream>
@@ -268,7 +260,6 @@ COB::LoadCOB(std::string filename)
     //	return -5; //No Such File, or No Permission
     //else
     //{
-    //	FileSize = filelength(fhan);
     //	close(fhan);
     //}
 
@@ -294,16 +285,16 @@ COB::LoadCOB(std::string filename)
     memcpy(&header, MemWalker, sizeof(COB_Header));
     MemWalker += sizeof(COB_Header);
 
-    if (_strnicmp(header.signature, "Caligari ", 9))
+    if (strncasecmp(header.signature, "Caligari ", 9))
         return -1; // Signature Fail
 
-    if (_strnicmp(header.version, "V00.01", 6))
+    if (strncasecmp(header.version, "V00.01", 6))
         return -2; // Version Fail
 
     if (header.mode != 'B')
         return -3; // Mode Fail
 
-    if (_strnicmp(header.edian, "LH", 2))
+    if (strncasecmp(header.edian, "LH", 2))
         return -4; // Endian Fail
 
     while (1) {
@@ -317,20 +308,20 @@ COB::LoadCOB(std::string filename)
         //cout << " | " << CHead.MajVer << " | " << CHead.MinVer << " | " << CHead.size << " | ";
         //cout << CHead.ParentID << " | " << CHead.ChunkID << endl;
 
-        if (!_strnicmp(CHead.type, "END ", 4))
+        if (!strncasecmp(CHead.type, "END ", 4))
             break; // EOF
 
-        else if (!_strnicmp(CHead.type, "Grou", 4)) {
+        else if (!strncasecmp(CHead.type, "Grou", 4)) {
             Add_Grou(BinParse_Grous(CHead, MemWalker));
             MemWalker += CHead.size;
         }
 
-        else if (!_strnicmp(CHead.type, "Lght", 4)) {
+        else if (!strncasecmp(CHead.type, "Lght", 4)) {
             Add_Lght(BinParse_Light(CHead, MemWalker));
             MemWalker += CHead.size;
         }
 
-        else if (!_strnicmp(CHead.type, "Mat1", 4)) {
+        else if (!strncasecmp(CHead.type, "Mat1", 4)) {
             if (BinParse_Material(
                     CHead, MemWalker,
                     &temp_mat)) // only want Mat1's that are Textures..
@@ -341,7 +332,7 @@ COB::LoadCOB(std::string filename)
             MemWalker += CHead.size;
         }
 
-        else if (!_strnicmp(CHead.type, "PolH", 4)) {
+        else if (!strncasecmp(CHead.type, "PolH", 4)) {
             Add_PolH(BinParse_Polys(CHead, MemWalker));
 
             MemWalker += CHead.size;
@@ -492,7 +483,7 @@ COB::BinParse_Material(COB_ChunkHeader Head, char *buffer, COB_Mat1 *mat)
     memcpy(&mat->flags, localptr, 1);
     localptr++;
 
-    if (_strnicmp("t:", mat->Ext_id, 2))
+    if (strncasecmp("t:", mat->Ext_id, 2))
         return false; // Not a valid material;
 
     mat->TexMap_Fname = Parse_COBBString(localptr);

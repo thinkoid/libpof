@@ -18,19 +18,11 @@
 #if !defined(__matrix__h_)
 #define __matrix__h_
 
-#if defined(WIN32)
-#include <windows.h>
-#include <wx/msw/winundef.h>
-#pragma warning(disable : 4786)
-#endif
-
 #include "vector3d.h"
 #include <memory.h>
 #include <cmath>
 #include <stack>
 
-// as pointer to this _CAN_ be cast to _D3DMATRIX*
-// this can be memcpyed over a D3DXMATRIX
 struct m4x4
 {
     float vals[4][4];
@@ -38,9 +30,6 @@ struct m4x4
 
     m4x4 operator*(const m4x4 rhv) const;
     void operator=(const m4x4 rhv) { memcpy(vals, &rhv, sizeof(m4x4)); }
-
-    void convert_to_d3d();
-    void convert_from_d3d();
 };
 
 class matrix_4x4

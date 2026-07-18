@@ -15,20 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
-#if defined(_WIN32)
-#include <stdlib.h>
-#include <crtdbg.h>
-#endif
-
 #include "matrix.h"
-
-void
-m4x4::convert_to_d3d()
-{ }
-
-void
-m4x4::convert_from_d3d()
-{ }
 
 vector3d
 matrix_4x4::operator*(const vector3d &point) const

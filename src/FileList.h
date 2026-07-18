@@ -1,5 +1,5 @@
 /***************************************************************************
-   FileList.h  -  Cross Platform directory list class
+   FileList.h  -  Directory list class
                              -------------------
 
     begin                : Oct 20, 2003
@@ -12,17 +12,8 @@
 #if !defined(_FILELIST_H_)
 #define _FILELIST_H_
 
-#if defined(_WIN32) // win32
-#include <windows.h>
-#include <wx/msw/winundef.h>
-#pragma warning(disable : 4786)
-
-#else // !win32
-
 #include <sys/types.h>
 #include <dirent.h>
-
-#endif // win32 check
 
 #include <string>
 #include <vector>
@@ -53,25 +44,14 @@ public:
 
     size_t wild_search(std::string search, size_t start = 0) const;
 
-    static bool IsCaseSensative()
-    {
-#if defined(_WIN32)
-        return false;
-#else
-        return true;
-#endif
-    }
-
     std::string getDir() const { return listeddir; }
 };
 
 // used for resolving case-insensative paths to case-sensative ones
-// when appropriate IsCaseSensative() = true
 // root can be fed an already-normalized path to resolve from
 bool PlatformNormalize(std::string &normpath, const std::string &path,
                        const std::string root = "");
 
-// really only used in the non-windows version, but it's useful
 size_t wildcmp(const char *wild, const char *string);
 
 // could be useful

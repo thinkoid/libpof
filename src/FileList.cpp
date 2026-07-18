@@ -1,5 +1,5 @@
 /***************************************************************************
-   FileList.cpp  -  Cross Platform directory list class
+   FileList.cpp  -  Directory list class
                              -------------------
 
     begin                : Oct 20, 2003
@@ -9,19 +9,9 @@
 	Author(s)			 : Derek Meek
  ***************************************************************************/
 
-#if defined(_WIN32) // win32
-#include <windows.h>
-#include <wx/msw/winundef.h>
-#include <tchar.h>
-#pragma warning(disable : 4786)
-
-#else // !win32
-
 #include <sys/types.h>
 #include <dirent.h>
 #include <algorithm>
-
-#endif // win32 check
 
 #include "FileList.h"
 #include <cassert>
@@ -46,7 +36,6 @@ strLower(const std::string &str)
     for (unsigned int i = 0; i < retval.length(); i++)
         retval[i] = retval[i] | 0x20; //00100000
     return retval;
-    //return _strlwr(str.c_str());
 }
 
 //****************************************************************************
@@ -94,38 +83,6 @@ FileList::GetList(const std::string &dir, const std::string &filter)
     unsigned int numFiles = 0;
     files.resize(50); // good starting number
 
-#if defined(_WIN32)
-    // ------------------------------
-    // Windows Implementation
-    // ------------------------------
-    // sorry, can't be bothered getting the unicode version working...
-    WIN32_FIND_DATAA FoundFile;
-    memset((char *)&FoundFile, 0, sizeof(WIN32_FIND_DATAA));
-    HANDLE DirHandle;
-
-    std::string SearchPattern = dir + "\\" + filter;
-
-    DirHandle = FindFirstFileA(SearchPattern.c_str(), &FoundFile);
-
-    if (DirHandle != INVALID_HANDLE_VALUE) {
-        do {
-            if (!(FoundFile.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
-                (FoundFile.cFileName[0] != '\0')) {
-                if (numFiles >= files.size())
-                    files.resize(files.size() * 2);
-
-                files[numFiles] = FoundFile.cFileName;
-                numFiles++;
-            }
-
-        } while (FindNextFileA(DirHandle, &FoundFile));
-        FindClose(DirHandle);
-    }
-
-#else
-    // ------------------------------
-    // Linux Implementation
-    // ------------------------------
     DIR *mydir;
     mydir = opendir(dir.c_str());
 
@@ -148,7 +105,6 @@ FileList::GetList(const std::string &dir, const std::string &filter)
 
         closedir(mydir);
     }
-#endif
     listeddir = dir;
     files.resize(numFiles);
 }
@@ -177,18 +133,6 @@ bool
 PlatformNormalize(std::string &normpath, const std::string &path,
                   const std::string root)
 {
-    if (!FileList::IsCaseSensative()) // windows simply returns identity
-    {
-        // should only get hit on windows
-        if (root[root.length() - 1] != '\\') {
-            normpath = root + "\\" + path;
-        }
-        else {
-            normpath = root + path;
-        }
-        return true;
-    }
-    // else it's a *nix system - normalize it to / instead of \  -
     FileList curdir;
     normpath = root;
     // break path down into it's componants

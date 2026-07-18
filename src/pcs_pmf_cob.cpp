@@ -5,23 +5,20 @@
 
 #include "pcs_file.h"
 #include "COBHandler.h"
-#include "compat/sleep.h"
+#include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <strings.h>
 #include <sstream>
 #include "matrix.h"
 
-#ifdef UNIX
-#define _stricmp strcasecmp
-#define _strnicmp strncasecmp
-inline char *
-_strlwr(char *s)
+static std::string
+lowercase(std::string value)
 {
-    char *start = s;
-    for (; (*s = tolower(*s)); s++)
-        ;
-    return start;
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    return value;
 }
-#endif
 
 using namespace std;
 
@@ -159,7 +156,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
         // find shield group
         strtmp = COBStringtoAPS(InputFile.GetGroup(i).name.name);
-        if (!_strnicmp(strtmp.c_str(), "shield", 6)) {
+        if (!strncasecmp(strtmp.c_str(), "shield", 6)) {
             ShldIndex = i;
         }
     }
@@ -220,7 +217,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         // find shield group
 
         strtmp = COBStringtoAPS(InputFile.GetGroup(i).name.name);
-        if (!_strnicmp(strtmp.c_str(), "InsgLOD", 7)) //"InsgLOD[UU]-[NN]"
+        if (!strncasecmp(strtmp.c_str(), "InsgLOD", 7)) //"InsgLOD[UU]-[NN]"
         {
             sscanf(strtmp.c_str(), "InsgLOD%d-%u", &lodnum, &j);
 
@@ -344,13 +341,13 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         tempobj.properties = "";
 
         // check if it's a LOD level, debris, etc
-        if (!_strnicmp(tempobj.name.c_str(), "debris", 6))
+        if (!strncasecmp(tempobj.name.c_str(), "debris", 6))
         // Debris
         {
             tempobj.parent_sobj = -1;
             this->AddDebris(i);
         }
-        else if ((!_strnicmp(tempobj.name.c_str(), "detail", 6)) ||
+        else if ((!strncasecmp(tempobj.name.c_str(), "detail", 6)) ||
                  tempobj.parent_sobj == -1)
         // Detail
         {
@@ -363,8 +360,9 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         // check for detail tag light
         for (j = 0; j < (unsigned)InputFile.Light_Count(); j++) {
-            if (!_stricmp(COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
-                          "detail") &&
+            if (!strcasecmp(
+                    COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
+                    "detail") &&
                 InputFile.GetLight(j).head.ParentID == temp_group->head.ChunkID) {
                 tempobj.parent_sobj = -1;
                 //this is a detail level, put the reference in the header
@@ -372,7 +370,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
             }
         }
 
-        strtmp = _strlwr((char *)tempobj.name.c_str());
+        strtmp = lowercase(tempobj.name);
         if (strstr(strtmp.c_str(), "turret") != NULL && LodCount == 0) {
             // ok it's a turret, is it a rotating turret [base/arm]?
             if (strstr(strtmp.c_str(), "base") == NULL &&
@@ -412,8 +410,9 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
             }
         }
         // i need the geometric center determined first
-        if (!_strnicmp(tempobj.name.c_str(), "debris",
-                       6)) { //this is because of the funky axis stuff setup in TS
+        if (!strncasecmp(
+                tempobj.name.c_str(), "debris",
+                6)) { //this is because of the funky axis stuff setup in TS
             tempobj.offset = tempobj.geometric_center;
         }
         else if (tempobj.parent_sobj != -1) {
@@ -656,7 +655,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         strtmp += CStringTemp;
         // base, arms
         for (j = 0; j < subobjects.size(); j++) {
-            strtmp2 = _strlwr((char *)subobjects[j].name.c_str());
+            strtmp2 = lowercase(subobjects[j].name);
             if (strstr(strtmp2.c_str(), strtmp.c_str()) != NULL) {
                 // determine if it's just a non-rotation or a rotation
                 if (strstr(strtmp2.c_str(), "base") == NULL &&
@@ -694,8 +693,9 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         strtmp += CStringTemp;
 
         for (j = 0; j < (unsigned)InputFile.Light_Count(); j++) {
-            if (!_strnicmp(COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
-                           strtmp.c_str(), strtmp.length())) {
+            if (!strncasecmp(
+                    COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
+                    strtmp.c_str(), strtmp.length())) {
                 temp_vertex = COBtoStandard(
                     InputFile.GetLight(j).local_axis.center);
                 temp_vertex = temp_vertex * scaler;
@@ -734,7 +734,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     {
         strtmp = COBStringtoAPS(InputFile.GetLight(i).name.name);
         strtmp2 = "";
-        if (!_strnicmp(strtmp.c_str(), "EngGlow", 7)) {
+        if (!strncasecmp(strtmp.c_str(), "EngGlow", 7)) {
             for (j = 7; j < strtmp.length(); j++) {
                 if (strtmp[j] == '1' || strtmp[j] == '2' || strtmp[j] == '3' ||
                     strtmp[j] == '4' || strtmp[j] == '5' || strtmp[j] == '6' ||
@@ -761,8 +761,9 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         strtmp = CStringTemp;
 
         for (j = 0; j < (unsigned)InputFile.Light_Count(); j++) {
-            if (!_strnicmp(COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
-                           strtmp.c_str(), strtmp.length())) {
+            if (!strncasecmp(
+                    COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
+                    strtmp.c_str(), strtmp.length())) {
                 temp_vertex = COBtoStandard(
                     InputFile.GetLight(j).local_axis.center);
                 temp_vertex = temp_vertex * scaler;
@@ -780,7 +781,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     pcs_special temp_spec;
     for (i = 0; i < (unsigned)InputFile.Light_Count(); i++) {
         strtmp = COBStringtoAPS(InputFile.GetLight(i).name.name);
-        if (!_strnicmp(strtmp.c_str(), "SPCL=", 5)) {
+        if (!strncasecmp(strtmp.c_str(), "SPCL=", 5)) {
             strtmp2 = strtmp.substr(5);
             strtmp2 = std::string("$") + strtmp2;
 
@@ -804,7 +805,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     {
         strtmp = COBStringtoAPS(InputFile.GetLight(i).name.name);
         strtmp = "";
-        if (!_strnicmp(strtmp.c_str(), "Path", 4)) {
+        if (!strncasecmp(strtmp.c_str(), "Path", 4)) {
             for (j = 4; j < strtmp.length(); j++) {
                 if (strtmp[j] == '1' || strtmp[j] == '2' || strtmp[j] == '3' ||
                     strtmp[j] == '4' || strtmp[j] == '5' || strtmp[j] == '6' ||
@@ -834,7 +835,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         for (j = 0; j < (unsigned)InputFile.Light_Count();
              j++) { //gotta go all this funky crap and make it a three-pass algorithm because they have to stay ordered
             strtmp2 = COBStringtoAPS(InputFile.GetLight(j).name.name);
-            if (!_strnicmp(strtmp2.c_str(), strtmp.c_str(), strtmp.length()) &&
+            if (!strncasecmp(strtmp2.c_str(), strtmp.c_str(), strtmp.length()) &&
                 !m) {
                 strtmp3 = "";
                 for (k = strtmp.length(); k < strtmp2.length(); k++) {
@@ -874,7 +875,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
             strtmp2 = COBStringtoAPS(InputFile.GetLight(j).name.name);
             strtmp3 = "";
 
-            if (!_strnicmp(strtmp2.c_str(), strtmp.c_str(), strtmp.length())) {
+            if (!strncasecmp(strtmp2.c_str(), strtmp.c_str(), strtmp.length())) {
                 for (k = strtmp.length(); k < strtmp2.length(); k++) {
                     if (strtmp2[k] == '1' || strtmp2[k] == '2' ||
                         strtmp2[k] == '3' || strtmp2[k] == '4' ||

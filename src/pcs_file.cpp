@@ -3,11 +3,6 @@
 //	POF Constructor Suite 2 File Format
 //****************************************************************************
 
-#if defined(_WIN32)
-#include <windows.h>
-#include <wx/msw/winundef.h>
-#endif
-
 #include "GLee.h"
 //#include <GL/gl.h>
 #include <GL/glu.h>

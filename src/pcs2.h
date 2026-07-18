@@ -30,11 +30,7 @@
 #include "main_panel.h"
 #include "wxGL_PMFCanvas.h"
 
-#ifdef UNIX
 #define CONFIG_FILE _("/.pcs2")
-#else
-#define CONFIG_FILE _("\\pcs2.ini")
-#endif
 
 // only uncomment the following for actual releases
 //#define PUBLIC_RELEASE

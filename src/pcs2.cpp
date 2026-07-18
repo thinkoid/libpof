@@ -202,15 +202,9 @@ PCS2_App::OnInit()
         wxString str;
         pConfig->SetPath(_T("/tpaths/"));
         pConfig->Read(_("numpaths"), 3l);
-#if defined(WIN32)
-        pConfig->Read(_("path0"), &str, _(".\\"));
-        pConfig->Read(_("path1"), &str, _("<appdir>\\textures\\"));
-        pConfig->Read(_("path2"), &str, _("c:\\games\\freespace2\\"));
-#else
         pConfig->Read(_("path0"), &str, _("./"));
         pConfig->Read(_("path1"), &str, _("~/.pcs2/textures/"));
         pConfig->Read(_("path2"), &str, _("fs2/"));
-#endif
 
         pConfig->SetPath(_T("/convoptions/"));
         double d;

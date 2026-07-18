@@ -17,45 +17,23 @@ using namespace std;
 bool
 load(ILenum type, const void *buf, int zero)
 {
-#ifdef WIN32
-    __try {
-#else
     try {
-#endif
         return ilLoadL(type, buf, zero) == IL_TRUE;
-#ifdef WIN32
-    }
-    __except (true) {
-        return false;
-    }
-#else
     }
     catch (int) {
         return false;
     }
-#endif
 }
 //same as above exept for files
 bool
 load_image(const char *name)
 {
-#ifdef WIN32
-    __try {
-#else
     try {
-#endif
         return ilLoadImage((const ILstring)name) == IL_TRUE;
-#ifdef WIN32
-    }
-    __except (true) {
-        return false;
-    }
-#else
     }
     catch (int) {
         return false;
     }
-#endif
 }
 
 static GLuint
@@ -144,14 +122,6 @@ TextureControl::LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
     // setup file paths/get lists
     for (i = 0; i < paths.size(); i++) {
         if (paths[i].length()) {
-#if defined(WIN32)
-            if (paths[i][0] == '<') {
-                if (paths[i].substr(0, 8) == "<appdir>") {
-                    paths[i] = std::string(wxGetCwd().mb_str()) +
-                               paths[i].substr(8);
-                }
-            }
-#endif
             normal_lists[i * 2].GetList(paths[i], "*");
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
@@ -462,13 +432,8 @@ TextureControl::SearchVPs(const FileList &vp_list, std::string directory,
     //FileList vp_list(directory, "*.vp");
     std::string File;
 
-#if defined(_WIN32)
-    if (directory[directory.length() - 1] != '\\')
-        directory += "\\";
-#else
     if (directory[directory.length() - 1] != '/')
         directory += "/";
-#endif
     int filenum;
 
     for (size_t i = curvp; i < vp_list.Size(); i++) {
