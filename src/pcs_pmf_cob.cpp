@@ -324,7 +324,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     float u, v;
     std::vector< vector3d > avgnorms;
 
-    int LodCount = -1, TurretCount = 0;
+    int LodCount = -1;
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
         pcs_sobj tempobj;
         pcs_polygon temp_polygon;
@@ -392,7 +392,6 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                 tempobj.movement_type = 1; //rotate on axis
                 tempobj.movement_axis = 2; // y axis
             }
-            TurretCount++;
         }
 
         tempobj.geometric_center = COBtoStandard(temp_group->local_axis.center);

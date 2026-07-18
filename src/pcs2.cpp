@@ -302,7 +302,8 @@ PCS2_MainWindow::load_file(wxString filename, bool skipProgdlg)
 
         // Add the file to our file history.
         wxFileName full_path(filename);
-        full_path.Normalize();
+        full_path.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE |
+                            wxPATH_NORM_TILDE | wxPATH_NORM_ENV_VARS);
         file_history.AddFileToHistory(full_path.GetFullPath());
         // Save to our config file in case something horrible happens.
         wxConfigBase::Get()->SetPath(_T("/history/"));

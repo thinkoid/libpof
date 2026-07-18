@@ -67,7 +67,7 @@ find_node(pugi::xml_node base, const char *type)
 {
     string xpath = ".//";
     xpath += type;
-    return base.select_single_node(xpath.c_str()).node();
+    return base.select_node(xpath.c_str()).node();
 }
 
 std::vector< pugi::xml_node >
@@ -96,7 +96,7 @@ find_by_id(const char *type, const char *id, const pugi::xml_document &doc)
     }
     xpath += id;
     xpath += "']";
-    return doc.select_single_node(xpath.c_str()).node();
+    return doc.select_node(xpath.c_str()).node();
 }
 
 vector3d
@@ -399,7 +399,7 @@ DAEHandler::process_subobj(const pugi::xml_node &element, int parent,
             }
         }
     }
-    for (const auto subobj_pair : subobj_map) {
+    for (const auto &subobj_pair : subobj_map) {
         process_subobj(subobj_pair.second, current_sobj_id, rotation_matrix);
     }
 

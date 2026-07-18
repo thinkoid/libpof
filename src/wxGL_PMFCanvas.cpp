@@ -187,7 +187,8 @@ wxGL_PMFCanvas::reload_textures()
     for (int i = 0; i < num_paths; i++) {
         pConfig->Read(wxString::Format(_("path%d"), i), &strs);
         wxFileName filename(strs);
-        filename.Normalize();
+        filename.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE |
+                           wxPATH_NORM_TILDE | wxPATH_NORM_ENV_VARS);
         paths[i] = std::string(filename.GetFullPath().mb_str());
     }
 
