@@ -1,7 +1,7 @@
 //****************************************************************************
 //	pcs2_filethread.h
 //	POF Constructor Suite 2
-//	
+//
 //****************************************************************************
 
 /*
@@ -53,48 +53,40 @@
 
 class wxPCS2SaveThread : public wxThread
 {
-	private:
-		PCS_Model* model;
-		AsyncProgress* progress;
-		std::string target_file;
+private:
+    PCS_Model *model;
+    AsyncProgress *progress;
+    std::string target_file;
 
-	public:
-		wxPCS2SaveThread(PCS_Model* ship, std::string filename, AsyncProgress* _progress);
+public:
+    wxPCS2SaveThread(PCS_Model *ship, std::string filename,
+                     AsyncProgress *_progress);
 
-		virtual void *Entry();
+    virtual void *Entry();
 
-		virtual void OnExit()
-		{
-			delete progress;
-		}
+    virtual void OnExit() { delete progress; }
 };
-
-
-
-
 
 class wxPCS2OpenThread : public wxThread
 {
-	private:
-		PCS_Model* model;
-		AsyncProgress* progress;
-		std::string target_file;
-		bool owns_progress;
+private:
+    PCS_Model *model;
+    AsyncProgress *progress;
+    std::string target_file;
+    bool owns_progress;
 
-	public:
-		wxPCS2OpenThread(PCS_Model* ship, std::string filename, AsyncProgress* _progress, bool _owns_progress = true);
+public:
+    wxPCS2OpenThread(PCS_Model *ship, std::string filename,
+                     AsyncProgress *_progress, bool _owns_progress = true);
 
-		virtual void *Entry();
+    virtual void *Entry();
 
-		virtual void OnExit()
-		{
-			if (owns_progress) {
-				delete progress;
-			}
-		}
+    virtual void OnExit()
+    {
+        if (owns_progress) {
+            delete progress;
+        }
+    }
 };
 
-
-
 #endif // _pcs2_rthread_h_
-

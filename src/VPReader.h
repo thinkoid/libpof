@@ -56,89 +56,87 @@
 #include <memory.h>
 #include <boost/scoped_array.hpp>
 
-
 struct Read_VPHeader
 {
-	char signature[4];   //"VPVP"
-	int version;         //"2"
-	int diroffset;       //bytes from beginning of file
-	int direntries;      //number of files in directory
+    char signature[4]; //"VPVP"
+    int version; //"2"
+    int diroffset; //bytes from beginning of file
+    int direntries; //number of files in directory
 };
 
 struct Read_VPDirent
 {
- int offset;          //from beginning of file
- int size;
- char filename[32];   //Null-terminated string
- int timestamp;       //The time the file was last modified in seconds since 1.1.1970 0:00
-                      // Same as from calling findfirst/findnext file using any C compiler.
+    int offset; //from beginning of file
+    int size;
+    char filename[32]; //Null-terminated string
+    int timestamp; //The time the file was last modified in seconds since 1.1.1970 0:00
+    // Same as from calling findfirst/findnext file using any C compiler.
 };
 bool operator<(Read_VPDirent &lhs, Read_VPDirent &rhs);
 bool operator>(Read_VPDirent &lhs, Read_VPDirent &rhs);
 
-
-
 class VolitionPackfileReader
 {
-	private:
-		// let's use a linked list
-		std::vector<Read_VPDirent> Files;
-		Read_VPHeader HeaderData;
-		std::ifstream VPFile;
+private:
+    // let's use a linked list
+    std::vector< Read_VPDirent > Files;
+    Read_VPHeader HeaderData;
+    std::ifstream VPFile;
 
-		std::string lfname;
-		int LoadVPDirectory();
-	public:
-		VolitionPackfileReader()
-			{ memset(&HeaderData, 0, sizeof(Read_VPHeader));  }
-		VolitionPackfileReader(std::string filename)
-			{ OpenVP(filename); }
-		~VolitionPackfileReader()
-		{
-			if (VPFile.is_open())
-				VPFile.close();
-			memset(&HeaderData, 0, sizeof(Read_VPHeader));
-		}
+    std::string lfname;
+    int LoadVPDirectory();
 
-		bool OpenVP(std::string filename)
-		{
-			VPFile.open(filename.c_str(), std::ios::binary);
-			if (!VPFile)
-				return false;
+public:
+    VolitionPackfileReader() { memset(&HeaderData, 0, sizeof(Read_VPHeader)); }
+    VolitionPackfileReader(std::string filename) { OpenVP(filename); }
+    ~VolitionPackfileReader()
+    {
+        if (VPFile.is_open())
+            VPFile.close();
+        memset(&HeaderData, 0, sizeof(Read_VPHeader));
+    }
 
-			/* validity checks */
+    bool OpenVP(std::string filename)
+    {
+        VPFile.open(filename.c_str(), std::ios::binary);
+        if (!VPFile)
+            return false;
 
-			lfname = filename;
-			Files.resize(0);
-			LoadVPDirectory();
-			VPFile.close();
-			return true;
-		}
+        /* validity checks */
 
-		const Read_VPDirent& GetInfo(int fileno) { return Files[fileno]; }
-		
-		int FindFile(std::string filename);
-		int FindFileWild(std::string pattern, int start=0);
+        lfname = filename;
+        Files.resize(0);
+        LoadVPDirectory();
+        VPFile.close();
+        return true;
+    }
 
-		size_t NumFiles()
-			{ return Files.size(); }
+    const Read_VPDirent &GetInfo(int fileno) { return Files[fileno]; }
 
-		int LoadFile(int fileno, boost::scoped_array<char> &membuffer); // reference to a pointer - Data is ALLOCED AT READ
-		
-		bool OpenFile(int fileno, std::ifstream &infile);
+    int FindFile(std::string filename);
+    int FindFileWild(std::string pattern, int start = 0);
 
-		int FileSize(int fileno) { return Files[fileno].size; }
-		std::string FileName(int fileno);
+    size_t NumFiles() { return Files.size(); }
 
-		void Reset()
-		{
-			if (VPFile.is_open())
-	 			VPFile.close();
-			Files.resize(0);
-			memset(&HeaderData, 0, sizeof(Read_VPHeader));
-		}
-		static bool ReadFromVP(std::string vp, std::string filename, std::string destination);
+    int
+    LoadFile(int fileno,
+             boost::scoped_array< char >
+                 &membuffer); // reference to a pointer - Data is ALLOCED AT READ
+
+    bool OpenFile(int fileno, std::ifstream &infile);
+
+    int FileSize(int fileno) { return Files[fileno].size; }
+    std::string FileName(int fileno);
+
+    void Reset()
+    {
+        if (VPFile.is_open())
+            VPFile.close();
+        Files.resize(0);
+        memset(&HeaderData, 0, sizeof(Read_VPHeader));
+    }
+    static bool ReadFromVP(std::string vp, std::string filename,
+                           std::string destination);
 };
-
 
 #endif

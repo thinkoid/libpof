@@ -1,13 +1,13 @@
 #ifndef FILELENGTH_INCLUDED
 #define FILELENGTH_INCLUDED
 
-#ifdef WIN32 
+#ifdef WIN32
 #define HAVE_FILELENGTH
 #endif
 /* define a portable layer for filelength() DOS function */
 
 #ifdef HAVE_CONFIG_H
-# include <config.h>
+#include <config.h>
 #endif
 
 #ifndef HAVE_FILELENGTH

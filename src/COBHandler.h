@@ -54,146 +54,138 @@
 // this is a bitch
 struct Norm_Struct
 {
-	vector3d **Norms;
-	int **FacetAngles;
+    vector3d **Norms;
+    int **FacetAngles;
 };
 
 // -------
 
 class COB
 {
-	private:
+private:
+    //storage variables
+    COB_Header header;
+    std::vector< COB_Lght > lights;
+    std::vector< COB_Mat1 > materials;
+    std::vector< COB_PolH > polymodels;
+    std::vector< COB_Grou > groups;
 
-		//storage variables
-		COB_Header header;
-		std::vector<COB_Lght> lights;
-		std::vector<COB_Mat1> materials;
-		std::vector<COB_PolH> polymodels;
-		std::vector<COB_Grou> groups;
+    COB_Lght BinParse_Light(COB_ChunkHeader Head, char *buffer);
+    bool BinParse_Material(COB_ChunkHeader Head, char *buffer, COB_Mat1 *mat);
+    COB_PolH BinParse_Polys(COB_ChunkHeader Head, char *buffer);
+    COB_Grou BinParse_Grous(COB_ChunkHeader Head, char *buffer);
 
+    // no reason for internal conversion functions to be public
 
-		COB_Lght BinParse_Light				(COB_ChunkHeader Head, char *buffer);
-		bool	 BinParse_Material			(COB_ChunkHeader Head, char *buffer, COB_Mat1 *mat);
-		COB_PolH BinParse_Polys				(COB_ChunkHeader Head, char *buffer);
-		COB_Grou BinParse_Grous				(COB_ChunkHeader Head, char *buffer);
+public:
+    COB_Header &GetHeader() { return header; }
+    COB_Lght &GetLight(int i) { return lights[i]; }
+    COB_Mat1 &GetMat1(int i) { return materials[i]; }
+    COB_PolH &GetPolymodel(int i) { return polymodels[i]; }
+    COB_Grou &GetGroup(int i) { return groups[i]; }
 
-		// no reason for internal conversion functions to be public
+    int Light_Count() { return lights.size(); }
 
-	public:
-		COB_Header& GetHeader() { return header; }
-		COB_Lght& GetLight(int i) { return lights[i]; }
-		COB_Mat1& GetMat1(int i) { return materials[i]; }
-		COB_PolH& GetPolymodel(int i) { return polymodels[i]; }
-		COB_Grou& GetGroup(int i) { return groups[i]; }
+    int Material_Count() { return materials.size(); }
 
-		int Light_Count()
-			{ return lights.size(); }
+    int PolyModel_Count() { return polymodels.size(); }
 
-		int Material_Count()
-			{ return materials.size(); }
+    int Group_Count() { return groups.size(); }
 
-		int PolyModel_Count()
-			{ return polymodels.size(); }
+    void Add_Lght(COB_Lght Lght);
+    bool Del_Lght(unsigned int index);
 
-		int Group_Count()
-			{ return groups.size(); }
+    void Add_Mat1(COB_Mat1 mat);
+    bool Del_Mat1(unsigned int index);
 
-		void Add_Lght						(COB_Lght Lght);
-		bool Del_Lght						(unsigned int index);
+    void Add_PolH(COB_PolH pol);
+    bool Del_PolH(unsigned int index);
 
-		void Add_Mat1						(COB_Mat1 mat);
-		bool Del_Mat1						(unsigned int index);
+    void Add_Grou(COB_Grou gru);
+    bool Del_Grou(unsigned int index);
 
-		void Add_PolH						(COB_PolH pol);
-		bool Del_PolH						(unsigned int index);
+    COB()
+    {
+        memset(&header, 0, sizeof(header));
+        memset(&header, 0, sizeof(header));
+        strncpy(header.signature, "Caligari ", 9);
+        strncpy(header.version, "V00.01", 6);
+        header.mode = 'B';
+        strncpy(header.edian, "LH", 2);
+        header.newline = '\n';
+    }
 
-		void Add_Grou						(COB_Grou gru);
-		bool Del_Grou						(unsigned int index);
+    ~COB();
+    void Reset();
 
+    bool IndexGroups(unsigned int i, COB_Grou &gr)
+    {
+        if (i < groups.size()) {
+            gr = groups[i];
+            return true;
+        }
+        return false;
+    }
 
+    bool IndexPolymodel(unsigned int i, COB_PolH &pl)
+    {
+        if (i < polymodels.size()) {
+            pl = polymodels[i];
+            return true;
+        }
+        return false;
+    }
 
-		COB()
-		{
-			memset(&header, 0, sizeof(header));
-			memset(&header, 0, sizeof(header));
-			strncpy(header.signature, "Caligari ", 9);
-			strncpy(header.version, "V00.01", 6);
-			header.mode = 'B';
-			strncpy(header.edian, "LH", 2);
-			header.newline = '\n';
-		}
+    bool IndexMaterial(unsigned int i, COB_Mat1 &mt)
+    {
+        if (i < materials.size()) {
+            mt = materials[i];
+            return true;
+        }
+        return false;
+    }
 
-		~COB();
-		void Reset();
-		
-		bool IndexGroups(unsigned int i, COB_Grou &gr)
-		{
-			if (i < groups.size())
-			{
-				gr = groups[i];
-				return true;
-			}
-			return false;
-		}
+    bool IndexLight(unsigned int i, COB_Lght &lg)
+    {
+        if (i < lights.size()) {
+            lg = lights[i];
+            return true;
+        }
+        return false;
+    }
 
-		bool IndexPolymodel(unsigned int i, COB_PolH &pl)
-		{
+    int LoadCOB(std::string filename);
+    int SaveCOB(std::ofstream &OutFile, bool isScene = false); //Binary Mode
+    std::ostream &WriteStats(std::ostream &os);
 
-			if (i < polymodels.size())
-			{
-				pl = polymodels[i];
-				return true;
-			}
-			return false;
-		}
+    // conversion functions
 
-		bool IndexMaterial(unsigned int i, COB_Mat1 &mt)
-		{
-			if (i < materials.size())
-			{
-				mt = materials[i];
-				return true;
-			}
-			return false;
-		}
-
-		bool IndexLight(unsigned int i, COB_Lght &lg)
-		{
-			if (i < lights.size())
-			{
-				lg = lights[i];
-				return true;
-			}
-			return false;
-		}
-
-		int LoadCOB							(std::string filename);
-		int SaveCOB							(std::ofstream &OutFile, bool isScene=false); //Binary Mode
-		std::ostream&							WriteStats(std::ostream &os);
-
-		// conversion functions
-
-		int AddShields						(POF &PCinst, int index, float scaler, vector3d &MaxBound, vector3d &MinBound);
-		int AddInsignia						(POF &PCinst, int index, float scaler);
-		//int  ConvertToPOF					(POF &PCinst, float scaler = 20);
-		// user should only call the above
-		int  FindParentGrou					(int ParentID);
-		void CreatePointsList				(int ChunkID, std::vector<vector3d> &PointsList, float scalar);
-		int	 FindMatchingMatl				(int ParentID, int MatNum);
-		int  AddChildPolys					(int CurGrou, std::vector<vector3d> &PolyVertecies, Norm_Struct &normals, char *norm_counts, POF &PCinst,
-														  std::vector<BSP_FlatPoly> &FlatPolys, std::vector<BSP_TmapPoly> &TexturePolys, float scaler);
-
+    int AddShields(POF &PCinst, int index, float scaler, vector3d &MaxBound,
+                   vector3d &MinBound);
+    int AddInsignia(POF &PCinst, int index, float scaler);
+    //int  ConvertToPOF					(POF &PCinst, float scaler = 20);
+    // user should only call the above
+    int FindParentGrou(int ParentID);
+    void CreatePointsList(int ChunkID, std::vector< vector3d > &PointsList,
+                          float scalar);
+    int FindMatchingMatl(int ParentID, int MatNum);
+    int AddChildPolys(int CurGrou, std::vector< vector3d > &PolyVertecies,
+                      Norm_Struct &normals, char *norm_counts, POF &PCinst,
+                      std::vector< BSP_FlatPoly > &FlatPolys,
+                      std::vector< BSP_TmapPoly > &TexturePolys, float scaler);
 };
 
 // conversion functions
-vector3d TranslateToWorld(vector3d point, COB_Matrix &matrix, COB_Axis &axis, float scaler);
+vector3d TranslateToWorld(vector3d point, COB_Matrix &matrix, COB_Axis &axis,
+                          float scaler);
 std::string StripFileName(std::string fullname);
 
-int FindPoint(vector3d Point, std::vector<vector3d> &PointsList);
+int FindPoint(vector3d Point, std::vector< vector3d > &PointsList);
 
-
-void FindBoundBox(std::vector<vector3d> &points, vector3d &Min, vector3d &Max, BSP_TmapPoly &tpoly);
-void FindBoundBox(std::vector<vector3d> &points, vector3d &Min, vector3d &Max, BSP_FlatPoly &fpoly);
+void FindBoundBox(std::vector< vector3d > &points, vector3d &Min, vector3d &Max,
+                  BSP_TmapPoly &tpoly);
+void FindBoundBox(std::vector< vector3d > &points, vector3d &Min, vector3d &Max,
+                  BSP_FlatPoly &fpoly);
 
 // Old PCS 1.x functions... not needed
 //int GenerateBSP(vector Min, vector Max, apvector<vector> &points, apvector<BSP_FlatPoly> &FlatPolys, apvector<BSP_TmapPoly> &TexturePolys, char *buffer, int &BufferOffset, vector &MinBound, vector &MaxBound, vector GeoCent, apvector<bool> &TpolyHit);
@@ -212,4 +204,3 @@ void FindBoundBox(std::vector<vector3d> &points, vector3d &Min, vector3d &Max, B
 #define COBStringtoAPS(x) x
 
 #endif //_COBHandler_H_
-
