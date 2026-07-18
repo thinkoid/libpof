@@ -1860,8 +1860,8 @@ DAESaver::get_polygroups(vector< vector< pcs_polygon * > > polies, string name,
 
     for (unsigned int i = 0; i < polies.size(); i++) {
         if (polies[i].size() > 0) {
-            ref.resize(0);
-            sizes.resize(0);
+            ref.clear();
+            sizes.clear();
             int count = 0;
             sizes.resize(polies[i].size());
             for (unsigned int j = 0; j < polies[i].size(); j++) {

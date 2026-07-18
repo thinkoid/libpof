@@ -36,7 +36,7 @@ public:
 
     void reset()
     {
-        operation.resize(0);
+        operation.clear();
         top = -1;
         fix_buttons();
     }

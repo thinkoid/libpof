@@ -68,3 +68,11 @@ invalid lengths, and invalid chunk boundaries.
 - Remove deprecated wxWidgets and pugixml calls.
 - Raise the warning level and retire warning suppressions as their causes are
   fixed.
+
+## Discovered follow-ups
+
+- `main_panel::ImportGeometry` takes a snapshot of the destination texture list,
+  adds missing textures to the model, but does not add them to the snapshot.
+  Its subsequent remapping therefore assigns `-1` to newly imported textures.
+  Correct this with a focused import test rather than as part of mechanical
+  algorithm replacement.

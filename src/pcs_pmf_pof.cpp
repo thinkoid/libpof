@@ -5,6 +5,7 @@
 
 #include <fstream>
 #include <cfloat>
+#include <algorithm>
 #include "pcs_file.h"
 #include "POFHandler.h"
 #include "BSPHandler.h"
@@ -282,7 +283,10 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         // adds points to list if need, determine fcs[]
         for (j = 0; j < 3; j++) {
             shldtvect = POFTranslate(shield_mesh[i].corners[j]);
-            fcs[j] = FindInList(points, shldtvect);
+            const auto point = std::ranges::find(points, shldtvect);
+            fcs[j] = point == points.end()
+                         ? -1
+                         : static_cast< int >(point - points.begin());
         }
 
         // determine neighbors (nbs[])

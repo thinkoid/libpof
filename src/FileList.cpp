@@ -42,7 +42,7 @@ strLower(const std::string &str)
 
 FileList::FileList()
 {
-    files.resize(0);
+    files.clear();
 }
 
 //****************************************************************************

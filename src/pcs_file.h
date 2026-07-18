@@ -193,7 +193,7 @@ public:
     void Reset();
     void PurgeBSPcache()
     {
-        bsp_cache.resize(0);
+        bsp_cache.clear();
         can_bsp_cache = false;
     }
     // Loaders

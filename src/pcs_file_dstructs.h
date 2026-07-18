@@ -33,16 +33,6 @@ void BF_WriteString(std::ostream &out, std::string &str);
 // templates
 //****************************************************************************
 
-// this will be useful in pcs_file.cpp, and since it's templated it must be
-template< class L1TYPE >
-void
-RemoveIndex(std::vector< L1TYPE > &arr, unsigned int idx)
-{
-    for (unsigned int i = idx; i < arr.size() - 1; i++)
-        arr[i] = arr[i + 1];
-    arr.resize(arr.size() - 1);
-}
-
 // these will be useful in many places
 template< class L2TYPE >
 void
@@ -84,15 +74,6 @@ BF_ReadAdvVector(std::istream &in, std::vector< L5TYPE > &arr, int ver)
         arr[i].Read(in, ver);
 }
 
-template< class L6TYPE >
-int
-FindInList(std::vector< L6TYPE > &haystack, const L6TYPE &needle)
-{
-    for (unsigned int i = 0; i < haystack.size(); i++)
-        if (haystack[i] == needle)
-            return i;
-    return -1;
-}
 //****************************************************************************
 // data structures
 //****************************************************************************

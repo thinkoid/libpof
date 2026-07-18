@@ -7,6 +7,7 @@
 #include <GL/glu.h>
 #include "pcs_file.h"
 #include "pcs_pof_bspfuncs.h"
+#include <algorithm>
 #include <fstream>
 #include <set>
 #include <cfloat>
@@ -363,7 +364,7 @@ PCS_Model::filter_polygon(std::vector< pcs_polygon > &polys, int i)
 
     pnorm = MakeUnitVector(pnorm);
     std::vector< unsigned int > &nonplanar = concaves; //lets reuse this
-    nonplanar.resize(0);
+    nonplanar.clear();
 
     //make up a list of nonplanar points
     for (unsigned int j = 0; j < psize; j++) {
@@ -636,8 +637,8 @@ PCS_Model::Reset()
     autocentering = header.mass_center = header.min_bounding =
         header.max_bounding = vector3d(0, 0, 0);
 
-    header.detail_levels.resize(0);
-    header.debris_pieces.resize(0);
+    header.detail_levels.clear();
+    header.debris_pieces.clear();
     header.mass = 0.0;
 
     memset(header.MOI, 0, sizeof(float) * 9);
@@ -645,22 +646,22 @@ PCS_Model::Reset()
     for (size_t i = 0; i < subobjects.size(); i++)
         subobjects[i].destroy_vertex_buffer();
 
-    header.cross_sections.resize(0);
-    textures.resize(0);
-    subobjects.resize(0);
-    model_info.resize(0);
-    eyes.resize(0);
-    special.resize(0);
-    weapons.resize(0);
-    turrets.resize(0);
-    docking.resize(0);
-    thrusters.resize(0);
-    shield_mesh.resize(0);
-    insignia.resize(0);
-    ai_paths.resize(0);
-    light_arrays.resize(0);
+    header.cross_sections.clear();
+    textures.clear();
+    subobjects.clear();
+    model_info.clear();
+    eyes.clear();
+    special.clear();
+    weapons.clear();
+    turrets.clear();
+    docking.clear();
+    thrusters.clear();
+    shield_mesh.clear();
+    insignia.clear();
+    ai_paths.clear();
+    light_arrays.clear();
 
-    bsp_cache.resize(0);
+    bsp_cache.clear();
 }
 
 //****************************************************************************
@@ -1070,7 +1071,7 @@ PCS_Model::AddLOD(int sobj)
 void
 PCS_Model::DelLOD(unsigned int idx)
 {
-    RemoveIndex(header.detail_levels, idx);
+    header.detail_levels.erase(header.detail_levels.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1089,7 +1090,7 @@ PCS_Model::AddDebris(int sobj)
 void
 PCS_Model::DelDebris(unsigned int idx)
 {
-    RemoveIndex(header.debris_pieces, idx);
+    header.debris_pieces.erase(header.debris_pieces.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1105,7 +1106,7 @@ PCS_Model::AddCrossSect(pcs_crs_sect *cs)
 void
 PCS_Model::DelCrossSect(unsigned int idx)
 {
-    RemoveIndex(header.cross_sections, idx);
+    header.cross_sections.erase(header.cross_sections.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1113,10 +1114,10 @@ PCS_Model::DelCrossSect(unsigned int idx)
 int
 PCS_Model::maybeAddTexture(std::string txt)
 {
-    int index = FindInList< std::string >(textures, txt);
-    if (index != -1)
-        return index;
-    index = textures.size();
+    const auto texture = std::ranges::find(textures, txt);
+    if (texture != textures.end())
+        return static_cast< int >(texture - textures.begin());
+    const auto index = static_cast< int >(textures.size());
     textures.push_back(txt);
     return index;
 }
@@ -1137,7 +1138,7 @@ PCS_Model::AddTextures(std::string txt)
 void
 PCS_Model::DelTextures(unsigned int idx)
 {
-    RemoveIndex(textures, idx);
+    textures.erase(textures.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1244,7 +1245,7 @@ PCS_Model::DelSOBJ(int idx)
     if (bsp_cache.size() > (unsigned)idx) {
         bsp_cache.erase(bsp_cache.begin() + idx);
     }
-    RemoveIndex(subobjects, idx);
+    subobjects.erase(subobjects.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1275,7 +1276,7 @@ PCS_Model::AddEye(pcs_eye_pos *eye)
 void
 PCS_Model::DelEye(unsigned int idx)
 {
-    RemoveIndex(eyes, idx);
+    eyes.erase(eyes.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1291,7 +1292,7 @@ PCS_Model::AddSpecial(pcs_special *spcl)
 void
 PCS_Model::DelSpecial(unsigned int idx)
 {
-    RemoveIndex(special, idx);
+    special.erase(special.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1307,7 +1308,7 @@ PCS_Model::AddWeapon(pcs_slot *weap)
 void
 PCS_Model::DelWeapon(unsigned int idx)
 {
-    RemoveIndex(weapons, idx);
+    weapons.erase(weapons.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1325,7 +1326,7 @@ PCS_Model::AddTurret(pcs_turret *trrt)
 void
 PCS_Model::DelTurret(unsigned int idx)
 {
-    RemoveIndex(turrets, idx);
+    turrets.erase(turrets.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1341,7 +1342,7 @@ PCS_Model::AddDocking(pcs_dock_point *dock)
 void
 PCS_Model::DelDocking(unsigned int idx)
 {
-    RemoveIndex(docking, idx);
+    docking.erase(docking.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1357,7 +1358,7 @@ PCS_Model::AddThruster(pcs_thruster *thrust)
 void
 PCS_Model::DelThruster(unsigned int idx)
 {
-    RemoveIndex(thrusters, idx);
+    thrusters.erase(thrusters.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1373,7 +1374,7 @@ PCS_Model::AddShldTri(pcs_shield_triangle *stri)
 void
 PCS_Model::DelShldTri(unsigned int idx)
 {
-    RemoveIndex(shield_mesh, idx);
+    shield_mesh.erase(shield_mesh.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1389,7 +1390,7 @@ PCS_Model::AddInsignia(pcs_insig *insig)
 void
 PCS_Model::DelInsignia(unsigned int idx)
 {
-    RemoveIndex(insignia, idx);
+    insignia.erase(insignia.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1405,7 +1406,7 @@ PCS_Model::AddPath(pcs_path *path)
 void
 PCS_Model::DelPath(unsigned int idx)
 {
-    RemoveIndex(ai_paths, idx);
+    ai_paths.erase(ai_paths.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -1421,7 +1422,7 @@ PCS_Model::AddLight(pcs_glow_array *lights)
 void
 PCS_Model::DelLight(unsigned int idx)
 {
-    RemoveIndex(light_arrays, idx);
+    light_arrays.erase(light_arrays.begin() + idx);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -2362,12 +2363,6 @@ poly_max(pcs_polygon &poly)
 }
 
 int
-moicpcf(const void *a, const void *b)
-{
-    return ((vector3d *)(a))->y < ((vector3d *)(b))->y;
-}
-
-int
 point_face(vector3d *checkp, std::vector< pcs_vertex > verts, vector3d *norm1)
 {
     std::vector< vector3d > v(verts.size());
@@ -2405,10 +2400,10 @@ PCS_Model::moi_colide(std::vector< vector3d > &cpoints, float x, float z)
     }
 
     if (cpoints.size() % 2)
-        cpoints.resize(0);
+        cpoints.clear();
 
-    if (cpoints.size() > 0) {
-        qsort(&cpoints[0], cpoints.size(), sizeof(vector3d), moicpcf);
+    if (!cpoints.empty()) {
+        std::ranges::sort(cpoints, {}, &vector3d::y);
         return true;
     }
     else {

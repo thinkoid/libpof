@@ -291,7 +291,7 @@ main_panel::main_panel(wxFrame *parent)
         navigation_panel->GetRootItem(), _("Insignia"), TREE_NOUNSEL, TREE_NOSEL,
         new tree_node_id(INSG, path));
 
-    path.resize(0);
+    path.clear();
 
     tree_id.SHLD_ID = navigation_panel->AppendItem(
         navigation_panel->GetRootItem(), _("Shield"), TREE_NOUNSEL, TREE_NOSEL,
@@ -1101,14 +1101,17 @@ main_panel::ImportGeometry(std::string filename)
     std::vector< std::string > txts = model.get_textures();
 
     for (int i = 0; i < import_model.GetTexturesCount(); i++) {
-        if (!in_array< std::string >(txts, import_model.Texture(i))) {
+        if (std::ranges::find(txts, import_model.Texture(i)) == txts.end()) {
             model.AddTextures(import_model.Texture(i));
         }
     }
 
     std::map< int, int > txtmap;
     for (int i = 0; i < import_model.GetTexturesCount(); i++) {
-        txtmap[i] = find< std::string >(txts, import_model.Texture(i));
+        const auto texture = std::ranges::find(txts, import_model.Texture(i));
+        txtmap[i] = texture == txts.end()
+                        ? -1
+                        : static_cast< int >(texture - txts.begin());
     }
 
     pcs_sobj tSobj;

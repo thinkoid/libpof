@@ -223,7 +223,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
             temp_index_list = GroupPolymodels(InputFile, ShldIndex);
 
-            insig.faces.resize(0);
+            insig.faces.clear();
             insig.offset = COBtoStandard(InputFile.GetGroup(i).local_axis.center);
             insig.offset = insig.offset * scaler;
             for (j = 0; j < temp_index_list.size(); j++) {
@@ -1188,8 +1188,12 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
             pol_temp.fhs[i].verts.resize(3);
 
             for (j = 0; j < 3; j++) {
-                pol_temp.fhs[i].verts[j].local_vert = FindInList(
+                const auto point = std::ranges::find(
                     points, this->shield_mesh[i].corners[j]);
+                pol_temp.fhs[i].verts[j].local_vert =
+                    point == points.end()
+                        ? -1
+                        : static_cast< int >(point - points.begin());
                 pol_temp.fhs[i].verts[j].uv_vert = 0;
             }
 
@@ -1203,7 +1207,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
         OutFile.Add_PolH(pol_temp);
         OutFile.Add_Mat1(mat_temp);
 
-        points.resize(0);
+        points.clear();
 
     } // if (this->shield_mesh.size() > 0)
 
@@ -1268,8 +1272,12 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
             pol_temp.fhs[j].verts.resize(3);
 
             for (k = 0; k < 3; k++) {
-                pol_temp.fhs[j].verts[k].local_vert = FindInList(
+                const auto point = std::ranges::find(
                     points, this->insignia[i].faces[j].verts[k]);
+                pol_temp.fhs[j].verts[k].local_vert =
+                    point == points.end()
+                        ? -1
+                        : static_cast< int >(point - points.begin());
                 pol_temp.fhs[j].verts[k].uv_vert = (j * 3) + k;
                 pol_temp.uv_verts[pol_temp.fhs[j].verts[k].uv_vert].u =
                     this->insignia[i].faces[j].u[k];
@@ -1285,7 +1293,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
         OutFile.Add_PolH(pol_temp);
         OutFile.Add_Mat1(mat_temp);
 
-        points.resize(0);
+        points.clear();
     }
 
     progress->incrementWithMessage("Processing Objects");
@@ -1357,8 +1365,8 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
         points.resize(m);
 
         // make COB polygon chunk
-        pol_temp.uv_verts.resize(0);
-        materials.resize(0);
+        pol_temp.uv_verts.clear();
+        materials.clear();
 
         pol_temp.verts.resize(m);
 
@@ -1377,8 +1385,12 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
                 this->subobjects[i].polygons[j].verts.size());
 
             for (k = 0; k < pol_temp.fhs[j].verts.size(); k++) {
-                pol_temp.fhs[j].verts[k].local_vert = FindInList(
+                const auto point = std::ranges::find(
                     points, this->subobjects[i].polygons[j].verts[k].point);
+                pol_temp.fhs[j].verts[k].local_vert =
+                    point == points.end()
+                        ? -1
+                        : static_cast< int >(point - points.begin());
                 pol_temp.fhs[j].verts[k].uv_vert = pol_temp.uv_verts.size();
 
                 pol_temp.uv_verts.resize(pol_temp.uv_verts.size() + 1);
@@ -1413,7 +1425,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
         for (j = 0; j < materials.size(); j++)
             OutFile.Add_Mat1(materials[j]);
 
-        points.resize(0);
+        points.clear();
     } // for (i = 0; i < this->subobjects.size(); i++)
 
     progress->incrementWithMessage("Processing Turrets");

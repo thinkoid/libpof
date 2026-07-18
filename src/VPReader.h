@@ -60,7 +60,7 @@ public:
         /* validity checks */
 
         lfname = filename;
-        Files.resize(0);
+        Files.clear();
         LoadVPDirectory();
         VPFile.close();
         return true;
@@ -84,7 +84,7 @@ public:
     {
         if (VPFile.is_open())
             VPFile.close();
-        Files.resize(0);
+        Files.clear();
         memset(&HeaderData, 0, sizeof(Read_VPHeader));
     }
     static bool ReadFromVP(std::string vp, std::string filename,

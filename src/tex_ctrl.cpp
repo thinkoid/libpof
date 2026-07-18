@@ -71,8 +71,8 @@ TextureControl::Reset()
             glDeleteTextures(1, &textures[i].glow);
     }
 
-    textures.resize(0);
-    texturenames.resize(0);
+    textures.clear();
+    texturenames.clear();
 }
 
 void
