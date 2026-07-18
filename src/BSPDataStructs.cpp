@@ -4,40 +4,6 @@
 // Code for member functions;
 //****************************************************************************
 
-/*
- * $Logfile: /BSPDataStructs.cpp $
- * $Revision: 1.7 $
- * $Date: 2008/09/17 19:34:00 $
- * $Author: kazan $
- *
- * $Log: BSPDataStructs.cpp,v $
- * Revision 1.7  2008/09/17 19:34:00  kazan
- * little cleanup
- *
- * Revision 1.6  2008/02/09 22:32:57  kazan
- * bye bye kaz_vector
- *
- * Revision 1.5  2008/01/31 17:02:23  kazan
- * Add error checking to BSP tree packing, this will slow packing somewhat, but will prevent crashes.
- * Correct error in calculating tree size.
- *
- * Revision 1.4  2008/01/10 18:28:09  bobboau
- * *** empty log message ***
- *
- * Revision 1.3  2005/09/19 21:47:12  kazan
- * Linux compat changes
- *
- * Revision 1.2  2005/08/23 22:36:42  kazan
- * s/std::{vector:string}/kaz_{vector:string}
- * renderer motion works
- * location PMF::LoadFromPOF bottleneck
- *
- * Revision 1.1.1.1  2004/12/31 06:19:41  kazan
- * no message
- *
- *
- *
- */
 #include "BSPDataStructs.h"
 #include <memory.h>
 #include <cmath>

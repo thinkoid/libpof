@@ -4,57 +4,6 @@
 //
 //****************************************************************************
 
-/*
- * $Logfile: /wxPCSPref.cpp $
- * $Revision: 1.12 $
- * $Date: 2010/05/22 01:54:28 $
- * $Author: kazan $
- *
- * $Log: wxPCSPref.cpp,v $
- * Revision 1.12  2010/05/22 01:54:28  kazan
- * Merge Collada code from Spicious
- *
- * Revision 1.11  2008/05/15 19:19:24  kazan
- * Resolve #35, #64
- * Maybe Resolve: #68, #61
- *
- * Revision 1.10  2007/07/13 11:31:06  bobboau
- * added auto-extraction and external loading of textures in VPs,  and a user defined temp directory.
- *
- * Revision 1.9  2007/07/06 05:38:56  bobboau
- * added a grid, fixed a few bugs, mostly related to othodanal view.
- *
- * Revision 1.8  2007/06/25 15:57:04  kazan
- * recommit fixed path stuff for the config
- *
- * Revision 1.7  2007/06/25 13:13:15  kazan
- * had to remove bob's path prefix code from pcs2.ini load - was breaking it
- * moved ilutRenderer(ILUT_OPENGL) to fix 256x256 texture bug (#11)
- * added texture serach logging for debug builds
- *
- * Revision 1.6  2007/06/25 04:14:10  bobboau
- * implemented file assosiation, for windows at least, also made a makeshift icon for the exe, as pofs get there icons changed to reflect assosiation.
- * also made sure that the ini file gets saved and loaded only to the same folder as the exe it'self.
- *
- * Revision 1.5  2007/06/25 01:42:40  bobboau
- * added a options dialog for selecting editor colors.
- *
- * Revision 1.4  2007/06/16 19:40:11  bobboau
- * some small bugfixes, and added light color options.
- *
- * Revision 1.3  2007/03/22 13:15:33  kazan
- * MSVC8 compatability checkin, requires wxWidgets 2.8
- *
- * Revision 1.2  2005/08/31 16:59:24  kazan
- * Split control IDs into their own header, disable some context menus, get ready to start putting editing controls in.
- *
- * Revision 1.1  2005/08/28 00:35:06  kazan
- * new files for the config dialog and toolbar
- *
- *
- *
- */
-
 #include "wxPCSPref.h"
 #include "pcs2_CIDs.h"
 #include "pcs2.h"

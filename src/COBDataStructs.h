@@ -5,37 +5,6 @@
 // documentation from Caligari
 //****************************************************************************
 
-/*
- * $Logfile: /COBDataStructs.h $
- * $Revision: 1.6 $
- * $Date: 2008/02/09 23:01:40 $
- * $Author: kazan $
- *
- * $Log: COBDataStructs.h,v $
- * Revision 1.6  2008/02/09 23:01:40  kazan
- * post-kaz_templates removal cleanup
- *
- * Revision 1.5  2008/02/09 22:28:08  kazan
- * checkin before i do something drastic (pull out my templates - don't need them anymore)
- *
- * Revision 1.4  2007/10/18 15:30:09  kazan
- * fixed a metric ton of memory leaks by finally deprecating COB_String and replacing all instances with std::strings
- *
- * Revision 1.3  2007/07/10 20:48:23  kazan
- * Implement PMF -> COB
- *
- * Revision 1.2  2005/08/23 22:36:42  kazan
- * s/std::{vector:string}/kaz_{vector:string}
- * renderer motion works
- * location PMF::LoadFromPOF bottleneck
- *
- * Revision 1.1.1.1  2004/12/31 06:19:41  kazan
- * no message
- *
- *
- *
- */
-
 #ifndef _COBDataStructs_h_
 #define _COBDataStructs_h_
 #include "vector3d.h"

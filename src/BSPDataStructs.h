@@ -4,38 +4,6 @@
 // Structures for the BSP Data
 //****************************************************************************
 
-/*
- * $Logfile: /BSPDataStructs.h $
- * $Revision: 1.6 $
- * $Date: 2008/02/09 23:01:40 $
- * $Author: kazan $
- *
- * $Log: BSPDataStructs.h,v $
- * Revision 1.6  2008/02/09 23:01:40  kazan
- * post-kaz_templates removal cleanup
- *
- * Revision 1.5  2008/02/09 22:32:57  kazan
- * bye bye kaz_vector
- *
- * Revision 1.4  2005/09/19 21:47:12  kazan
- * Linux compat changes
- *
- * Revision 1.3  2005/08/29 01:25:06  kazan
- * Saves POFs succesfully -- completely new BSP Gen routine
- * Loads and Renders Textures
- *
- * Revision 1.2  2005/08/23 22:36:42  kazan
- * s/std::{vector:string}/kaz_{vector:string}
- * renderer motion works
- * location PMF::LoadFromPOF bottleneck
- *
- * Revision 1.1.1.1  2004/12/31 06:19:41  kazan
- * no message
- *
- *
- *
- */
-
 #include "vector3d.h"
 #include <memory.h>
 #include <string>

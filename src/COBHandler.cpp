@@ -4,61 +4,6 @@
 // Implementation of the COB Handler class
 //****************************************************************************
 
-/*
- * $Logfile: /COBHandler.cpp $
- * $Revision: 1.12 $
- * $Date: 2008/02/09 22:28:08 $
- * $Author: kazan $
- *
- * $Log: COBHandler.cpp,v $
- * Revision 1.12  2008/02/09 22:28:08  kazan
- * checkin before i do something drastic (pull out my templates - don't need them anymore)
- *
- * Revision 1.11  2008/01/17 19:08:03  kazan
- * Fix COB saving
- *
- * Revision 1.10  2007/10/18 15:30:09  kazan
- * fixed a metric ton of memory leaks by finally deprecating COB_String and replacing all instances with std::strings
- *
- * Revision 1.9  2007/07/10 20:48:24  kazan
- * Implement PMF -> COB
- *
- * Revision 1.8  2007/06/23 19:27:15  kazan
- * should hopefully fix POFs
- *
- * Revision 1.7  2007/06/18 01:15:01  kazan
- * Resolve #005, add cache-bsp-on-generate, add .25s sleeps to each cycle on the GUI side while waiting for threads... was spiking both CPUs in my big machine.. and that's not right
- *
- * Revision 1.6  2007/03/25 17:04:14  kazan
- * Add missing function implementations that weren't in COBHandler.cpp (where they should have been) in PCS1
- * Remove some legacy code that was commented out
- * Remove legacy code for FOF files (Ferrium Object File) as this format is no longer planned to exist
- * Remove obnoxious "COB loading not supported" message that was fibbing to users and linkup cob load
- * Make COB loading scaling config setting work
- * remove duplicate free code
- * Make .SCN recognized as a .COB
- *
- * Revision 1.5  2007/03/22 13:15:31  kazan
- * MSVC8 compatability checkin, requires wxWidgets 2.8
- *
- * Revision 1.4  2006/04/07 11:57:05  kazan
- * sine _WIN32 !defined checks
- *
- * Revision 1.3  2005/09/19 21:47:12  kazan
- * Linux compat changes
- *
- * Revision 1.2  2005/08/23 22:36:42  kazan
- * s/std::{vector:string}/kaz_{vector:string}
- * renderer motion works
- * location PMF::LoadFromPOF bottleneck
- *
- * Revision 1.1.1.1  2004/12/31 06:19:41  kazan
- * no message
- *
- *
- *
- */
-
 #if !defined(_WIN32)
 #include "compat/filelength.h"
 #include "compat/strncmp.h"

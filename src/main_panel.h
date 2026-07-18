@@ -3,57 +3,6 @@
 //	POF Constructor Suite
 //****************************************************************************
 
-/*
- * $Logfile: /main_panel.h $
- * $Revision: 1.25 $
- * $Date: 2008/11/13 00:43:42 $
- * $Author: kazan $
- *
- * $Log: main_panel.h,v $
- * Revision 1.25  2008/11/13 00:43:42  kazan
- * Just need to debug some issues with the new progress system, otherwise it's good
- *
- * Revision 1.24  2008/05/15 17:43:58  kazan
- * *** empty log message ***
- *
- * Revision 1.23  2008/02/09 22:33:00  kazan
- * bye bye kaz_vector
- *
- * Revision 1.22  2008/02/09 22:28:09  kazan
- * checkin before i do something drastic (pull out my templates - don't need them anymore)
- *
- * Revision 1.21  2008/02/09 17:54:27  kazan
- * geometry can now be imported into an existing model
- *
- * Revision 1.20  2008/01/10 18:28:10  bobboau
- * *** empty log message ***
- *
- * Revision 1.19  2007/07/24 22:50:23  bobboau
- * added undo/redo functionality
- *
- * Revision 1.18  2007/07/13 11:31:04  bobboau
- * added auto-extraction and external loading of textures in VPs,  and a user defined temp directory.
- *
- * Revision 1.17  2007/07/11 19:14:47  bobboau
- * added a 'load textureexternaly' button, made the experimental BSP code the normal BSP code,
- * the load texture feature uses a win32 specific comand because I couldn't find a good way to get it to work in a non-platform specific manner. I will continue to search for a better solution.
- *
- * and fixed a render (ships being drawn transparently when they shouldn't be) and crash (trying to update a progress bar that doesn't exsist) bug
- *
- * Revision 1.16  2007/07/11 14:09:34  kazan
- * fix solid-view rendering bug, renable app modal progress dialogs during load
- *
- * Revision 1.15  2007/06/29 20:15:43  bobboau
- * added copy and delete functionality for subobjects, there are situations were some higherarchies might break this, we should realy consiter holding the subobject data in an actual tree.
- *
- * also added a set/get active chunk function to the gl canvas, and implemented a wireframe overlay for the currently selected subobject. (that only renders when you have a subobject selected in the tree/editor)
- *
- * Revision 1.14  2007/06/28 19:03:10  kazan
- * add log headers
- *
- *
- */
-
 #if !defined(_MAIN_PANEL_H_)
 #define _MAIN_PANEL_H_
 

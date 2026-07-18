@@ -4,41 +4,6 @@
 // Implementation of the BSP Handler
 //****************************************************************************
 
-/*
- * $Logfile: /BSPHandler.cpp $
- * $Revision: 1.7 $
- * $Date: 2008/09/17 19:34:01 $
- * $Author: kazan $
- *
- * $Log: BSPHandler.cpp,v $
- * Revision 1.7  2008/09/17 19:34:01  kazan
- * little cleanup
- *
- * Revision 1.6  2008/02/09 22:28:08  kazan
- * checkin before i do something drastic (pull out my templates - don't need them anymore)
- *
- * Revision 1.5  2006/04/07 11:57:05  kazan
- * sine _WIN32 !defined checks
- *
- * Revision 1.4  2005/09/19 21:47:12  kazan
- * Linux compat changes
- *
- * Revision 1.3  2005/08/29 01:25:06  kazan
- * Saves POFs succesfully -- completely new BSP Gen routine
- * Loads and Renders Textures
- *
- * Revision 1.2  2005/08/23 22:36:42  kazan
- * s/std::{vector:string}/kaz_{vector:string}
- * renderer motion works
- * location PMF::LoadFromPOF bottleneck
- *
- * Revision 1.1.1.1  2004/12/31 06:19:41  kazan
- * no message
- *
- *
- *
- */
-
 #if !defined(_WIN32)
 #include "compat/filelength.h"
 #include "compat/strncmp.h"

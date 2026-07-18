@@ -3,39 +3,6 @@
 //	POF Constructor Suite 2 File Format data structure functions
 //****************************************************************************
 
-/*
- * $Logfile: /pcs_file_dstructs.cpp $
- * $Revision: 1.6 $
- * $Date: 2008/02/09 22:28:09 $
- * $Author: kazan $
- *
- * $Log: pcs_file_dstructs.cpp,v $
- * Revision 1.6  2008/02/09 22:28:09  kazan
- * checkin before i do something drastic (pull out my templates - don't need them anymore)
- *
- * Revision 1.5  2007/06/14 23:48:09  kazan
- * various tweaks - incremented PMF version to 102
- *
- * Revision 1.4  2007/03/25 03:17:46  kazan
- * Implemented COB importer/autogen features - i haven't implemented them
- * cleaned up a bunch of signed/unsigned bitching - more cleaning to come
- *
- * Revision 1.3  2005/08/29 01:25:06  kazan
- * Saves POFs succesfully -- completely new BSP Gen routine
- * Loads and Renders Textures
- *
- * Revision 1.2  2005/08/23 22:36:42  kazan
- * s/std::{vector:string}/kaz_{vector:string}
- * renderer motion works
- * location PMF::LoadFromPOF bottleneck
- *
- * Revision 1.1.1.1  2004/12/31 06:19:41  kazan
- * no message
- *
- *
- *
- */
-
 #include <cfloat>
 #include <set>
 #include <boost/algorithm/string.hpp>

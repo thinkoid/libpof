@@ -2,53 +2,6 @@
 // Derek Meek
 // For Reading Volition Packfiles associated with freespace 2
 
-/*
- * $Logfile: /VPReader.cpp $
- * $Revision: 1.12 $
- * $Date: 2008/02/09 23:01:41 $
- * $Author: kazan $
- *
- * $Log: VPReader.cpp,v $
- * Revision 1.12  2008/02/09 23:01:41  kazan
- * post-kaz_templates removal cleanup
- *
- * Revision 1.11  2008/02/09 22:28:09  kazan
- * checkin before i do something drastic (pull out my templates - don't need them anymore)
- *
- * Revision 1.10  2008/02/04 18:02:44  kazan
- * Dumbest typo that latest forever found while fixing the dumbest bug ever - VolitionPackfileReader::FindFileWild was case sensative.. causing PCS2 not to load textures in VPs when there was a case mismatch
- *
- * Revision 1.9  2007/07/13 11:31:04  bobboau
- * added auto-extraction and external loading of textures in VPs,  and a user defined temp directory.
- *
- * Revision 1.8  2007/06/28 11:56:39  kazan
- * fix #19
- *
- * Revision 1.7  2007/03/22 13:15:33  kazan
- * MSVC8 compatability checkin, requires wxWidgets 2.8
- *
- * Revision 1.6  2006/04/09 21:04:10  kazan
- * routine checkin
- *
- * Revision 1.5  2006/04/07 11:57:05  kazan
- * sine _WIN32 !defined checks
- *
- * Revision 1.4  2005/09/19 21:47:12  kazan
- * Linux compat changes
- *
- * Revision 1.3  2005/08/31 15:29:55  kazan
- * small behavioral fix for the wildcard search
- *
- * Revision 1.2  2005/08/31 03:47:40  kazan
- * fixed bugs in vpreader, implemented wildcard directory and VP searches, implemented BSP caching, got DDS to work (mostly via a custom compile of DevIL]
- *
- * Revision 1.1  2005/08/28 00:57:41  kazan
- * Initial Import from pcs 1.x - switch to kaz_templates
- *
- *
- *
- */
-
 #if !defined(_WIN32)
 #include "compat/filelength.h"
 #include "compat/strncmp.h"

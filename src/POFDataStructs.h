@@ -5,59 +5,6 @@
 // then just translated to C++
 //****************************************************************************
 
-/*
- * $Logfile: /POFDataStructs.h $
- * $Revision: 1.12 $
- * $Date: 2008/02/09 23:01:40 $
- * $Author: kazan $
- *
- * $Log: POFDataStructs.h,v $
- * Revision 1.12  2008/02/09 23:01:40  kazan
- * post-kaz_templates removal cleanup
- *
- * Revision 1.11  2008/02/09 22:28:09  kazan
- * checkin before i do something drastic (pull out my templates - don't need them anymore)
- *
- * Revision 1.10  2007/10/22 23:43:54  kazan
- * Catch a new error condition (thanks for TrashMan for being an airhead), fix crash bug introduced by my replacing POFstring with std::string (thanks to me for being an airhead)
- *
- * Revision 1.9  2007/10/18 15:54:08  kazan
- * Removed all instances of POFstring in favor of std::strings
- *
- * Revision 1.8  2007/07/13 18:22:20  kazan
- * implement SLDC (Shield Collision Tree) chunk
- *
- * Revision 1.7  2007/06/16 19:40:10  bobboau
- * some small bugfixes, and added light color options.
- *
- * Revision 1.6  2007/03/25 03:17:46  kazan
- * Implemented COB importer/autogen features - i haven't implemented them
- * cleaned up a bunch of signed/unsigned bitching - more cleaning to come
- *
- * Revision 1.5  2005/09/19 21:47:12  kazan
- * Linux compat changes
- *
- * Revision 1.4  2005/08/29 01:25:06  kazan
- * Saves POFs succesfully -- completely new BSP Gen routine
- * Loads and Renders Textures
- *
- * Revision 1.3  2005/08/23 22:36:42  kazan
- * s/std::{vector:string}/kaz_{vector:string}
- * renderer motion works
- * location PMF::LoadFromPOF bottleneck
- *
- * Revision 1.2  2005/08/21 01:58:53  kazan
- * Context Menu framework, tree ctrl contructor
- * bug fixes to std::string handling, POF->PMF translator
- * Loaded it's first model!
- *
- * Revision 1.1.1.1  2004/12/31 06:19:42  kazan
- * no message
- *
- *
- *
- */
-
 #include <iostream>
 
 #if !defined(_POF_TYPES_H_)

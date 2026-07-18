@@ -4,31 +4,6 @@
 // BSP/IDTA Data Handler class
 //****************************************************************************
 
-/*
- * $Logfile: /BSPHandler.h $
- * $Revision: 1.4 $
- * $Date: 2008/02/09 22:28:08 $
- * $Author: kazan $
- *
- * $Log: BSPHandler.h,v $
- * Revision 1.4  2008/02/09 22:28:08  kazan
- * checkin before i do something drastic (pull out my templates - don't need them anymore)
- *
- * Revision 1.3  2005/09/19 21:47:12  kazan
- * Linux compat changes
- *
- * Revision 1.2  2005/08/23 22:36:42  kazan
- * s/std::{vector:string}/kaz_{vector:string}
- * renderer motion works
- * location PMF::LoadFromPOF bottleneck
- *
- * Revision 1.1.1.1  2004/12/31 06:19:41  kazan
- * no message
- *
- *
- *
- */
-
 #include "BSPDataStructs.h"
 #include <ios>
 
