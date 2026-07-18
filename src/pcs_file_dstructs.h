@@ -11,6 +11,7 @@
 #include <string>
 #include "ogl_vertex_buffers.h"
 
+#include <algorithm>
 #include <iostream>
 
 //****************************************************************************
@@ -623,47 +624,10 @@ operator==(const pcs_glow_array &t, const pcs_glow_array &o)
 
 struct header_data
 {
-    header_data()
-        : max_radius(0.0f)
-        , max_radius_override(0.0f)
-        , max_radius_overridden(false)
-        , min_bounding(0, 0, 0)
-        , max_bounding(0, 0, 0)
-        , min_bounding_overridden(false)
-        , max_bounding_overridden(false)
-        , mass(0.0f)
-        , mass_center(0, 0, 0)
-    {
-        memset(MOI, 0, sizeof(float) * 9);
-        MOI[0][0] = 1.0f;
-        MOI[1][1] = 1.0f;
-        MOI[2][2] = 1.0f;
-    }
-
-    header_data(const header_data &h) { (*this) = h; }
-    const header_data &operator=(const header_data &h)
-    {
-        max_radius = h.max_radius;
-        max_radius_override = h.max_radius_override;
-        max_radius_overridden = h.max_radius_overridden;
-        min_bounding = h.min_bounding;
-        max_bounding = h.max_bounding;
-        min_bounding_override = h.min_bounding_override;
-        max_bounding_override = h.max_bounding_override;
-        min_bounding_overridden = h.min_bounding_overridden;
-        max_bounding_overridden = h.max_bounding_overridden;
-        detail_levels = h.detail_levels;
-        debris_pieces = h.debris_pieces;
-        mass = h.mass;
-        mass_center = h.mass_center;
-        memcpy(MOI, h.MOI, sizeof(float) * 9);
-        cross_sections = h.cross_sections;
-        return *this;
-    }
     // ++++ "header" information ++++ //HDR2
-    float max_radius; // maximum radius of entire ship
-    float max_radius_override; // custom maximum radius of entire ship
-    float max_radius_overridden;
+    float max_radius{}; // maximum radius of entire ship
+    float max_radius_override{}; // custom maximum radius of entire ship
+    bool max_radius_overridden{};
 
     vector3d min_bounding; // min bounding box point
     vector3d max_bounding; // max bounding box point
@@ -671,17 +635,19 @@ struct header_data
         min_bounding_override; // user-specified override for min bounding box point
     vector3d
         max_bounding_override; // user-specified override for max bounding box point
-    bool min_bounding_overridden;
-    bool max_bounding_overridden;
+    bool min_bounding_overridden{};
+    bool max_bounding_overridden{};
 
     std::vector< int > detail_levels; // indexes into the subobjects vector
     // defining "top level" for each sobj
     std::vector< int > debris_pieces; // same as details, but stores debris instead
 
-    float mass; // mass of the entire model
+    float mass{}; // mass of the entire model
     vector3d mass_center;
 
-    float MOI[3][3]; //moment of inertia tensor... don't ask me how to calculate it
+    float MOI[3][3]{ { 1.0f, 0.0f, 0.0f },
+                     { 0.0f, 1.0f, 0.0f },
+                     { 0.0f, 0.0f, 1.0f } };
     // bobboau knows that
 
     std::vector< pcs_crs_sect >
@@ -702,7 +668,9 @@ operator==(const header_data &t, const header_data &h)
            t.detail_levels == h.detail_levels &&
            t.debris_pieces == h.debris_pieces && t.mass == h.mass &&
            t.mass_center == h.mass_center &&
-           !memcmp(t.MOI, h.MOI, sizeof(float) * 9) &&
+           std::ranges::equal(t.MOI[0], h.MOI[0]) &&
+           std::ranges::equal(t.MOI[1], h.MOI[1]) &&
+           std::ranges::equal(t.MOI[2], h.MOI[2]) &&
            t.cross_sections == h.cross_sections;
 }
 

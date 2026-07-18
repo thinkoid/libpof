@@ -9,7 +9,6 @@
 #include <string>
 #include <vector>
 #include "FileList.h"
-#include <memory.h>
 
 struct Read_VPHeader
 {
@@ -35,21 +34,16 @@ class VolitionPackfileReader
 private:
     // let's use a linked list
     std::vector< Read_VPDirent > Files;
-    Read_VPHeader HeaderData;
+    Read_VPHeader HeaderData{};
     std::ifstream VPFile;
 
     std::string lfname;
     int LoadVPDirectory();
 
 public:
-    VolitionPackfileReader() { memset(&HeaderData, 0, sizeof(Read_VPHeader)); }
-    VolitionPackfileReader(std::string filename) { OpenVP(filename); }
-    ~VolitionPackfileReader()
-    {
-        if (VPFile.is_open())
-            VPFile.close();
-        memset(&HeaderData, 0, sizeof(Read_VPHeader));
-    }
+    VolitionPackfileReader() = default;
+    explicit VolitionPackfileReader(std::string filename) { OpenVP(filename); }
+    ~VolitionPackfileReader() = default;
 
     bool OpenVP(std::string filename)
     {
@@ -85,7 +79,7 @@ public:
         if (VPFile.is_open())
             VPFile.close();
         Files.clear();
-        memset(&HeaderData, 0, sizeof(Read_VPHeader));
+        HeaderData = {};
     }
     static bool ReadFromVP(std::string vp, std::string filename,
                            std::string destination);

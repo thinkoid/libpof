@@ -929,7 +929,7 @@ MakePoly(std::string name, int ParId, int ChunkID, vector3d Center,
     poly.head.MajVer = 0;
     poly.head.MinVer = 4;
     poly.head.size = 0; // well come back later and fix this
-    strncpy(poly.head.type, "PolH", 4);
+    std::copy_n("PolH", 4, poly.head.type);
 
     // curpos
     poly.CurPos = CurPos;
@@ -969,7 +969,7 @@ MakeGrou(std::string name, vector3d center, COB_Matrix CurPos, int ParId,
     NewGrou.head.MinVer = 1;
     NewGrou.head.size = sizeof(COB_Axis) + sizeof(COB_Matrix) + 4 +
                         NewGrou.name.name.length();
-    strncpy(NewGrou.head.type, "Grou", 4);
+    std::copy_n("Grou", 4, NewGrou.head.type);
     NewGrou.head.ChunkID = ChunkID;
     NewGrou.head.ParentID = ParId;
 
@@ -988,7 +988,7 @@ MakeLight(std::string name, int ParId, int ChunkID, vector3d pos,
     light.head.size = sizeof(COB_Lght) - 6;
     light.head.ChunkID = ChunkID;
     light.head.ParentID = ParId;
-    strncpy(light.head.type, "Lght", 4);
+    std::copy_n("Lght", 4, light.head.type);
     light.head.MajVer = 0;
     light.head.MinVer = 4;
 
@@ -1026,7 +1026,7 @@ MakeMat1(std::string TexName, int ParId, int ChunkID, int Matnum,
     COB_Mat1 mat;
 
     //head
-    strncpy(mat.head.type, "Mat1", 4);
+    std::copy_n("Mat1", 4, mat.head.type);
     //mat.head.size = sizeof(COB_Mat1); later
     mat.head.ChunkID = ChunkID;
     mat.head.ParentID = ParId;
@@ -1044,7 +1044,7 @@ MakeMat1(std::string TexName, int ParId, int ChunkID, int Matnum,
     mat.specular = float(0.0);
     mat.hilight = float(0.0);
     mat.refraction_index = float(1);
-    strncpy(mat.Ext_id, "t:", 2);
+    std::copy_n("t:", 2, mat.Ext_id);
     mat.flags = 0x02;
 
     TexName += extension;
@@ -1111,8 +1111,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     progress->incrementProgress();
 
     // --------- setup data structs -----------
-    COB_Matrix def_matrix;
-    memset((void *)&def_matrix, 0, sizeof(COB_Matrix));
+    COB_Matrix def_matrix{};
     def_matrix.RowOne[0] = def_matrix.RowTwo[1] = def_matrix.RowThree[2] = 1.0f;
 
     matrix_4x4 pos_matrix;

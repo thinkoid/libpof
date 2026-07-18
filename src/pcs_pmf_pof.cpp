@@ -130,7 +130,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         sprintf(cstringtemp, "Writing String %d", i);
         progress->incrementWithMessage(cstringtemp);
 
-        strncpy(pinf.data() + j, model_info[i].c_str(), model_info[i].length());
+        std::ranges::copy(model_info[i], pinf.begin() + j);
         j += model_info[i].length() + 1;
     }
     poffile.PINF_Set(pinf.data(), j);

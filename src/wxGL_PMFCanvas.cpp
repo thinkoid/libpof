@@ -73,8 +73,7 @@ void
 wxGL_PMFCanvas::projection_matrix(float fovy, float aspect, float zNear,
                                   float zFar)
 {
-    float m[4][4];
-    memset(m, 0, sizeof(float) * 16);
+    float m[4][4]{};
     float f = 1.0f / tan(fovy);
     m[0][0] = -f / aspect;
     m[1][1] = -f;

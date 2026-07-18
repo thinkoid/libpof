@@ -642,7 +642,8 @@ PCS_Model::Reset()
     header.debris_pieces.clear();
     header.mass = 0.0;
 
-    memset(header.MOI, 0, sizeof(float) * 9);
+    for (auto &row : header.MOI)
+        std::ranges::fill(row, 0.0f);
 
     for (size_t i = 0; i < subobjects.size(); i++)
         subobjects[i].destroy_vertex_buffer();

@@ -12,6 +12,7 @@
 #include "POFHandler.h"
 #include "BSPHandler.h"
 #include <cstring>
+#include <string_view>
 
 #ifndef _COBHandler_H_
 #define _COBHandler_H_
@@ -70,15 +71,13 @@ public:
     bool Del_Grou(unsigned int index);
 
     COB()
-    {
-        memset(&header, 0, sizeof(header));
-        memset(&header, 0, sizeof(header));
-        strncpy(header.signature, "Caligari ", 9);
-        strncpy(header.version, "V00.01", 6);
-        header.mode = 'B';
-        strncpy(header.edian, "LH", 2);
-        header.newline = '\n';
-    }
+        : header{ .signature = { 'C', 'a', 'l', 'i', 'g', 'a', 'r', 'i', ' ' },
+                  .version = { 'V', '0', '0', '.', '0', '1' },
+                  .mode = 'B',
+                  .edian = { 'L', 'H' },
+                  .reserved = {},
+                  .newline = '\n' }
+    { }
 
     ~COB();
     void Reset();
@@ -143,7 +142,7 @@ public:
 // conversion functions
 vector3d TranslateToWorld(vector3d point, COB_Matrix &matrix, COB_Axis &axis,
                           float scaler);
-std::string StripFileName(std::string fullname);
+std::string StripFileName(std::string_view fullname);
 
 int FindPoint(vector3d Point, std::vector< vector3d > &PointsList);
 

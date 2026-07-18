@@ -113,7 +113,7 @@ struct HDR2
 
     float mass; // see notes below
     vector3d mass_center; // center of mass, "vector"
-    float moment_inertia[3][3]; // moment of inertia
+    float moment_inertia[3][3]{}; // moment of inertia
 
     std::vector< cross_section >
         cross_sections; // the depth/radius of each cross section
@@ -124,9 +124,7 @@ struct HDR2
         , obj_flags(0)
         , num_subobjects(0)
         , mass(0)
-    {
-        memset(moment_inertia, 0, sizeof(moment_inertia));
-    }
+    { }
 };
 
 /*Notes:

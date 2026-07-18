@@ -1,5 +1,6 @@
 #include "vector3d.h"
 #include "matrix3d.h"
+#include "pcs_file_dstructs.h"
 
 #include <cassert>
 #include <limits>
@@ -62,4 +63,13 @@ main()
     rows_copy.a2d[0][0] = 10.0f;
     assert(rows.a2d[0][0] == 1.0f);
     assert(rows_copy.a2d[0][0] == 10.0f);
+
+    header_data header;
+    assert(header.MOI[0][0] == 1.0f);
+    assert(header.MOI[1][1] == 1.0f);
+    assert(header.MOI[2][2] == 1.0f);
+    header_data header_copy = header;
+    header_copy.MOI[0][0] = 2.0f;
+    assert(header.MOI[0][0] == 1.0f);
+    assert(header_copy.MOI[0][0] == 2.0f);
 }

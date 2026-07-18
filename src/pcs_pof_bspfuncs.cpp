@@ -153,7 +153,6 @@ PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
 
     default: //SPLIT
         size = 80;
-        memset((char *)&snorm, 0, sizeof(BSP_SortNorm));
         snorm.head.id = 4;
         snorm.head.size = snorm.MySize();
         snorm.plane_point = root->point;

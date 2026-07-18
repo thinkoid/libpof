@@ -5,6 +5,7 @@
 //****************************************************************************
 
 #include "COBHandler.h"
+#include <algorithm>
 #include <cstring>
 #include <cstdio> //for file_length
 #include <strings.h>
@@ -45,7 +46,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     end.MajVer = 1;
     end.MinVer = 0;
     end.size = 0;
-    strncpy(end.type, "END ", 4);
+    std::copy_n("END ", 4, end.type);
 
     COB_Unit Unit;
     Unit.flag = 2; // meters;
@@ -53,7 +54,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     Unit.head.MajVer = 0;
     Unit.head.MinVer = 1;
     Unit.head.size = 2;
-    strncpy(Unit.head.type, "Unit", 4);
+    std::copy_n("Unit", 4, Unit.head.type);
 
     OutFile.write((const char *)&header, sizeof(COB_Header));
 
@@ -825,40 +826,18 @@ COB::FindParentGrou(int ParentID)
 //****************************************************************************************************************
 
 std::string
-StripFileName(std::string fullname)
+StripFileName(std::string_view fullname)
 //takes fullname of a fill including path - ie d:\textures\sometexture.tga
 //and gets just sometexture from it
 // [cobs store them the first way, pofs the second]
 {
-    char CString[256]; // 256 should be more than fine for a filename
-    int len = fullname.length();
-    int i, start, stop = 0;
-    bool IsStartSet = false, IsStopSet = false;
-
-    memset(CString, 0, 256);
-
-    if (strchr(fullname.c_str(), '\\') == NULL) {
-        start = 0;
-        IsStartSet = true;
-    }
-    for (i = (len - 1); (!IsStartSet || !IsStopSet) && i > -1;
-         i--) //find the start and stop of the sometexture part
-    {
-        if (fullname[i] == '.' && !IsStopSet) {
-            IsStopSet = true;
-            stop = i - 1;
-        }
-
-        if (fullname[i] == '\\' && !IsStartSet) {
-            IsStartSet = true;
-            start = i + 1;
-        }
-    }
-
-    for (i = start; i <= stop; i++) //copy over
-        CString[i - start] = fullname[i];
-
-    return std::string(CString); // return new string
+    const auto separator = fullname.find_last_of("\\/");
+    const auto start = separator == std::string_view::npos ? 0 : separator + 1;
+    const auto extension = fullname.find_last_of('.');
+    const auto end = extension == std::string_view::npos || extension < start
+                         ? fullname.size()
+                         : extension;
+    return std::string(fullname.substr(start, end - start));
 }
 
 //****************************************************************************************************************

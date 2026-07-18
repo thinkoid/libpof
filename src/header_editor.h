@@ -160,8 +160,10 @@ public:
 
         data.cross_sections = cross_sections->get_value();
 
-        bobboau::matrix m = MOI->get_value();
-        memcpy(data.MOI, &m, sizeof(float) * 9);
+        const bobboau::matrix matrix = MOI->get_value();
+        for (std::size_t row = 0; row < 3; ++row)
+            for (std::size_t column = 0; column < 3; ++column)
+                data.MOI[row][column] = matrix.a2d[row][column];
 
         return data;
     };
