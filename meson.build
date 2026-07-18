@@ -104,3 +104,15 @@ matrix_test = executable(
 )
 
 test('matrix', matrix_test)
+
+vector3d_test = executable(
+    'vector3d-test',
+    files(
+        'tests/vector3d_test.cpp',
+        'src/matrix3d.cpp',
+        'src/vector3d.cpp',
+    ),
+    include_directories: include_directories('src'),
+)
+
+test('vector3d', vector3d_test)

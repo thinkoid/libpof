@@ -1491,7 +1491,7 @@ DAEHandler::get_rotation(const pugi::xml_node &element, matrix old)
         }
         else if (text_equals(child.name(), "matrix")) {
             auto temp = parse_float_array(child.child_value(), 16);
-            rot = matrix(&temp);
+            rot = matrix(temp);
             old = old % rot;
         }
     }

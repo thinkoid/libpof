@@ -60,7 +60,7 @@ MOI
 calc_under_tri(vector3d tri[3], int res)
 {
     vector3d norm = CrossProduct(tri[0] - tri[1], tri[2] - tri[1]);
-    vector3d pcenter = AverageVectors(3, tri);
+    vector3d pcenter = AverageVectors(std::span(tri, 3));
 
     MOI ret;
     if (norm.y == 0.0)

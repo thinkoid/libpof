@@ -217,7 +217,7 @@ vector3d
 BSP_FlatPoly::MyCenter(std::vector< vector3d > Verts)
 {
     float TotalArea = 0, triarea;
-    vector3d Centroid = MakeVector(0, 0, 0), midpoint;
+    vector3d Centroid, midpoint;
 
     for (size_t i = 0; i < Verts.size(); i++) {
         midpoint = Verts[i] + Verts[i + 1] + Verts[i + 2];
@@ -243,24 +243,24 @@ BSP_FlatPoly::MyRadius(vector3d c, std::vector< vector3d > Verts)
     float RetVal = 0;
 
     vector3d max;
-    max.x = Abs(Verts[0].x);
-    max.y = Abs(Verts[0].y);
-    max.z = Abs(Verts[0].z);
+    max.x = std::fabs(Verts[0].x);
+    max.y = std::fabs(Verts[0].y);
+    max.z = std::fabs(Verts[0].z);
 
     for (int i = 0; i < nverts; i++) {
-        if (Abs(Verts[i].x) > max.x)
-            max.x = Abs(Verts[i].x);
+        if (std::fabs(Verts[i].x) > max.x)
+            max.x = std::fabs(Verts[i].x);
 
-        if (Abs(Verts[i].y) > max.y)
-            max.y = Abs(Verts[i].y);
+        if (std::fabs(Verts[i].y) > max.y)
+            max.y = std::fabs(Verts[i].y);
 
-        if (Abs(Verts[i].z) > max.z)
-            max.z = Abs(Verts[i].z);
+        if (std::fabs(Verts[i].z) > max.z)
+            max.z = std::fabs(Verts[i].z);
     }
 
-    RetVal = ((max.x - Abs(c.x)) * (max.x - Abs(c.x))) +
-             ((max.y - Abs(c.y)) * (max.y - Abs(c.y))) +
-             ((max.z - Abs(c.z)) * (max.z - Abs(c.z)));
+    RetVal = ((max.x - std::fabs(c.x)) * (max.x - std::fabs(c.x))) +
+             ((max.y - std::fabs(c.y)) * (max.y - std::fabs(c.y))) +
+             ((max.z - std::fabs(c.z)) * (max.z - std::fabs(c.z)));
     RetVal = float(sqrt(RetVal));
 
     return RetVal;
@@ -378,7 +378,7 @@ vector3d
 BSP_TmapPoly::MyCenter(std::vector< vector3d > Verts)
 {
     float TotalArea = 0, triarea;
-    vector3d Centroid = MakeVector(0, 0, 0), midpoint;
+    vector3d Centroid, midpoint;
 
     for (int i = 0; i < nverts - 2; i++) {
         midpoint = Verts[i] + Verts[i + 1] + Verts[i + 2];
@@ -404,24 +404,24 @@ BSP_TmapPoly::MyRadius(vector3d c, std::vector< vector3d > Verts)
     float RetVal = 0;
 
     vector3d max;
-    max.x = Abs(Verts[0].x);
-    max.y = Abs(Verts[0].y);
-    max.z = Abs(Verts[0].z);
+    max.x = std::fabs(Verts[0].x);
+    max.y = std::fabs(Verts[0].y);
+    max.z = std::fabs(Verts[0].z);
 
     for (int i = 0; i < nverts; i++) {
-        if (Abs(Verts[i].x) > max.x)
-            max.x = Abs(Verts[i].x);
+        if (std::fabs(Verts[i].x) > max.x)
+            max.x = std::fabs(Verts[i].x);
 
-        if (Abs(Verts[i].y) > max.y)
-            max.y = Abs(Verts[i].y);
+        if (std::fabs(Verts[i].y) > max.y)
+            max.y = std::fabs(Verts[i].y);
 
-        if (Abs(Verts[i].z) > max.z)
-            max.z = Abs(Verts[i].z);
+        if (std::fabs(Verts[i].z) > max.z)
+            max.z = std::fabs(Verts[i].z);
     }
 
-    RetVal = ((max.x - Abs(c.x)) * (max.x - Abs(c.x))) +
-             ((max.y - Abs(c.y)) * (max.y - Abs(c.y))) +
-             ((max.z - Abs(c.z)) * (max.z - Abs(c.z)));
+    RetVal = ((max.x - std::fabs(c.x)) * (max.x - std::fabs(c.x))) +
+             ((max.y - std::fabs(c.y)) * (max.y - std::fabs(c.y))) +
+             ((max.z - std::fabs(c.z)) * (max.z - std::fabs(c.z)));
     RetVal = float(sqrt(RetVal));
 
     return RetVal;

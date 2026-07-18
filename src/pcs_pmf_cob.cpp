@@ -26,14 +26,14 @@ vector3d
 COBtoStandard(const vector3d &cobvec)
 {
     //B,C,A->A,B,C
-    return MakeVector(cobvec.y, cobvec.z, cobvec.x);
+    return { cobvec.y, cobvec.z, cobvec.x };
 }
 
 vector3d
 StandardToCOB(const vector3d &stdvec)
 {
     //A,B,C->B,C,A
-    return MakeVector(stdvec.z, stdvec.x, stdvec.y);
+    return { stdvec.z, stdvec.x, stdvec.y };
 }
 
 struct index_list_cache
@@ -420,10 +420,9 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                              subobjects[tempobj.parent_sobj].geometric_center;
         }
         else {
-            tempobj.offset = MakeVector(0.0, 0.0, 0.0);
+            tempobj.offset = {};
         }
-        tempobj.bounding_box_max_point = tempobj.bounding_box_min_point =
-            MakeVector(0.0, 0.0, 0.0);
+        tempobj.bounding_box_max_point = tempobj.bounding_box_min_point = {};
 
         sprintf(CStringTemp, "Processing Objects (%d/%d) [Polygons]", i,
                 InputFile.Group_Count());
@@ -595,7 +594,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     progress->Notify();
     // mass center is the geometric center of the parent object of lod0
     header.mass_center = SOBJ(LOD(0)).geometric_center;
-    header.min_bounding = header.max_bounding = MakeVector(0., 0., 0.);
+    header.min_bounding = header.max_bounding = {};
 
     for (i = 0; i < (unsigned)GetSOBJCount(); i++) {
         ExpandBoundingBoxes(header.max_bounding, header.min_bounding,
@@ -608,7 +607,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
     //simple volume mass
     temp_vertex = header.max_bounding - header.min_bounding;
-    header.mass = Abs(temp_vertex.x * temp_vertex.y * temp_vertex.z);
+    header.mass = std::fabs(temp_vertex.x * temp_vertex.y * temp_vertex.z);
 
     //-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
     // Unleash the hounds! i mean.. the autogen code :D
@@ -715,7 +714,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     for (i = 0; i < turrets.size(); i++) {
         if (turrets[i].fire_points.size() > 0) {
             //PCinst.TGUN_Get_Bank(i, ParObj, ParObjPhys, TempVect);
-            temp_vertex = MakeVector(0.0, 0.0, 0.0);
+            temp_vertex = {};
 
             for (j = 0; j < turrets[i].fire_points.size(); j++) {
                 temp_vertex += turrets[i].fire_points[j];
@@ -770,7 +769,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                 thrusters[i].points.resize(thrusters[i].points.size() + 1);
                 // default Radius of 20.0 and unit vector in the rear direction default asignments
                 thrusters[i].points[thrusters[i].points.size() - 1] =
-                    pcs_thrust_glow(temp_vertex, MakeVector(0.0, 0.0, -1.0),
+                    pcs_thrust_glow(temp_vertex, vector3d(0.0f, 0.0f, -1.0f),
                                     20.0);
             }
         }
@@ -858,8 +857,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         for (j = 0; j < m; j++) {
             ai_paths[i].verts.resize(ai_paths[i].verts.size() + 1);
-            ai_paths[i].verts[ai_paths[i].verts.size() - 1].pos = MakeVector(
-                0.0, 0.0, 0.0);
+            ai_paths[i].verts[ai_paths[i].verts.size() - 1].pos = {};
             ai_paths[i].verts[ai_paths[i].verts.size() - 1].radius = (float)pow(
                 (float)10.0, (float)j);
         }

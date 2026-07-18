@@ -1517,7 +1517,6 @@ PCS_Model::Calculate_Smoothing_Data(int &sobjs_comp)
 
             // ----- oh... crap... we're autofacet.... this is going to be UGLY --------
             // infact.. we're NOT going to try this.. it would be ungodly bad and probably never find the right angle to match
-            //vector3d average_vectors_if_less_than_angle(int numvectors, float angle, vector3d src, vector3d *vects);
             /*afKill = false;
 			for (k = 0; k < 360 && !afKill; k) // progressively increase the angle until we find it
 			{
@@ -2238,7 +2237,7 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
 vector3d
 PCS_Model::OffsetFromParent(int ObjNum)
 {
-    vector3d RetVal = MakeVector(0, 0, 0);
+    vector3d RetVal;
     int parnum;
 
     parnum = subobjects[ObjNum].parent_sobj;
@@ -2363,14 +2362,15 @@ poly_max(pcs_polygon &poly)
     return ret;
 }
 
-int
-point_face(vector3d *checkp, std::vector< pcs_vertex > verts, vector3d *norm1)
+bool
+point_face(const vector3d &point, const std::vector< pcs_vertex > &verts,
+           const vector3d &normal)
 {
     std::vector< vector3d > v(verts.size());
     for (unsigned int i = 0; i < verts.size(); i++) {
         v[i] = verts[i].point;
     }
-    return point_face(checkp, v, norm1);
+    return point_face(point, v, normal);
 }
 
 bool
@@ -2394,7 +2394,7 @@ PCS_Model::moi_colide(std::vector< vector3d > &cpoints, float x, float z)
         if (!sucsess)
             continue;
 
-        if (!point_face(&cpoint, poly.verts, &poly.norm))
+        if (!point_face(cpoint, poly.verts, poly.norm))
             continue;
 
         cpoints.push_back(cpoint);

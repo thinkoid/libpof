@@ -137,7 +137,7 @@ public:
 
         cross_sections->set_value(data.cross_sections);
 
-        MOI->set_value(data.MOI);
+        MOI->set_value(bobboau::matrix(data.MOI));
     }
     header_data get_value()
     {

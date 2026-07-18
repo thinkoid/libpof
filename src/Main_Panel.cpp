@@ -2336,7 +2336,7 @@ main_panel::transform_dialog::matrix_transform::get_transform() const
     for (int i = 0; i < 16; i++) {
         values[i] = (float)atof(matrix_entry[i]->GetValue().mb_str());
     }
-    return matrix(&values);
+    return matrix(values);
 }
 
 vector3d

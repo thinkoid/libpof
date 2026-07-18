@@ -1,13 +1,14 @@
 #include "matrix3d.h"
+
 #include <cassert>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
 #include <sstream>
 
-matrix::matrix(void)
+matrix::matrix()
 {
-    memset(a2d, 0, sizeof(a2d));
-    for (int i = 0; i < MATRIX_SIZE; i++) {
+    for (std::size_t i = 0; i < 3; ++i) {
         a2d[i][i] = 1.0;
     }
 }
@@ -16,7 +17,7 @@ matrix::matrix(void)
 matrix::matrix(vector3d basis)
 {
     basis = MakeUnitVector(basis);
-    for (int j = 0; j < MATRIX_SIZE; j++) {
+    for (std::size_t j = 0; j < 3; ++j) {
         a2d[0][j] = basis[j];
     }
     vector3d temp(1, 0, 0);
@@ -27,11 +28,11 @@ matrix::matrix(vector3d basis)
         temp = temp - dot(temp, basis) / dot(basis, basis) * basis;
     }
     temp = MakeUnitVector(temp);
-    for (int j = 0; j < MATRIX_SIZE; j++) {
+    for (std::size_t j = 0; j < 3; ++j) {
         a2d[1][j] = temp[j];
     }
     temp = MakeUnitVector(CrossProduct(basis, temp));
-    for (int j = 0; j < MATRIX_SIZE; j++) {
+    for (std::size_t j = 0; j < 3; ++j) {
         a2d[2][j] = temp[j];
     }
 }
@@ -39,7 +40,6 @@ matrix::matrix(vector3d basis)
 // Construct a rotation matrix from a given rotation angle
 matrix::matrix(float angle)
 {
-    memset(a2d, 0, sizeof(a2d));
     if (std::fabs(angle - std::round(angle)) < 10e-5 &&
         ((int)std::round(angle) % 90) == 0) {
         int quarters = ((((int)round(angle)) / 90) + 4) % 4;
@@ -68,13 +68,13 @@ matrix::matrix(float angle)
     a2d[0][0] = 1.0f;
 }
 
-matrix::matrix(std::vector< float > *values)
+matrix::matrix(const std::vector< float > &values)
 {
-    assert(values->size() >= 16);
-    int k = 0;
-    for (int i = 0; i < MATRIX_SIZE; i++) {
-        for (int j = 0; j < MATRIX_SIZE; j++, k++) {
-            a2d[i][j] = (*values)[k];
+    assert(values.size() >= 16);
+    std::size_t k = 0;
+    for (std::size_t i = 0; i < 3; ++i) {
+        for (std::size_t j = 0; j < 3; ++j, ++k) {
+            a2d[i][j] = values[k];
         }
         k++;
     }
@@ -84,8 +84,8 @@ std::string
 matrix::tostring() const
 {
     std::stringstream logger;
-    for (int i = 0; i < MATRIX_SIZE; i++) {
-        for (int j = 0; j < MATRIX_SIZE; j++) {
+    for (std::size_t i = 0; i < 3; ++i) {
+        for (std::size_t j = 0; j < 3; ++j) {
             logger << a2d[i][j] << " ";
         }
         logger << std::endl;
@@ -94,26 +94,25 @@ matrix::tostring() const
 }
 
 vector3d
-operator*(matrix matrix, vector3d vec)
+operator*(const matrix &transform, const vector3d &vec)
 {
     vector3d result;
-    for (int i = 0; i < MATRIX_SIZE; i++) {
-        result[i] = 0;
-        for (int j = 0; j < MATRIX_SIZE; j++) {
-            result[i] += matrix.a2d[i][j] * vec[j];
+    for (std::size_t i = 0; i < 3; ++i) {
+        for (std::size_t j = 0; j < 3; ++j) {
+            result[i] += transform.a2d[i][j] * vec[j];
         }
     }
     return result;
 }
 
 matrix
-operator%(matrix one, matrix two)
+operator%(const matrix &one, const matrix &two)
 {
     matrix result;
-    for (int i = 0; i < MATRIX_SIZE; i++) {
-        for (int j = 0; j < MATRIX_SIZE; j++) {
+    for (std::size_t i = 0; i < 3; ++i) {
+        for (std::size_t j = 0; j < 3; ++j) {
             result.a2d[i][j] = 0;
-            for (int k = 0; k < MATRIX_SIZE; k++) {
+            for (std::size_t k = 0; k < 3; ++k) {
                 result.a2d[i][j] += one.a2d[i][k] * two.a2d[k][j];
             }
         }
@@ -122,7 +121,7 @@ operator%(matrix one, matrix two)
 }
 
 float
-matrix::scale()
+matrix::scale() const
 {
     float sum = 0;
     vector3d zero;
@@ -138,29 +137,20 @@ matrix::scale()
     return sum / 3;
 }
 
-matrix::matrix(float f[3][3])
+matrix::matrix(const float (&values)[3][3])
 {
-    memcpy(a2d, f, sizeof(float) * 9);
+    for (std::size_t row = 0; row < 3; ++row)
+        for (std::size_t column = 0; column < 3; ++column)
+            a2d[row][column] = values[row][column];
 }
-matrix::matrix(vector3d r, vector3d u, vector3d f)
-{
-    memcpy(a2d, &r, sizeof(float) * 3);
-    memcpy(a2d[1], &u, sizeof(float) * 3);
-    memcpy(a2d[2], &f, sizeof(float) * 3);
-}
-matrix::matrix(const matrix &m)
-{
-    memcpy(a2d, &m, sizeof(float) * 9);
-}
-matrix
-matrix::operator=(const matrix &m)
-{
-    memcpy(a2d, &m, sizeof(float) * 9);
-    return (*this);
-}
+matrix::matrix(const vector3d &right, const vector3d &up, const vector3d &forward)
+    : a2d{ { right.x, right.y, right.z },
+           { up.x, up.y, up.z },
+           { forward.x, forward.y, forward.z } }
+{ }
 
 matrix
-matrix::operator*(const float &f)
+matrix::operator*(float f) const
 {
     return matrix(vector3d(a2d[0][0] * f, a2d[0][1] * f, a2d[0][2] * f),
                   vector3d(a2d[1][0] * f, a2d[1][1] * f, a2d[1][2] * f),
@@ -168,7 +158,7 @@ matrix::operator*(const float &f)
 }
 
 matrix
-matrix::operator+(const matrix &m)
+matrix::operator+(const matrix &m) const
 {
     return matrix(vector3d(a2d[0][0] + m.a2d[0][0], a2d[0][1] + m.a2d[0][1],
                            a2d[0][2] + m.a2d[0][2]),
@@ -178,7 +168,7 @@ matrix::operator+(const matrix &m)
                            a2d[2][2] + m.a2d[2][2]));
 }
 matrix
-matrix::invert()
+matrix::invert() const
 {
     matrix ret;
     double d = -a2d[0][2] * a2d[1][1] * a2d[2][0] +

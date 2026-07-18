@@ -5,37 +5,18 @@
 //****************************************************************************
 
 #include "vector3d.h"
+
+#include <algorithm>
+#include <cassert>
 #include <cmath>
-#include <memory.h>
-#include <cstdio>
 #include <iostream>
-
-//returns the average of all vectors that are within the given angle of the src vector
-vector3d
-average_vectors_if_less_than_angle(int numvectors, float angle, vector3d src,
-                                   vector3d *vects)
-{
-    vector3d RetVal = MakeVector(0, 0, 0);
-    int nv = 0;
-
-    for (int i = 0; i < numvectors; i++) {
-        if (Angle(src, vects[i]) < angle) {
-            RetVal += vects[i];
-            nv++;
-        }
-    }
-
-    RetVal = RetVal / float(nv);
-
-    return RetVal;
-}
 
 //****************************************************************************************************************
 
 float
 Magnitude(const vector3d &vec)
 {
-    return (float)sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
+    return std::sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
 }
 
 //****************************************************************************************************************
@@ -43,10 +24,12 @@ Magnitude(const vector3d &vec)
 vector3d
 CrossProduct(const vector3d &one, const vector3d &two)
 {
-    return MakeVector(
-        float(double(one.y) * double(two.z) - double(two.y) * double(one.z)),
-        float(double(two.x) * double(one.z) - double(one.x) * double(two.z)),
-        float(double(one.x) * double(two.y) - double(two.x) * double(one.y)));
+    return { static_cast< float >(static_cast< double >(one.y) * two.z -
+                                  static_cast< double >(two.y) * one.z),
+             static_cast< float >(static_cast< double >(two.x) * one.z -
+                                  static_cast< double >(one.x) * two.z),
+             static_cast< float >(static_cast< double >(one.x) * two.y -
+                                  static_cast< double >(two.x) * one.y) };
 }
 
 float
@@ -56,58 +39,27 @@ dot(const vector3d &A, const vector3d &B)
 }
 
 vector3d
-FigureNormal(vector3d &one, vector3d &two, vector3d &three)
+FigureNormal(const vector3d &one, const vector3d &two, const vector3d &three)
 {
-    vector3d ret;
-    double v1x, v1y, v1z, v2x, v2y, v2z;
+    const double v1x = static_cast< double >(one.x) - two.x;
+    const double v1y = static_cast< double >(one.y) - two.y;
+    const double v1z = static_cast< double >(one.z) - two.z;
+    const double v2x = static_cast< double >(three.x) - two.x;
+    const double v2y = static_cast< double >(three.y) - two.y;
+    const double v2z = static_cast< double >(three.z) - two.z;
 
-    /*
-	C.x = A.y*B.z - A.z*B.y;
-	C.y = A.z*B.x - A.x*B.z;
-	C.z = A.x*B.y - A.y*B.x;
-
-	I found Cross some information on the net on how to do this.. he crossed some things
-	*/
-
-    v1x = double(one.x) - double(two.x);
-    v1y = double(one.y) - double(two.y);
-    v1z = double(one.z) - double(two.z);
-
-    v2x = double(three.x) - double(two.x);
-    v2y = double(three.y) - double(two.y);
-    v2z = double(three.z) - double(two.z);
-
-    ret.x = float(((v1y * v2z) - (v1z * v2y)));
-    ret.y = float(((v1z * v2x) - (v1x * v2z)));
-    ret.z = float(((v1x * v2y) - (v1y * v2x)));
-
-    return ret;
-}
-//****************************************************************************************************************
-
-float
-VectorMagnitude(vector3d &v)
-{
-    return Magnitude(v);
+    return { static_cast< float >(v1y * v2z - v1z * v2y),
+             static_cast< float >(v1z * v2x - v1x * v2z),
+             static_cast< float >(v1x * v2y - v1y * v2x) };
 }
 
 //****************************************************************************************************************
 
 float
-Angle(vector3d &v1, vector3d &v2)
+Angle(const vector3d &v1, const vector3d &v2)
 {
-    float Dp1 = VectorMagnitude(v1) *
-                VectorMagnitude(v2); // missing the angle calc
-    float Dp2 = (v1.x * v2.x) + (v1.y * v2.y) + (v1.z * v2.z);
-
-    float Ang = Dp2 / Dp1;
-    if (Ang > 1.00000f)
-        Ang = 1.00000f;
-    if (Ang < -1.00000f)
-        Ang = -1.00000f;
-    Ang = (float)acos(Ang); //inverse cosine ang (cos-1 aka arccos)
-
-    return Ang;
+    const float magnitude_product = Magnitude(v1) * Magnitude(v2);
+    return std::acos(std::clamp(dot(v1, v2) / magnitude_product, -1.0f, 1.0f));
 }
 
 //****************************************************************************************************************
@@ -129,30 +81,15 @@ operator-=(vector3d &one, const vector3d &two)
 //****************************************************************************************************************
 
 vector3d
-AverageVectors(int numvectors, vector3d *vects)
+AverageVectors(std::span< const vector3d > vectors)
 {
-    vector3d RetVal = MakeVector(0, 0, 0);
+    assert(!vectors.empty());
+    vector3d result;
 
-    for (int i = 0; i < numvectors; i++) {
-        RetVal += vects[i];
-    }
+    for (const auto &vector : vectors)
+        result += vector;
 
-    RetVal = RetVal / float(numvectors);
-
-    return RetVal;
-}
-
-//****************************************************************************************************************
-
-vector3d
-MakeVector(float ax, float ay, float az)
-{
-    vector3d temp;
-    temp.x = ax;
-    temp.y = ay;
-    temp.z = az;
-
-    return temp;
+    return result / static_cast< float >(vectors.size());
 }
 
 //****************************************************************************************************************
@@ -209,12 +146,6 @@ operator<=(const vector3d &one, const vector3d &two)
 }
 
 bool
-operator==(vector3d &one, vector3d &two)
-{
-    return one.x == two.x && one.y == two.y && one.z == two.z;
-}
-
-bool
 operator==(const vector3d &one, const vector3d &two)
 {
     return one.x == two.x && one.y == two.y && one.z == two.z;
@@ -222,12 +153,6 @@ operator==(const vector3d &one, const vector3d &two)
 
 bool
 operator!=(const vector3d &one, const vector3d &two)
-{
-    return !(one == two);
-}
-
-bool
-operator!=(vector3d &one, vector3d &two)
 {
     return !(one == two);
 }
@@ -271,7 +196,7 @@ Distance(const vector3d &one, const vector3d &two)
 //****************************************************************************************************************
 
 std::ostream &
-operator<<(std::ostream &os, vector3d &vec)
+operator<<(std::ostream &os, const vector3d &vec)
 {
     os << vec.x << " " << vec.y << " " << vec.z;
     return os;
@@ -320,14 +245,6 @@ operator/(const vector3d &v, float scalar)
     return Ret;
 }
 
-float
-Abs(float n)
-{
-    if (n < 0)
-        n = -n;
-    return n;
-}
-
 void
 ExpandBoundingBoxes(vector3d &max, vector3d &min, const vector3d &cur)
 {
@@ -372,15 +289,15 @@ FindObjectRadius(const vector3d &max, const vector3d &min, const vector3d &cente
 //going in the direction of ln, is negitive if the point is behind
 //the start of the line
 float
-point_line_distance(const vector3d &p, const vector3d &lp, vector3d &ln)
+point_line_distance(const vector3d &p, const vector3d &lp, const vector3d &ln)
 {
-    ln = MakeUnitVector(ln);
+    const vector3d direction = MakeUnitVector(ln);
 
     vector3d nearest;
     float comp;
 
-    comp = dot(p - lp, ln);
-    nearest = lp + ln * comp;
+    comp = dot(p - lp, direction);
+    nearest = lp + direction * comp;
 
     if (comp < 0.0f)
         return -1.0f * Distance(nearest, p);
@@ -451,27 +368,29 @@ closest_point_between_lines(vector3d p1, vector3d v1, vector3d p2, vector3d v2)
     }
 }
 
-#define delta 0.0001f
-#define UNINITIALIZED_VALUE -1234567.8f
-int ij_table[3][2] = {
+namespace {
+
+constexpr float point_face_delta = 0.0001f;
+constexpr float uninitialized_value = -1234567.8f;
+constexpr int ij_table[3][2] = {
     { 2, 1 }, //pos x biggest
     { 0, 2 }, //pos y biggest
     { 1, 0 }, //pos z biggest
 };
 
-int
-point_face(vector3d *checkp, std::vector< vector3d > verts, vector3d *norm1)
+} // namespace
+
+bool
+point_face(const vector3d &point, std::span< const vector3d > verts,
+           const vector3d &normal)
 {
-    float *norm, *P;
     vector3d t;
     int i0, i1, i2;
 
-    norm = (float *)norm1;
-
     //project polygon onto plane by finding largest component of normal
-    t.x = std::fabs(norm[0]);
-    t.y = std::fabs(norm[1]);
-    t.z = std::fabs(norm[2]);
+    t.x = std::fabs(normal[0]);
+    t.y = std::fabs(normal[1]);
+    t.z = std::fabs(normal[2]);
 
     if (t.x > t.y)
         if (t.x > t.z)
@@ -483,7 +402,7 @@ point_face(vector3d *checkp, std::vector< vector3d > verts, vector3d *norm1)
     else
         i0 = 2;
 
-    if (norm[i0] > 0.0f) {
+    if (normal[i0] > 0.0f) {
         i1 = ij_table[i0][0];
         i2 = ij_table[i0][1];
     }
@@ -493,15 +412,13 @@ point_face(vector3d *checkp, std::vector< vector3d > verts, vector3d *norm1)
     }
 
     // Have i0, i1, i2
-    P = (float *)checkp;
-
-    float u0, u1, u2, v0, v1, v2, alpha = UNINITIALIZED_VALUE;
+    float u0, u1, u2, v0, v1, v2, alpha = uninitialized_value;
     double beta;
 
     int inter = 0, i = 2;
 
-    u0 = P[i1] - verts[0][i1];
-    v0 = P[i2] - verts[0][i2];
+    u0 = point[i1] - verts[0][i1];
+    v0 = point[i2] - verts[0][i2];
 
     do {
         u1 = verts[i - 1][i1] - verts[0][i1];
@@ -510,7 +427,7 @@ point_face(vector3d *checkp, std::vector< vector3d > verts, vector3d *norm1)
         v1 = verts[i - 1][i2] - verts[0][i2];
         v2 = verts[i][i2] - verts[0][i2];
 
-        if ((u1 > -delta) && (u1 < delta)) {
+        if ((u1 > -point_face_delta) && (u1 < point_face_delta)) {
             beta = u0 / u2;
             if ((beta >= 0.0f) && (beta <= 1.0f)) {
                 alpha = float((v0 - beta * v2) / v1);
@@ -527,5 +444,5 @@ point_face(vector3d *checkp, std::vector< vector3d > verts, vector3d *norm1)
 
     } while ((!inter) && ((unsigned int)(++i) < verts.size()));
 
-    return inter;
+    return inter != 0;
 }

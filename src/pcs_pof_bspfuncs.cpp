@@ -500,15 +500,15 @@ Bisect(const vector3d &cmax, const vector3d &cmin, vector3d &p_point,
 
     if (x >= y && x >= z) {
         axis = 0;
-        p_norm = MakeVector(1.0, 0.0, 0.0); // facing +X
+        p_norm = { 1.0f, 0.0f, 0.0f }; // facing +X
     }
     else if (y >= z) {
         axis = 1;
-        p_norm = MakeVector(0.0, 1.0, 0.0);
+        p_norm = { 0.0f, 1.0f, 0.0f };
     }
     else {
         axis = 2;
-        p_norm = MakeVector(0.0, 0.0, 1.0);
+        p_norm = { 0.0f, 0.0f, 1.0f };
     }
     if (difference[axis] <
         10 * std::numeric_limits< float >::epsilon() *
@@ -802,7 +802,7 @@ vector3d
 PolygonCenter(pcs_polygon &polygon)
 {
     float TotalArea = 0, triarea;
-    vector3d Centroid = MakeVector(0, 0, 0), midpoint;
+    vector3d Centroid, midpoint;
 
     for (unsigned int i = 0; i < polygon.verts.size() - 2; i++) {
         midpoint = polygon.verts[i].point + polygon.verts[i + 1].point +
