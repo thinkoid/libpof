@@ -13,7 +13,6 @@
 #include <wx/wfstream.h>
 #include "pcs2_filethread.h"
 #include <wx/progdlg.h>
-#include <wx/splash.h>
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
 
@@ -30,12 +29,6 @@ wxString PCS2_COMP_VERSION = _("PCS 2.0 Compiler Version 2 Final");
 wxString PCS2_SUPPORTED_FORMATS = _(
     "All Supported Formats|*.cob;*.pmf;*.pof;*.scn;*.dae|Parallax Object Files (.pof)|*.pof|PCS2 Model File (.pmf)|*.pmf|Caligari Object Binary (.cob)|*.cob|Caligari Scene (.scn)|*.scn|Collada (.dae)|*.dae");
 //op_gl_funcs GLFunctions;
-
-//this is just iceing,
-//and if there is a bug before it closes it's in the way
-#if defined(_DEBUG)
-#define NO_SPLASHSCREEN
-#endif
 
 //*******************************************************************************
 // XPM Resources
@@ -68,9 +61,6 @@ namespace xpms {
 #include "wireframe.xpm"
 #include "placeholder.xpm"
 #include "pcsico.xpm"
-#ifndef NO_SPLASHSCREEN
-#include "splash.xpm"
-#endif
 };
 
 // #WARNING# Make sure to deallocate this!
@@ -158,16 +148,6 @@ PCS2_App::OnInit()
     // get all image handlers we need
     wxInitAllImageHandlers();
 
-#if !defined(NO_SPLASHSCREEN)
-    // show the splash screen
-
-    wxBitmap bitmap(xpms::SplashPixmap);
-
-    wxSplashScreen *splash = new wxSplashScreen(
-        bitmap, wxSPLASH_CENTRE_ON_SCREEN, 0, NULL, -1, wxDefaultPosition,
-        wxDefaultSize, wxSIMPLE_BORDER | wxFRAME_NO_TASKBAR);
-#endif
-
     // Setup the Config stuff
     wxFile cfg_file; //("pcs2.ini", wxFile::read);
     wxString cfgFilename = wxStandardPaths::Get().GetUserConfigDir() +
@@ -238,12 +218,6 @@ PCS2_App::OnInit()
     myframe->Show();
     myframe->startRender();
     SetTopWindow(myframe);
-
-#if !defined(NO_SPLASHSCREEN)
-    wxMilliSleep(500);
-    if (splash)
-        delete splash;
-#endif
 
     return true;
 }
