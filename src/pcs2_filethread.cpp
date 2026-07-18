@@ -6,6 +6,7 @@
 
 #include "pcs2_filethread.h"
 #include "pcs2.h"
+#include "ascii_case.h"
 
 wxPCS2SaveThread::wxPCS2SaveThread(PCS_Model *ship, std::string filename,
                                    AsyncProgress *_progress)
@@ -20,7 +21,7 @@ wxPCS2SaveThread::Entry()
 {
     wxSleep(1);
     std::string selfile = target_file;
-    std::string comp = strLower(selfile);
+    std::string comp = ascii_lowercase(selfile);
     //(mypanel)->SignalModelChange(fdlg->GetPath().c_str());
     wxMessageDialog *pop = NULL;
     int err;
@@ -141,7 +142,7 @@ wxPCS2OpenThread::Entry()
     wxSleep(1);
 
     std::string selfile = target_file;
-    std::string comp = strLower(selfile);
+    std::string comp = ascii_lowercase(selfile);
 
     wxMessageDialog *pop = NULL;
     int err;

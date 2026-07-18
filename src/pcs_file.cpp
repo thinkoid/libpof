@@ -5,6 +5,7 @@
 
 #include "gl_extensions.h"
 #include <GL/glu.h>
+#include "ascii_case.h"
 #include "pcs_file.h"
 #include "pcs_pof_bspfuncs.h"
 #include <algorithm>
@@ -1730,7 +1731,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
     unsigned int i;
     std::string name;
     for (i = 0; i < subobjects.size(); i++) {
-        name = strLower(subobjects[i].name.c_str());
+        name = ascii_lowercase(subobjects[i].name);
 
         if (subobjects[i].parent_sobj == sobj &&
             strstr(name.c_str(), "-destroyed") == NULL)

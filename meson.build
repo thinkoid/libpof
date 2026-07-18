@@ -82,3 +82,14 @@ executable(
     cpp_args: cpp_args,
     install: true,
 )
+
+file_list_test = executable(
+    'file-list-test',
+    files(
+        'tests/file_list_test.cpp',
+        'src/FileList.cpp',
+    ),
+    include_directories: include_directories('src'),
+)
+
+test('file-list', file_list_test)

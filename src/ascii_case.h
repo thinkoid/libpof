@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <string>
 #include <string_view>
 
 constexpr char
@@ -22,4 +23,12 @@ ascii_istarts_with(std::string_view value, std::string_view prefix)
 {
     return value.size() >= prefix.size() &&
            ascii_iequals(value.substr(0, prefix.size()), prefix);
+}
+
+inline std::string
+ascii_lowercase(std::string_view value)
+{
+    std::string result(value);
+    std::ranges::transform(result, result.begin(), ascii_lower);
+    return result;
 }

@@ -6,243 +6,93 @@
     copyright            : (C) 2000-2003 by Derek Meek
     email                : kazan@cs.iastate.edu
 
-	Author(s)			 : Derek Meek
+	Author(s)				: Derek Meek
  ***************************************************************************/
 
-#include <sys/types.h>
-#include <dirent.h>
-#include <algorithm>
-
 #include "FileList.h"
-#include <cassert>
-#include <cstring>
-#include <fstream>
-#include <limits>
 
-std::string
-strUpper(const std::string &str)
-{
-    std::string retval = str;
-    for (unsigned int i = 0; i < retval.length(); i++)
-        retval[i] = retval[i] & 0xDF; //1101111
-    return retval;
-    //return _strupr(str.c_str());
-}
+#include "ascii_case.h"
 
-std::string
-strLower(const std::string &str)
-{
-    std::string retval = str;
-    for (unsigned int i = 0; i < retval.length(); i++)
-        retval[i] = retval[i] | 0x20; //00100000
-    return retval;
-}
+#include <algorithm>
+#include <filesystem>
+#include <fnmatch.h>
+#include <system_error>
 
-//****************************************************************************
-
-FileList::FileList()
-{
-    files.clear();
-}
-
-//****************************************************************************
-
-FileList
-FileList::operator+=(const FileList &list2)
-{
-    size_t oldsize = files.size();
-    files.resize(oldsize + list2.Size());
-
-    for (size_t i = oldsize; i < files.size(); i++) {
-        files[i] = list2[i - oldsize];
-    }
-
-    return *this;
-}
-
-//****************************************************************************
+namespace fs = std::filesystem;
 
 bool
-FileList::inList(const std::string &filename) const
+wildcard_match(std::string_view pattern, std::string_view value)
 {
-    std::string fname = strLower(filename), curfile;
-    for (unsigned int i = 0; i < files.size(); i++) {
-        curfile = strLower(files[i]);
-        if (!strcmp(curfile.c_str(), fname.c_str()))
-            return true;
-    }
-
-    return false;
+    const std::string pattern_string(pattern);
+    const std::string value_string(value);
+    return fnmatch(pattern_string.c_str(), value_string.c_str(), 0) == 0;
 }
 
-//****************************************************************************
+bool
+FileList::contains(const std::string &filename) const
+{
+    return std::ranges::any_of(files, [&](const std::string &candidate) {
+        return ascii_iequals(candidate, filename);
+    });
+}
 
 void
-FileList::GetList(const std::string &dir, const std::string &filter)
+FileList::scan(const std::string &dir, const std::string &filter)
 {
-    unsigned int numFiles = 0;
-    files.resize(50); // good starting number
-
-    DIR *mydir;
-    mydir = opendir(dir.c_str());
-
-    dirent *curfile;
-    std::string lfilter(filter.size(), '\0');
-    std::transform(filter.begin(), filter.end(), lfilter.begin(), tolower);
-    std::string dname;
-    if (mydir) {
-        while ((curfile = readdir(mydir)) != NULL) {
-            dname = curfile->d_name;
-            std::transform(dname.begin(), dname.end(), dname.begin(), tolower);
-            if (wildcmp(lfilter.c_str(), dname.c_str())) {
-                if (numFiles >= files.size())
-                    files.resize(files.size() * 2);
-
-                files[numFiles] = curfile->d_name;
-                numFiles++;
-            }
-        }
-
-        closedir(mydir);
-    }
+    files.clear();
     listeddir = dir;
-    files.resize(numFiles);
+
+    const std::string folded_filter = ascii_lowercase(filter);
+    std::error_code error;
+    fs::directory_iterator entry(dir, error);
+    const fs::directory_iterator end;
+
+    while (!error && entry != end) {
+        const std::string filename = entry->path().filename().string();
+        if (wildcard_match(folded_filter, ascii_lowercase(filename)))
+            files.push_back(filename);
+        entry.increment(error);
+    }
 }
 
-//****************************************************************************
-int FileList::new_search = -1;
-
-size_t
-FileList::wild_search(std::string search, size_t start) const
+std::optional< size_t >
+FileList::find_wildcard(std::string_view search,
+                        std::optional< size_t > start) const
 {
-    search = strLower(search);
-    std::string temp;
-    for (size_t i = start + 1; i < files.size(); i++) {
-        temp = strLower(files[i]);
-        if (wildcmp(search.c_str(), temp.c_str()))
+    const std::string folded_search = ascii_lowercase(search);
+    const size_t first = start ? *start + 1 : 0;
+    for (size_t i = first; i < files.size(); ++i) {
+        if (wildcard_match(folded_search, ascii_lowercase(files[i])))
             return i;
     }
-    return -1; //invalid
+    return std::nullopt;
 }
 
-//****************************************************************************
-
-// used for resolving case-insensative paths to case-sensative ones
-// when appropriate IsCaseSensative() = true
 bool
-PlatformNormalize(std::string &normpath, const std::string &path,
-                  const std::string root)
+resolve_case_insensitive_path(std::string &resolved, const std::string &path,
+                              const std::string root)
 {
-    FileList curdir;
-    normpath = root;
-    // break path down into it's componants
+    std::string portable_path = path;
+    std::ranges::replace(portable_path, '\\', '/');
+    resolved = root;
 
-    std::vector< std::string > parts;
-    Expand(path, '/', parts);
-    bool found;
-    for (size_t i = 0; i < parts.size(); i++) {
-        curdir.GetList(normpath);
-        found = false;
+    for (const fs::path &part : fs::path(portable_path)) {
+        if (part.empty() || part == "/" || part == ".")
+            continue;
 
-        for (size_t j = 0; j < curdir.Size(); j++) {
-            if (strLower(std::string(curdir[j])) ==
-                strLower(std::string(parts[i]))) {
-                normpath += std::string("/") + curdir[j];
+        const std::string directory = resolved.empty() ? "." : resolved;
+        const FileList entries(directory);
+        bool found = false;
+        for (size_t i = 0; i < entries.size(); ++i) {
+            if (ascii_iequals(entries[i], part.string())) {
+                resolved = (fs::path(resolved) / entries[i]).string();
                 found = true;
                 break;
             }
         }
-
         if (!found)
-            return false; //yikes
-
-        curdir.Clear();
+            return false;
     }
 
     return true;
-}
-
-//****************************************************************************
-
-std::streamoff
-getFilesize(std::string filename)
-{
-    std::ifstream is;
-    is.open(filename.c_str(), std::ios::binary);
-
-    // get length of file:
-    is.seekg(0, std::ios::end);
-    std::streamoff length = is.tellg();
-    is.close();
-
-    return length;
-}
-
-//****************************************************************************
-
-size_t
-Expand(std::string str, char c, std::vector< std::string > &StrArray)
-// Breaks str into vector of std::strings cutting it appart at occurences of c
-{
-    size_t i = 0, splits = 0;
-    StrArray.resize(1);
-    size_t len = str.length();
-
-    StrArray[0] = "";
-    if (str[0] == c) //ignore leading c
-        i++;
-    if (str[len - 1] == c) //ignore trailing c
-        len--;
-
-    for (; i < len; i++) {
-        if (str[i] != c)
-            StrArray[splits] = StrArray[splits] + str[i];
-        if (str[i] == c) {
-            splits++;
-            StrArray.resize(splits + 1);
-        }
-    }
-    return splits + 1;
-}
-
-//****************************************************************************
-// Shamelessly borrowed from http://www.codeproject.com/string/wildcmp.asp
-//****************************************************************************
-
-size_t
-wildcmp(const char *wild, const char *string)
-{
-    const char *cp = NULL;
-    const char *mp = NULL;
-
-    while ((*string) && (*wild != '*')) {
-        if ((*wild != *string) && (*wild != '?')) {
-            return 0;
-        }
-        wild++;
-        string++;
-    }
-
-    while (*string) {
-        if (*wild == '*') {
-            if (!*++wild) {
-                return 1;
-            }
-            mp = wild;
-            cp = string + 1;
-        }
-        else if ((*wild == *string) || (*wild == '?')) {
-            wild++;
-            string++;
-        }
-        else {
-            wild = mp;
-            string = cp++;
-        }
-    }
-
-    while (*wild == '*') {
-        wild++;
-    }
-    return !*wild;
 }

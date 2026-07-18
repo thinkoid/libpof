@@ -55,7 +55,7 @@ int
 VolitionPackfileReader::FindFileWild(std::string pattern, int start)
 {
     for (int i = start + 1; i < HeaderData.direntries; i++) {
-        if (wildcmp(pattern.c_str(), Files[i].filename))
+        if (wildcard_match(pattern, Files[i].filename))
             return i;
     }
 

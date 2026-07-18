@@ -12,10 +12,9 @@
 #if !defined(_FILELIST_H_)
 #define _FILELIST_H_
 
-#include <sys/types.h>
-#include <dirent.h>
-
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 class FileList
@@ -25,41 +24,30 @@ private:
     std::string listeddir;
 
 public:
-    static int new_search;
-    bool inList(const std::string &filename) const;
+    bool contains(const std::string &filename) const;
 
-    FileList();
-    FileList(const std::string &dir, const std::string &filter = "*")
+    FileList() = default;
+    explicit FileList(const std::string &dir, const std::string &filter = "*")
     {
-        GetList(dir, filter);
+        scan(dir, filter);
     }
 
-    void GetList(const std::string &dir, const std::string &filter = "*");
+    void scan(const std::string &dir, const std::string &filter = "*");
 
-    void Clear() { files.clear(); }
-    size_t Size() const { return files.size(); }
+    size_t size() const { return files.size(); }
 
     const std::string &operator[](size_t index) const { return files[index]; }
-    FileList operator+=(const FileList &list2);
 
-    size_t wild_search(std::string search, size_t start = 0) const;
+    std::optional< size_t >
+    find_wildcard(std::string_view search,
+                  std::optional< size_t > start = std::nullopt) const;
 
-    std::string getDir() const { return listeddir; }
+    const std::string &directory() const { return listeddir; }
 };
 
-// used for resolving case-insensative paths to case-sensative ones
-// root can be fed an already-normalized path to resolve from
-bool PlatformNormalize(std::string &normpath, const std::string &path,
-                       const std::string root = "");
+bool resolve_case_insensitive_path(std::string &resolved, const std::string &path,
+                                   const std::string root = "");
 
-size_t wildcmp(const char *wild, const char *string);
-
-// could be useful
-std::streamoff getFilesize(std::string filename);
-size_t Expand(std::string str, char c, std::vector< std::string > &StrArray);
-
-// *Grubmle* apparently stricmp isn't standard
-std::string strUpper(const std::string &str);
-std::string strLower(const std::string &str);
+bool wildcard_match(std::string_view pattern, std::string_view value);
 
 #endif

@@ -3,11 +3,13 @@
 //****************************************************************************
 
 #include "tex_ctrl.h"
+#include "ascii_case.h"
 #include "FileList.h"
 #include "VPReader.h"
 #include <IL/il.h>
 #include <IL/ilu.h>
 #include <fstream>
+#include <optional>
 #include "pcs2.h"
 #include "main_panel.h"
 #include "insignia.png.h"
@@ -122,22 +124,21 @@ TextureControl::LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
     // setup file paths/get lists
     for (i = 0; i < paths.size(); i++) {
         if (paths[i].length()) {
-            normal_lists[i * 2].GetList(paths[i], "*");
+            normal_lists[i * 2].scan(paths[i], "*");
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
             texture_log << paths[i] << " Files" << endl;
 #endif
 
-            if (PlatformNormalize(fname, "data\\maps\\", paths[i])) {
-                //vplists[i+1].GetList(fname, "*.vp");
-                normal_lists[(i * 2) + 1].GetList(fname, "*");
+            if (resolve_case_insensitive_path(fname, "data\\maps\\", paths[i])) {
+                normal_lists[(i * 2) + 1].scan(fname, "*");
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
                 texture_log << fname << " Files" << endl;
 #endif
             }
 
-            vplists[i].GetList(paths[i], "*.vp");
+            vplists[i].scan(paths[i], "*.vp");
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
             texture_log << paths[i] << " VPs" << endl;
@@ -197,29 +198,29 @@ TextureControl::LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
 #endif
         if (paths[i].length()) {
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
-            texture_log << "+++Dir: " << normal_lists[i * 2].getDir() << endl;
+            texture_log << "+++Dir: " << normal_lists[i * 2].directory() << endl;
 #endif
-            for (int j = 0; j < normal_lists[i * 2].Size(); j++) {
+            for (int j = 0; j < normal_lists[i * 2].size(); j++) {
                 texture_log
-                    << normal_lists[i * 2].getDir() + normal_lists[i * 2][j]
+                    << normal_lists[i * 2].directory() + normal_lists[i * 2][j]
                     << endl;
             }
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
-            texture_log << "+++Dir: " << normal_lists[(i * 2) + 1].getDir()
+            texture_log << "+++Dir: " << normal_lists[(i * 2) + 1].directory()
                         << endl;
 #endif
-            for (int j = 0; j < normal_lists[(i * 2) + 1].Size(); j++) {
-                texture_log << normal_lists[(i * 2) + 1].getDir() +
+            for (int j = 0; j < normal_lists[(i * 2) + 1].size(); j++) {
+                texture_log << normal_lists[(i * 2) + 1].directory() +
                                    normal_lists[(i * 2) + 1][j]
                             << endl;
             }
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
-            texture_log << "+++VPs: " << vplists[i].getDir() << endl;
+            texture_log << "+++VPs: " << vplists[i].directory() << endl;
 #endif
-            for (int j = 0; j < vplists[i].Size(); j++) {
-                texture_log << vplists[i].getDir() + vplists[i][j] << endl;
+            for (int j = 0; j < vplists[i].size(); j++) {
+                texture_log << vplists[i].directory() + vplists[i][j] << endl;
             }
         }
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
@@ -305,27 +306,29 @@ TextureControl::LoadTexture(std::string texname,
 
         for (int l = 0; l <= 1 && img_type == IL_TYPE_UNKNOWN; l++) {
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
-            texture_log << "Searching Dir: " << normal_lists[(j * 2) + l].getDir()
-                        << endl;
+            texture_log
+                << "Searching Dir: " << normal_lists[(j * 2) + l].directory()
+                << endl;
             ;
 #endif
-            filenum = FileList::new_search;
+            std::optional< size_t > file_index;
             do {
-                filenum = normal_lists[(j * 2) + l].wild_search(texname + ".*",
-                                                                filenum);
+                file_index = normal_lists[(j * 2) + l].find_wildcard(
+                    texname + ".*", file_index);
 
-                if (filenum != -1) {
+                if (file_index) {
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
                     texture_log << "File matched: "
-                                << (normal_lists[(j * 2) + l].getDir() +
-                                    normal_lists[(j * 2) + l][filenum]);
+                                << (normal_lists[(j * 2) + l].directory() +
+                                    normal_lists[(j * 2) + l][*file_index]);
 #endif
 
-                    lcase = strLower(normal_lists[(j * 2) + l][filenum]);
+                    lcase = ascii_lowercase(
+                        normal_lists[(j * 2) + l][*file_index]);
                     for (int k = 0; k < num_exts; k++) {
                         if (strstr(lcase.c_str(), extensions[k])) {
-                            fname = normal_lists[(j * 2) + l].getDir() +
-                                    normal_lists[(j * 2) + l][filenum];
+                            fname = normal_lists[(j * 2) + l].directory() +
+                                    normal_lists[(j * 2) + l][*file_index];
                             texId = LoadFile(fname);
                             if (texId != -1 && texId != 0) {
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
@@ -344,14 +347,14 @@ TextureControl::LoadTexture(std::string texname,
                     texture_log << endl;
 #endif
 
-                } //if (filenum != -1)
-            } while (img_type == IL_TYPE_UNKNOWN && filenum != -1);
+                } //if (file_index)
+            } while (img_type == IL_TYPE_UNKNOWN && file_index);
         } //for (int l = 0; l <= 1 && img_type == IL_TYPE_UNKNOWN; l++)
 
         // search VPs in root
 
         if (img_type == IL_TYPE_UNKNOWN && !found) {
-            filenum = FileList::new_search;
+            filenum = -1;
             img_type = IL_TYPE_UNKNOWN;
             buffer.clear();
             fname = texname;
@@ -365,7 +368,7 @@ TextureControl::LoadTexture(std::string texname,
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
                     texture_log << "VP matched: " << fname;
 #endif
-                    lcase = strLower(fname);
+                    lcase = ascii_lowercase(fname);
                     for (int k = 0; k < num_exts; k++) {
                         if (strstr(lcase.c_str(), extensions[k])) {
                             img_type = type_codes[k];
@@ -436,7 +439,7 @@ TextureControl::SearchVPs(const FileList &vp_list, std::string directory,
         directory += "/";
     int filenum;
 
-    for (size_t i = curvp; i < vp_list.Size(); i++) {
+    for (size_t i = curvp; i < vp_list.size(); i++) {
         File = directory + vp_list[i];
         filenum = SearchAVP(File, filename, size, buffer, rfname, searchpos);
         if (filenum != -1) {
