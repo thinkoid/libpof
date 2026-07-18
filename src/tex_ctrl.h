@@ -12,7 +12,6 @@
 
 #include "GLee.h"
 #include <boost/scoped_array.hpp>
-//#include <GL/gl.h>
 
 // forward dec
 class PCS_Model;

@@ -21,7 +21,6 @@
 
 #include <IL/il.h>
 #include <IL/ilu.h>
-#include <IL/ilut.h>
 // globals are lazy, but just about the only tenable manner
 std::vector< file_context > model_files;
 int current_model_file;
@@ -403,10 +402,6 @@ PCS2_MainWindow::save_progbar_start(wxAsyncProgressStartEvt &event)
 void
 PCS2_MainWindow::save_progbar_update(wxAsyncProgressUpdateEvt &event)
 {
-#ifdef _WINDEF_
-#undef min
-#undef max
-#endif
     int percent = std::min(std::max((int)event.getPercent(), 0), 100);
     mypanel->pstatus->SetStatusText(
         wxString(event.getMessage().c_str(), wxConvUTF8), 0);

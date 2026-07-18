@@ -2,7 +2,6 @@
 // Derek Meek
 // For Reading Volition Packfiles associated with freespace 2
 
-//#include <iostream.h>
 #include <fstream>
 
 #if !defined(_VPREADER_H__)

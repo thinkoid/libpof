@@ -7,7 +7,6 @@
 #include "GLee.h"
 #include "pcs2_filethread.h"
 #include "pcs2.h"
-//#include <GL/gl.h>
 #include <GL/glu.h>
 
 wxPCS2SaveThread::wxPCS2SaveThread(PCS_Model *ship, std::string filename,
@@ -90,34 +89,6 @@ wxPCS2SaveThread::Entry()
             }
         }
     }
-    /* format found to be unreliable
-	else if (strstr(comp.c_str(), ".ase") != NULL)
-	{
-		double scale;
-		wxConfigBase *pConfig = wxConfigBase::Get();
-		pConfig->SetPath(_T("/convoptions/"));
-		pConfig->Read("cobscale", &scale, 1.00);
-
-		err = model->SaveToASE(selfile, *comp_target, *comp_current, comp_msg_str, float(scale));
-		comp_current=comp_target;
-
-		
-		if (err != 0)
-		{
-			progress->setError(err);
-			progress->EarlyTerminate();
-			switch (err)
-			{
-				case 1:
-					progress->setMessage("ASE Save Failed");
-					break;
-
-				default:
-					progress->setMessage("No error message exists for this error, bitch at kazan!");
-					break;
-			}
-		}
-	}*/
     else if (strstr(comp.c_str(), ".dae") != NULL) {
         // get helper settings from config
         int helpers, props_as_helpers;
@@ -275,36 +246,6 @@ wxPCS2OpenThread::Entry()
         }
     }
 
-    /* format found to be unreliable
-	else if (strstr(comp.c_str(), ".ase") != NULL)
-	{
-		// get scale setting from config
-		double scale;
-		wxConfigBase *pConfig = wxConfigBase::Get();
-		pConfig->SetPath(_T("/convoptions/"));
-		pConfig->Read("cobscale", &scale, 1.00);
-
-		// do eeet
-		model->Reset();
-		err = model->LoadFromASE(selfile, *comp_target, *comp_current, comp_msg_str, float(scale));
-
-		// write an error msg into comp_msg_str
-		if (err != 0)
-		{
-			switch (err)
-			{
-				case 1:
-					comp = comp_msg_str;
-					sprintf(comp_msg_str, "ASE Loader threw an exception: %s", comp.c_str());
-					break;
-
-				default:
-					progress->setMessage("No error message exists for this error, bitch at kazan!");
-					break;
-			}
-		}
-	}
-	*/
     else if (strstr(comp.c_str(), ".dae") != NULL) {
         int temp;
         bool x = false, y = false, z = false;

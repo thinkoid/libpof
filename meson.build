@@ -68,7 +68,6 @@ pcs2_dependencies = [
     dependency('glu'),
     dependency('ILU'),
     dependency('pugixml'),
-    dependency('sdl'),
     dependency(
         'wxwidgets',
         modules: ['core', 'base', 'gl', 'adv'],

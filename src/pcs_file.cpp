@@ -4,9 +4,7 @@
 //****************************************************************************
 
 #include "GLee.h"
-//#include <GL/gl.h>
 #include <GL/glu.h>
-//#include <GL/glaux.h>
 #include "pcs_file.h"
 #include "pcs_pof_bspfuncs.h"
 #include <fstream>
