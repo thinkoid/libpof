@@ -1,11 +1,13 @@
 // -*- mode: c++; -*-
-#include "bsp/pcs_pof_bspfuncs.hh"
+#include "bsp/funcs.hh"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <wx/stopwatch.h>
 
 #undef max
+
+namespace pof::bsp {
 
 geom::vec3_t< float >
 POFTranslate(geom::vec3_t< float > v)
@@ -14,15 +16,13 @@ POFTranslate(geom::vec3_t< float > v)
     return v;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
-operator==(const bsp_vert &one, const bsp_vert &two)
+operator==(const vertex_t &one, const vertex_t &two)
 {
     return one.point == two.point;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 pcs_polygon
 RebuildCleanPolygon(pcs_polygon &src)
@@ -59,16 +59,16 @@ RebuildCleanPolygon(pcs_polygon &src)
 // New BSP Functions... beware
 
 int
-PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
+PackTreeInBSP(tree_node_t *root, int offset, char *buffer,
               std::vector< pcs_polygon > &polygons,
               std::unordered_map< geom::vec3_t< float >, int,
                                   decltype(&geom::hash_of< float >) > &norms,
               std::unordered_map< geom::vec3_t< float >, int,
                                   decltype(&geom::hash_of< float >) > &verts,
-              BSP_DefPoints &dpnts, geom::vec3_t< float > geo_center,
+              defpoints_t &dpnts, geom::vec3_t< float > geo_center,
               int buffsize, int &error_flags)
 {
-    // ----------- error detection ---------------
+    // error detection
     // abort if error detected
     if (error_flags != BSP_NOERRORS)
         return 0;
@@ -89,20 +89,20 @@ PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
         return 0;
     }
 
-    // ----------- finish error detection ---------------
+    // finish error detection
     int size = 0;
-    BSP_BlockHeader EndOfFile;
+    block_header_t EndOfFile;
     EndOfFile.id = 0;
     EndOfFile.size = 0;
 
-    BSP_BoundBox Bounding;
+    bound_box_t Bounding;
     Bounding.head.id = 5;
     Bounding.head.size = Bounding.MySize();
 
-    BSP_TmapPoly tpoly;
-    BSP_FlatPoly fpoly;
+    tmap_poly_t tpoly;
+    flat_poly_t fpoly;
 
-    BSP_SortNorm snorm;
+    sort_norm_t snorm;
 
     if (root == NULL) {
         EndOfFile.Write(buffer + offset);
@@ -201,13 +201,12 @@ PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
     return 0;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-CalculateTreeSize(bsp_tree_node *root, std::vector< pcs_polygon > &polygons)
+CalculateTreeSize(tree_node_t *root, std::vector< pcs_polygon > &polygons)
 {
     if (root == NULL)
-        return 8; // size of an BSP::EOF
+        return 8; // size of a BSP EOF
 
     int ret_size = 0;
     switch (root->Type) {
@@ -237,10 +236,9 @@ CalculateTreeSize(bsp_tree_node *root, std::vector< pcs_polygon > &polygons)
     return 0;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-CalcSLDCTreeSize(bsp_tree_node *root)
+CalcSLDCTreeSize(tree_node_t *root)
 {
     if (root == NULL)
         return 0;
@@ -255,10 +253,9 @@ CalcSLDCTreeSize(bsp_tree_node *root)
     return 0;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PackTreeInSLDC(bsp_tree_node *root, int offset, char *buffer, int bufsz)
+PackTreeInSLDC(tree_node_t *root, int offset, char *buffer, int bufsz)
 {
     if (root == NULL)
         return 0;
@@ -341,10 +338,9 @@ PackTreeInSLDC(bsp_tree_node *root, int offset, char *buffer, int bufsz)
     return 0;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-DebugPrintTree(bsp_tree_node *root, std::ostream &out)
+DebugPrintTree(tree_node_t *root, std::ostream &out)
 {
     if (root == NULL)
         return;
@@ -374,9 +370,8 @@ DebugPrintTree(bsp_tree_node *root, std::ostream &out)
     }
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-std::unique_ptr< bsp_tree_node >
+std::unique_ptr< tree_node_t >
 MakeTree(std::vector< pcs_polygon > &polygons, geom::vec3_t< float > &Max,
          geom::vec3_t< float > &Min)
 {
@@ -391,19 +386,18 @@ MakeTree(std::vector< pcs_polygon > &polygons, geom::vec3_t< float > &Max,
     Min = Min - geom::vec3_t< float >{ 0.1f, 0.1f, 0.1f };
 
     if (polygons.empty()) {
-        return std::unique_ptr< bsp_tree_node >((bsp_tree_node *)NULL);
+        return std::unique_ptr< tree_node_t >((tree_node_t *)NULL);
     }
 
     wxLongLong time = wxGetLocalTimeMillis();
     PCS_Model::BSP_CUR_DEPTH = 0;
-    std::unique_ptr< bsp_tree_node > node = GenerateTreeRecursion(polygons,
+    std::unique_ptr< tree_node_t > node = GenerateTreeRecursion(polygons,
                                                                   polylist);
 
     PCS_Model::BSP_TREE_TIME += (wxGetLocalTimeMillis() - time).ToLong();
     return node;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 class polylist_comparator
 {
@@ -423,7 +417,7 @@ private:
     int axis;
 };
 
-std::unique_ptr< bsp_tree_node >
+std::unique_ptr< tree_node_t >
 GenerateTreeRecursion(std::vector< pcs_polygon > &polygons,
                       std::vector< int > &contained)
 {
@@ -432,10 +426,10 @@ GenerateTreeRecursion(std::vector< pcs_polygon > &polygons,
         PCS_Model::BSP_MAX_DEPTH = PCS_Model::BSP_CUR_DEPTH;
     if (PCS_Model::BSP_CUR_DEPTH > 500) {
         PCS_Model::BSP_COMPILE_ERROR = true;
-        return std::unique_ptr< bsp_tree_node >(
-            (bsp_tree_node *)NULL); //WHOA wtf infinite recursion!
+        return std::unique_ptr< tree_node_t >(
+            (tree_node_t *)NULL); //WHOA wtf infinite recursion!
     }
-    std::unique_ptr< bsp_tree_node > node(new bsp_tree_node);
+    std::unique_ptr< tree_node_t > node(new tree_node_t);
     MakeBound(node->bound_max, node->bound_min, contained, polygons);
     if (contained.size() == 1) {
         //we're a polygon.. w00t
@@ -466,7 +460,6 @@ GenerateTreeRecursion(std::vector< pcs_polygon > &polygons,
     return node;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
 Bisect(const geom::vec3_t< float > &cmax, const geom::vec3_t< float > &cmin,
@@ -526,7 +519,6 @@ Bisect(const geom::vec3_t< float > &cmax, const geom::vec3_t< float > &cmin,
     return true;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 TriangulateMesh(std::vector< pcs_polygon > &polygons)
@@ -565,7 +557,6 @@ TriangulateMesh(std::vector< pcs_polygon > &polygons)
     }
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 /*
 Math Notes
@@ -601,7 +592,6 @@ FindIntersection(geom::vec3_t< float > &intersect, geom::vec3_t< float > p1,
     return (num / den);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point)
@@ -616,7 +606,6 @@ AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point)
     list[idx] = point;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 SplitPolygon(std::vector< pcs_polygon > &polygons, int polynum,
@@ -716,7 +705,6 @@ SplitPolygon(std::vector< pcs_polygon > &polygons, int polynum,
     }
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 float
 DistanceToPlane(geom::vec3_t< float > point, geom::vec3_t< float > plane_point,
@@ -733,7 +721,6 @@ DistanceToPlane(geom::vec3_t< float > point, geom::vec3_t< float > plane_point,
                 plane_normal[2] * plane_normal[2]);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
 InFrontofPlane(geom::vec3_t< float > point, geom::vec3_t< float > plane_point,
@@ -742,7 +729,6 @@ InFrontofPlane(geom::vec3_t< float > point, geom::vec3_t< float > plane_point,
     return DistanceToPlane(point, plane_point, plane_normal) >= 0;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
 Intersects(pcs_polygon &polygon, geom::vec3_t< float > plane_point,
@@ -765,7 +751,6 @@ Intersects(pcs_polygon &polygon, geom::vec3_t< float > plane_point,
     return false;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 // Please only call this on triangulated meshes.. that makes the rest of my coding easier
 void
@@ -789,7 +774,6 @@ SplitIntersecting(std::vector< pcs_polygon > &polygons,
     }
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 geom::vec3_t< float >
 PolygonCenterFallback(pcs_polygon &polygon)
@@ -804,7 +788,6 @@ PolygonCenterFallback(pcs_polygon &polygon)
     return empty;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 geom::vec3_t< float >
 PolygonCenter(pcs_polygon &polygon)
@@ -836,7 +819,6 @@ PolygonCenter(pcs_polygon &polygon)
     return Centroid;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 BoundPolygon(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min, int polygon,
@@ -857,7 +839,6 @@ BoundPolygon(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min, int polygon
     Min = Min + minbuf;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 MakeBound(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min,
@@ -883,7 +864,7 @@ MakeBound(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min,
 // BSP Functions... beware
 
 void
-MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist)
+MakeDefPoints(defpoints_t &dpnts, std::vector< vertex_t > &pntslist)
 {
     dpnts.head.id = 1;
     dpnts.n_verts = pntslist.size();
@@ -908,15 +889,14 @@ MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist)
     dpnts.head.size = dpnts.MySize();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-MakeFlatPoly(BSP_FlatPoly &dst, pcs_polygon &src,
+MakeFlatPoly(flat_poly_t &dst, pcs_polygon &src,
              std::unordered_map< geom::vec3_t< float >, int,
                                  decltype(&geom::hash_of< float >) > &norms,
              std::unordered_map< geom::vec3_t< float >, int,
                                  decltype(&geom::hash_of< float >) > &verts,
-             BSP_DefPoints &dpnts)
+             defpoints_t &dpnts)
 {
     dst.head.id = 2;
     dst.normal = src.norm;
@@ -943,15 +923,14 @@ MakeFlatPoly(BSP_FlatPoly &dst, pcs_polygon &src,
     dst.head.size = dst.MySize();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-MakeTmapPoly(BSP_TmapPoly &dst, pcs_polygon &src,
+MakeTmapPoly(tmap_poly_t &dst, pcs_polygon &src,
              std::unordered_map< geom::vec3_t< float >, int,
                                  decltype(&geom::hash_of< float >) > &norms,
              std::unordered_map< geom::vec3_t< float >, int,
                                  decltype(&geom::hash_of< float >) > &verts,
-             BSP_DefPoints &dpnts)
+             defpoints_t &dpnts)
 {
     dst.head.id = 3;
     dst.normal = src.norm;
@@ -981,12 +960,12 @@ MakeTmapPoly(BSP_TmapPoly &dst, pcs_polygon &src,
 // PARSING
 
 void
-BSPTransPMF(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
+BSPTransPMF(unsigned int offset, unsigned char *data, defpoints_t &points,
             std::vector< pcs_polygon > &polygons, unsigned int &upolys)
 {
-    BSP_BlockHeader blkhdr;
+    block_header_t blkhdr;
     unsigned char *curpos = data + offset;
-    //BSP_BoundBox *bbox;
+    //bound_box_t *bbox;
 
     blkhdr.Read((char *)curpos);
 
@@ -1027,17 +1006,17 @@ BSPTransPMF(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 void
-TranslateFPoly(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
+TranslateFPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
                std::vector< pcs_polygon > &polygons, unsigned int &upolys)
 {
-    BSP_BlockHeader blkhdr;
+    block_header_t blkhdr;
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
     geom::vec3_t< float > point{}, norm{};
     pcs_polygon temp_poly;
 
-    BSP_FlatPoly fpoly;
+    flat_poly_t fpoly;
     fpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
 
     temp_poly.norm = POFTranslate(fpoly.normal);
@@ -1067,16 +1046,16 @@ TranslateFPoly(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-TranslateTPoly(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
+TranslateTPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
                std::vector< pcs_polygon > &polygons, unsigned int &upolys)
 {
-    BSP_BlockHeader blkhdr;
+    block_header_t blkhdr;
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
     geom::vec3_t< float > point{}, norm{};
 
-    BSP_TmapPoly tpoly;
+    tmap_poly_t tpoly;
     pcs_polygon temp_poly;
 
     tpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
@@ -1111,11 +1090,11 @@ TranslateTPoly(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 void
-InterpretSortNorm(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
+InterpretSortNorm(unsigned int offset, unsigned char *data, defpoints_t &points,
                   std::vector< pcs_polygon > &polygons, unsigned int &upolys)
 {
-    BSP_BlockHeader blkhdr;
-    BSP_SortNorm snorm;
+    block_header_t blkhdr;
+    sort_norm_t snorm;
     unsigned char *curpos = data + offset;
 
     blkhdr.Read((char *)curpos);
@@ -1152,9 +1131,9 @@ void
 RenderBSP(unsigned int offset, unsigned char *data,
           geom::vec3_t< float > obj_center)
 {
-    BSP_BlockHeader blkhdr;
+    block_header_t blkhdr;
     unsigned char *curpos = data + offset;
-    //BSP_BoundBox *bbox;
+    //bound_box_t *bbox;
 
     blkhdr.Read((char *)curpos);
 
@@ -1188,18 +1167,17 @@ RenderBSP(unsigned int offset, unsigned char *data,
     }
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 RenderUntextured(unsigned int offset, unsigned char *data,
                  geom::vec3_t< float > obj_center)
 {
-    BSP_BlockHeader blkhdr;
+    block_header_t blkhdr;
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
 #if defined(__BSP_DEBUG_DRAWNORMS_)
-    BSP_FlatPoly fpoly;
+    flat_poly_t fpoly;
     fpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
 
     // just rendering a point a line along the norm for now - just need center and normal
@@ -1221,18 +1199,17 @@ RenderUntextured(unsigned int offset, unsigned char *data,
     RenderBSP(offset + blkhdr.size, data, obj_center);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 RenderTextured(unsigned int offset, unsigned char *data,
                geom::vec3_t< float > obj_center)
 {
-    BSP_BlockHeader blkhdr;
+    block_header_t blkhdr;
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
 #if defined(__BSP_DEBUG_DRAWNORMS_)
-    BSP_TmapPoly tpoly;
+    tmap_poly_t tpoly;
     tpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
 
     // just rendering a point a line along the norm for now - just need center and normal
@@ -1255,14 +1232,13 @@ RenderTextured(unsigned int offset, unsigned char *data,
     RenderBSP(offset + blkhdr.size, data, obj_center);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 RenderSortnorm(unsigned int offset, unsigned char *data,
                geom::vec3_t< float > obj_center)
 {
-    BSP_BlockHeader blkhdr;
-    BSP_SortNorm snorm;
+    block_header_t blkhdr;
+    sort_norm_t snorm;
     unsigned char *curpos = data + offset;
 
     blkhdr.Read((char *)curpos);
@@ -1298,14 +1274,13 @@ RenderSortnorm(unsigned int offset, unsigned char *data,
     // No tail recursion on sortnorms
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 RenderBBox(unsigned int offset, unsigned char *data,
            geom::vec3_t< float > obj_center)
 {
-    BSP_BlockHeader blkhdr;
-    BSP_BoundBox bbox;
+    block_header_t blkhdr;
+    bound_box_t bbox;
     unsigned char *curpos = data + offset;
 
     blkhdr.Read((char *)curpos);
@@ -1321,7 +1296,6 @@ RenderBBox(unsigned int offset, unsigned char *data,
     RenderBSP(offset + blkhdr.size, data, obj_center);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 OpenGL_RenderBox(geom::vec3_t< float > min, geom::vec3_t< float > max)
@@ -1351,3 +1325,5 @@ OpenGL_RenderBox(geom::vec3_t< float > min, geom::vec3_t< float > max)
         glEnd();
     }
 }
+
+} // namespace pof::bsp

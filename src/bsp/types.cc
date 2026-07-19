@@ -1,13 +1,13 @@
 // -*- mode: c++; -*-
-// Code for member functions;
+#include "bsp/types.hh"
 
-#include "bsp/bsp_types.hh"
-#include <memory.h>
 #include <cmath>
+#include <cstring>
 
+namespace pof::bsp {
 
 int
-BSP_BlockHeader::Read(char *buffer) // Binary mode!
+block_header_t::Read(char *buffer) // Binary mode!
 {
     memcpy(&id, buffer, sizeof(int));
     buffer += sizeof(int);
@@ -19,7 +19,7 @@ BSP_BlockHeader::Read(char *buffer) // Binary mode!
 }
 
 int
-BSP_BlockHeader::Write(char *buffer)
+block_header_t::Write(char *buffer)
 {
     memcpy(buffer, &id, sizeof(int));
     buffer += sizeof(int);
@@ -32,7 +32,7 @@ BSP_BlockHeader::Write(char *buffer)
 
 
 int
-BSP_DefPoints::Read(char *buffer, BSP_BlockHeader hdr)
+defpoints_t::Read(char *buffer, block_header_t hdr)
 {
     char *temp = buffer;
 
@@ -81,7 +81,7 @@ BSP_DefPoints::Read(char *buffer, BSP_BlockHeader hdr)
 }
 
 int
-BSP_DefPoints::Write(char *buffer)
+defpoints_t::Write(char *buffer)
 {
     int Collector = 0;
     char *tbuff = buffer;
@@ -120,17 +120,17 @@ BSP_DefPoints::Write(char *buffer)
 }
 
 int
-BSP_DefPoints::MySize()
+defpoints_t::MySize()
 {
     /*
-	struct BSP_DefPoints // 1 - Defines Verticies
+	struct defpoints_t // 1 - Defines Verticies
 	{
-		BSP_BlockHeader head;			//8			|8
+		block_header_t head;			//8			|8
 		int n_verts;					//4			|12
 		int n_norms;					//4			|16
 		int offset;						//4			|20			|from start of chunk to vertex data
 		unsigned char *norm_counts;		//n_norms	|20+n_norms	|n_verts in size;
-		vertdata *vertex_data;			//Equation	|20+n_norms+Equation
+		vertex_data_t *vertex_data;			//Equation	|20+n_norms+Equation
 
 	};*/
     int Collector = 0;
@@ -145,7 +145,7 @@ BSP_DefPoints::MySize()
 
 
 int
-Flat_vertex::Read(char *buffer)
+flat_vertex_t::Read(char *buffer)
 {
     memcpy(&vertnum, buffer, sizeof(short));
     buffer += sizeof(short);
@@ -157,7 +157,7 @@ Flat_vertex::Read(char *buffer)
 }
 
 int
-Flat_vertex::Write(char *buffer)
+flat_vertex_t::Write(char *buffer)
 {
     memcpy(buffer, &vertnum, sizeof(short));
     buffer += sizeof(short);
@@ -170,7 +170,7 @@ Flat_vertex::Write(char *buffer)
 
 
 int
-BSP_FlatPoly::Read(char *buffer, BSP_BlockHeader hdr)
+flat_poly_t::Read(char *buffer, block_header_t hdr)
 {
     head = hdr;
 
@@ -202,14 +202,14 @@ BSP_FlatPoly::Read(char *buffer, BSP_BlockHeader hdr)
 
     for (int i = 0; i < nverts; i++) {
         verts[i].Read(buffer);
-        buffer += 4; // sizeof short*2 - which is the size of a Flat_vertex
+        buffer += 4; // sizeof short*2 - which is the size of a flat_vertex_t
     }
 
     return MySize();
 }
 
 geom::vec3_t< float >
-BSP_FlatPoly::MyCenter(std::vector< geom::vec3_t< float > > Verts)
+flat_poly_t::MyCenter(std::vector< geom::vec3_t< float > > Verts)
 {
     float TotalArea = 0, triarea;
     geom::vec3_t< float > Centroid{}, midpoint{};
@@ -233,7 +233,7 @@ BSP_FlatPoly::MyCenter(std::vector< geom::vec3_t< float > > Verts)
 }
 
 float
-BSP_FlatPoly::MyRadius(geom::vec3_t< float > c,
+flat_poly_t::MyRadius(geom::vec3_t< float > c,
                        std::vector< geom::vec3_t< float > > Verts)
 {
     float RetVal = 0;
@@ -263,7 +263,7 @@ BSP_FlatPoly::MyRadius(geom::vec3_t< float > c,
 }
 
 int
-BSP_FlatPoly::Write(char *buffer)
+flat_poly_t::Write(char *buffer)
 {
     buffer += head.Write(buffer);
 
@@ -295,14 +295,14 @@ BSP_FlatPoly::Write(char *buffer)
         buffer += verts[i].Write(buffer);
     }
 
-    return (head.MySize() + (4 /*sizeof Flat_vertex*/ * nverts) +
+    return (head.MySize() + (4 /*sizeof flat_vertex_t*/ * nverts) +
             (sizeof(byte) * 4) + sizeof(int) + sizeof(float) +
             (sizeof(geom::vec3_t< float >) * 2));
 }
 
 
 int
-Tmap_vertex::Read(char *buffer)
+tmap_vertex_t::Read(char *buffer)
 {
     memcpy(&vertnum, buffer, sizeof(short));
     buffer += sizeof(short);
@@ -320,7 +320,7 @@ Tmap_vertex::Read(char *buffer)
 }
 
 int
-Tmap_vertex::Write(char *buffer)
+tmap_vertex_t::Write(char *buffer)
 {
     memcpy(buffer, &vertnum, sizeof(short));
     buffer += sizeof(short);
@@ -339,7 +339,7 @@ Tmap_vertex::Write(char *buffer)
 
 
 int
-BSP_TmapPoly::Read(char *buffer, BSP_BlockHeader hdr)
+tmap_poly_t::Read(char *buffer, block_header_t hdr)
 {
     head = hdr;
 
@@ -362,14 +362,14 @@ BSP_TmapPoly::Read(char *buffer, BSP_BlockHeader hdr)
 
     for (int i = 0; i < nverts; i++) {
         verts[i].Read(buffer);
-        buffer += 12; //12 = sizeof(Tmap_vertex)
+        buffer += 12; //12 = sizeof(tmap_vertex_t)
     }
 
     return MySize();
 }
 
 geom::vec3_t< float >
-BSP_TmapPoly::MyCenter(std::vector< geom::vec3_t< float > > Verts)
+tmap_poly_t::MyCenter(std::vector< geom::vec3_t< float > > Verts)
 {
     float TotalArea = 0, triarea;
     geom::vec3_t< float > Centroid{}, midpoint{};
@@ -393,7 +393,7 @@ BSP_TmapPoly::MyCenter(std::vector< geom::vec3_t< float > > Verts)
 }
 
 float
-BSP_TmapPoly::MyRadius(geom::vec3_t< float > c,
+tmap_poly_t::MyRadius(geom::vec3_t< float > c,
                        std::vector< geom::vec3_t< float > > Verts)
 {
     float RetVal = 0;
@@ -423,7 +423,7 @@ BSP_TmapPoly::MyRadius(geom::vec3_t< float > c,
 }
 
 int
-BSP_TmapPoly::Write(char *buffer)
+tmap_poly_t::Write(char *buffer)
 {
     buffer += head.Write(buffer);
 
@@ -443,7 +443,7 @@ BSP_TmapPoly::Write(char *buffer)
     buffer += sizeof(int);
 
     for (int i = 0; i < nverts; i++) {
-        buffer += verts[i].Write(buffer); //12 = sizeof(Tmap_vertex)
+        buffer += verts[i].Write(buffer); //12 = sizeof(tmap_vertex_t)
     }
 
     return ((12 * nverts) + (sizeof(int) * 2) + sizeof(float) +
@@ -452,7 +452,7 @@ BSP_TmapPoly::Write(char *buffer)
 
 
 int
-BSP_SortNorm::Read(char *buffer, BSP_BlockHeader hdr)
+sort_norm_t::Read(char *buffer, block_header_t hdr)
 {
     head = hdr;
 
@@ -490,7 +490,7 @@ BSP_SortNorm::Read(char *buffer, BSP_BlockHeader hdr)
 }
 
 int
-BSP_SortNorm::Write(char *buffer)
+sort_norm_t::Write(char *buffer)
 {
     buffer += head.Write(
         buffer); // i was getting a all kinds of problems because i forgot to write this
@@ -530,7 +530,7 @@ BSP_SortNorm::Write(char *buffer)
 
 
 int
-BSP_BoundBox::Read(char *buffer, BSP_BlockHeader hdr)
+bound_box_t::Read(char *buffer, block_header_t hdr)
 {
     head = hdr;
     memcpy(&min_point, buffer, sizeof(geom::vec3_t< float >));
@@ -543,7 +543,7 @@ BSP_BoundBox::Read(char *buffer, BSP_BlockHeader hdr)
 }
 
 int
-BSP_BoundBox::Write(char *buffer)
+bound_box_t::Write(char *buffer)
 {
     buffer += head.Write(buffer);
 
@@ -558,7 +558,7 @@ BSP_BoundBox::Write(char *buffer)
 
 
 bool
-operator==(BSP_TmapPoly &a, BSP_TmapPoly &b)
+operator==(tmap_poly_t &a, tmap_poly_t &b)
 {
     bool Ret = ((a.center == b.center) && (a.radius == b.radius) &&
                 (a.normal == b.normal) && (a.nverts == b.nverts));
@@ -577,7 +577,7 @@ operator==(BSP_TmapPoly &a, BSP_TmapPoly &b)
 }
 
 bool
-operator==(BSP_FlatPoly &a, BSP_FlatPoly &b)
+operator==(flat_poly_t &a, flat_poly_t &b)
 {
     bool Ret = ((a.center == b.center) && (a.radius == b.radius) &&
                 (a.normal == b.normal) && (a.nverts == b.nverts));
@@ -593,3 +593,5 @@ operator==(BSP_FlatPoly &a, BSP_FlatPoly &b)
         return false;
     return true;
 }
+
+} // namespace pof::bsp

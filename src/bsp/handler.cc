@@ -1,27 +1,28 @@
 // -*- mode: c++; -*-
-// Implementation of the BSP Handler
+#include "bsp/handler.hh"
 
-#include "bsp/bsp_handler.hh"
 #include <cstdio>
-#include <memory.h>
+#include <cstring>
 #include <iostream>
 
 using namespace std;
 
+namespace pof::bsp {
+
 std::string
-BSP::DataIn(char *buffer, int size)
+handler_t::DataIn(char *buffer, int size)
 {
     std::string stats;
     char *localptr = buffer;
     char cstemp[64];
     bool go = true;
-    BSP_BoundBox bnd;
-    BSP_DefPoints pnt;
-    BSP_FlatPoly fpol;
-    BSP_SortNorm snrm;
-    BSP_TmapPoly tpol;
+    bound_box_t bnd;
+    defpoints_t pnt;
+    flat_poly_t fpol;
+    sort_norm_t snrm;
+    tmap_poly_t tpol;
 
-    BSP_BlockHeader head;
+    block_header_t head;
 
     stats = "";
     //0 - EOF, 1 - DEFPOINTS, 2 - FLATPOLY, 3 - IMAPPOLY, 4- SHORNORM, 5- BOUNDBOX
@@ -261,8 +262,8 @@ BSP::DataIn(char *buffer, int size)
 
 
 std::ostream &
-BSP::BSPDump(
-    std::ostream &os) // dumps human readable BSP information into ostream;
+handler_t::BSPDump(
+    std::ostream &os) // dumps human readable handler_t information into ostream;
 {
     int i;
     for (i = 0; i < numpoints; i++) {
@@ -301,13 +302,13 @@ BSP::BSPDump(
 
 
 void
-BSP::Add_BoundBox(BSP_BoundBox bound)
+handler_t::Add_BoundBox(bound_box_t bound)
 {
     bounders.push_back(bound);
 }
 
 bool
-BSP::Del_BoundBox(int index)
+handler_t::Del_BoundBox(int index)
 {
     if (index < 0 || index >= numbounders)
         return false;
@@ -317,13 +318,13 @@ BSP::Del_BoundBox(int index)
 
 
 void
-BSP::Add_DefPoints(BSP_DefPoints pnts)
+handler_t::Add_DefPoints(defpoints_t pnts)
 {
     points.push_back(pnts);
 }
 
 bool
-BSP::Del_DefPoints(int index)
+handler_t::Del_DefPoints(int index)
 {
     if (index < 0 || index >= numpoints)
         return false;
@@ -333,13 +334,13 @@ BSP::Del_DefPoints(int index)
 
 
 void
-BSP::Add_FlatPoly(BSP_FlatPoly fpol)
+handler_t::Add_FlatPoly(flat_poly_t fpol)
 {
     fpolys.push_back(fpol);
 }
 
 bool
-BSP::Del_FlatPoly(int index)
+handler_t::Del_FlatPoly(int index)
 {
     if (index < 0 || index >= numfpolys)
         return false;
@@ -349,13 +350,13 @@ BSP::Del_FlatPoly(int index)
 
 
 void
-BSP::Add_SortNorm(BSP_SortNorm sn)
+handler_t::Add_SortNorm(sort_norm_t sn)
 {
     snorms.push_back(sn);
 }
 
 bool
-BSP::Del_SortNorm(int index)
+handler_t::Del_SortNorm(int index)
 {
     if (index < 0 || index >= numsnorms)
         return false;
@@ -365,13 +366,13 @@ BSP::Del_SortNorm(int index)
 
 
 void
-BSP::Add_TmapPoly(BSP_TmapPoly tpol)
+handler_t::Add_TmapPoly(tmap_poly_t tpol)
 {
     tpolys.push_back(tpol);
 }
 
 bool
-BSP::Del_TmapPoly(int index)
+handler_t::Del_TmapPoly(int index)
 {
     if (index < 0 || index >= numtpolys)
         return false;
@@ -380,7 +381,7 @@ BSP::Del_TmapPoly(int index)
 }
 
 std::ostream &
-operator<<(std::ostream &os, BSP_TmapPoly tpoly)
+operator<<(std::ostream &os, tmap_poly_t tpoly)
 {
     os << "Textured Polygon" << std::endl;
     os << "@center: " << tpoly.center << std::endl;
@@ -392,7 +393,7 @@ operator<<(std::ostream &os, BSP_TmapPoly tpoly)
 }
 
 std::ostream &
-operator<<(std::ostream &os, BSP_FlatPoly fpoly)
+operator<<(std::ostream &os, flat_poly_t fpoly)
 {
     os << "NonTextured Polygon" << std::endl;
     os << "@center: " << fpoly.center << std::endl;
@@ -404,3 +405,5 @@ operator<<(std::ostream &os, BSP_FlatPoly fpoly)
     os << "@Pad: " << int(fpoly.pad) << std::endl;
     return os;
 }
+
+} // namespace pof::bsp

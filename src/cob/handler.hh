@@ -6,7 +6,7 @@
 
 #include "cob/types.hh"
 #include "pof/handler.hh"
-#include "bsp/bsp_handler.hh"
+#include "bsp/handler.hh"
 
 #include <fstream>
 #include <string>
@@ -134,8 +134,8 @@ public:
     int AddChildPolys(int CurGrou,
                       std::vector< geom::vec3_t< float > > &PolyVertecies,
                       normals_t &normals, char *norm_counts, pof::handler_t &PCinst,
-                      std::vector< BSP_FlatPoly > &FlatPolys,
-                      std::vector< BSP_TmapPoly > &TexturePolys, float scaler);
+                      std::vector< pof::bsp::flat_poly_t > &FlatPolys,
+                      std::vector< pof::bsp::tmap_poly_t > &TexturePolys, float scaler);
 };
 
 // conversion functions
@@ -149,10 +149,10 @@ int FindPoint(geom::vec3_t< float > Point,
 
 void FindBoundBox(std::vector< geom::vec3_t< float > > &points,
                   geom::vec3_t< float > &Min, geom::vec3_t< float > &Max,
-                  BSP_TmapPoly &tpoly);
+                  pof::bsp::tmap_poly_t &tpoly);
 void FindBoundBox(std::vector< geom::vec3_t< float > > &points,
                   geom::vec3_t< float > &Min, geom::vec3_t< float > &Max,
-                  BSP_FlatPoly &fpoly);
+                  pof::bsp::flat_poly_t &fpoly);
 
 } // namespace pof::cob
 

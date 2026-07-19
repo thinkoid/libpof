@@ -5,7 +5,8 @@
 #include <GL/glu.h>
 #include "util/ascii_case.hh"
 #include "model/pcs_file.hh"
-#include "bsp/pcs_pof_bspfuncs.hh"
+#include "bsp/funcs.hh"
+using namespace pof::bsp;
 #include <algorithm>
 #include <fstream>
 #include <set>

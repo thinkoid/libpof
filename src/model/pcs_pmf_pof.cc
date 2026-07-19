@@ -6,8 +6,12 @@
 #include <algorithm>
 #include "model/pcs_file.hh"
 #include "pof/handler.hh"
-#include "bsp/bsp_handler.hh"
-#include "bsp/pcs_pof_bspfuncs.hh"
+#include "bsp/handler.hh"
+#include "bsp/funcs.hh"
+using namespace pof::bsp;
+
+// shield-triangle adjacency helper, local to this translation unit
+static bool Neighbor(pcs_shield_triangle &face1, pcs_shield_triangle &face2);
 
 #include <memory>
 
@@ -324,7 +328,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 
         // make the tree
         geom::vec3_t< float > smin{}, smax{};
-        std::unique_ptr< bsp_tree_node > shld_root = MakeTree(shldmesh, smax,
+        std::unique_ptr< tree_node_t > shld_root = MakeTree(shldmesh, smax,
                                                               smin);
 
         // pack the tree
@@ -822,7 +826,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         obj->polygons.resize(100); // good starting size;
 
         unsigned int used_polygons = 0;
-        BSP_DefPoints points;
+        defpoints_t points;
         BSPTransPMF(0, (unsigned char *)bspdata, points, obj->polygons,
                     used_polygons);
         obj->polygons.resize(used_polygons); // resize to exact size
@@ -932,7 +936,7 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_co
 
         // BSP Compilation!
         // assemble points list
-        std::vector< bsp_vert > points_list;
+        std::vector< vertex_t > points_list;
         std::vector< geom::vec3_t< float > > pnts;
         std::unordered_map< geom::vec3_t< float >, int,
                             decltype(&geom::hash_of< float >) >
@@ -943,7 +947,7 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_co
         for (size_t i = 0; i < pnts.size(); i++) {
             point_to_index.insert(std::make_pair(pnts[i], i));
         }
-        bsp_vert temp;
+        vertex_t temp;
         points_list.reserve(clean_list.size());
         for (size_t i = 0; i < clean_list.size(); i++) {
             for (size_t j = 0; j < clean_list[i].verts.size(); j++) {
@@ -966,12 +970,12 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_co
         }
 
         // create our defpoints
-        BSP_DefPoints points;
+        defpoints_t points;
         MakeDefPoints(points, points_list);
         geom::vec3_t< float > AvgNormal{};
 
         // create tree
-        std::unique_ptr< bsp_tree_node > root = MakeTree(
+        std::unique_ptr< tree_node_t > root = MakeTree(
             clean_list, dst.bounding_box_max_point, dst.bounding_box_min_point);
 
         // allocate buffer and write the defpoints

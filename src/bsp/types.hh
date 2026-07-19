@@ -1,15 +1,19 @@
 // -*- mode: c++; -*-
-// Structures for the BSP Data
-
-#include "geometry/vec3d.hh"
-#include <memory.h>
-#include <string>
-
 #pragma once
 
+// In-memory representations of the chunks in a POF BSP tree.
+
+#include "geometry/vec3d.hh"
+
+#include <string>
+#include <vector>
+
+// Shared with the UI colour code; kept at global scope by design.
 typedef unsigned char byte;
 
-struct BSP_BlockHeader
+namespace pof::bsp {
+
+struct block_header_t
 {
     int id;
     //0 - EOF, 1 - DEFPOINTS, 2 - FLATPOLY, 3 - IMAPPOLY, 4- SORTNORM, 5- BOUNDBOX
@@ -21,15 +25,15 @@ struct BSP_BlockHeader
 };
 
 
-struct vertdata
+struct vertex_data_t
 {
     geom::vec3_t< float > vertex{};
     std::vector< geom::vec3_t< float > > norms;
 };
 
-struct BSP_DefPoints // 1 - Defines Verticies
+struct defpoints_t // 1 - Defines Verticies
 {
-    BSP_BlockHeader head; //8			|8
+    block_header_t head; //8			|8
     int n_verts; //4			|12
     int n_norms; //4			|16
     int offset; //4			|20			|from start of chunk to vertex data
@@ -37,12 +41,12 @@ struct BSP_DefPoints // 1 - Defines Verticies
         norm_counts; //n_norms	|20+n_norms	|n_verts in size;
     // DM: I don't know WTF data size/format the vertex data is in.. so im GUESSING it's vertex point followed by vertex norms
     // DM: Ok after staring at that insanely bad code written by Knudson i finally made sense of it.. and YES im correct :)
-    std::vector< vertdata > vertex_data; //Equasion	|20+n_norms+Equasion
+    std::vector< vertex_data_t > vertex_data; //Equasion	|20+n_norms+Equasion
     //char *vertex_data // at startofmemory+BSP::DefPoints.offset; Each vertex n is a point followed by norm_counts[n] normals.
 
     std::vector< geom::vec3_t< float > > normals;
 
-    BSP_DefPoints()
+    defpoints_t()
     {
         head.id = 0;
         head.size = 0;
@@ -50,13 +54,13 @@ struct BSP_DefPoints // 1 - Defines Verticies
         n_norms = 0;
         offset = 0;
     }
-    int Read(char *buffer, BSP_BlockHeader hdr);
+    int Read(char *buffer, block_header_t hdr);
     int Write(char *buffer);
     int MySize();
 };
 
 
-struct Flat_vertex
+struct flat_vertex_t
 {
     unsigned short vertnum; //these are indecies into the vertex arrays
     unsigned short normnum;
@@ -66,9 +70,9 @@ struct Flat_vertex
     int MySize() { return 4; }
 };
 
-struct BSP_FlatPoly //2 - FLATPOLY - Flat (non-textured) polygon
+struct flat_poly_t //2 - FLATPOLY - Flat (non-textured) polygon
 {
-    BSP_BlockHeader head; //8		|8
+    block_header_t head; //8		|8
     geom::vec3_t< float > normal{}; //12	|20
     geom::vec3_t< float > center{}; //12	|32
     float radius; //4		|36
@@ -77,9 +81,9 @@ struct BSP_FlatPoly //2 - FLATPOLY - Flat (non-textured) polygon
     byte green; //1		|42
     byte blue; //1		|43
     byte pad; //1		|44
-    std::vector< Flat_vertex > verts;
+    std::vector< flat_vertex_t > verts;
 
-    int Read(char *buffer, BSP_BlockHeader hdr);
+    int Read(char *buffer, block_header_t hdr);
     int Write(char *buffer);
     int MySize() { return 44 + (4 * nverts); }
     float MyRadius(geom::vec3_t< float > center,
@@ -87,7 +91,7 @@ struct BSP_FlatPoly //2 - FLATPOLY - Flat (non-textured) polygon
     geom::vec3_t< float > MyCenter(std::vector< geom::vec3_t< float > > Verts);
 };
 
-struct Tmap_vertex
+struct tmap_vertex_t
 {
     unsigned short vertnum; //these are indecies into the vertex arrays
     unsigned short normnum;
@@ -99,17 +103,17 @@ struct Tmap_vertex
     int MySize() { return 12; }
 };
 
-struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
+struct tmap_poly_t //3 - TMAPPOLY - Textured polygons
 {
-    BSP_BlockHeader head; //8		|8		|0
+    block_header_t head; //8		|8		|0
     geom::vec3_t< float > normal{}; //12	|20		|8
     geom::vec3_t< float > center{}; //12	|32		|20
     float radius; //4		|36		|32
     int nverts; //4		|40		|36
     int tmap_num; //4		|44		|40
-    std::vector< Tmap_vertex > verts; //12 * nverts
+    std::vector< tmap_vertex_t > verts; //12 * nverts
 
-    int Read(char *buffer, BSP_BlockHeader hdr);
+    int Read(char *buffer, block_header_t hdr);
     int Write(char *buffer);
     int MySize() { return ((12 * nverts) + 44); }
     float MyRadius(geom::vec3_t< float > center,
@@ -118,9 +122,9 @@ struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
 };
 
 
-struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model recursively
+struct sort_norm_t //4 - SORTNORM - Sortnorms are planes that split the model recursively
 {
-    BSP_BlockHeader head; //8		|8
+    block_header_t head; //8		|8
     geom::vec3_t< float > plane_normal{}; //12	|20
     geom::vec3_t< float > plane_point{}; //12	|32
     int reserved; //4		|36 set to 0
@@ -134,7 +138,7 @@ struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model r
     geom::vec3_t< float >
         max_bounding_box_point{}; //12	|80 of all polys under here
 
-    BSP_SortNorm()
+    sort_norm_t()
         : reserved(0)
         , front_offset(0)
         , back_offset(0)
@@ -142,19 +146,21 @@ struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model r
         , postlist_offset(0)
         , online_offset(0)
     { }
-    int Read(char *buffer, BSP_BlockHeader hdr);
+    int Read(char *buffer, block_header_t hdr);
     int Write(char *buffer);
     int MySize() { return 80; }
 };
 
-struct BSP_BoundBox //5 - BOUNDBOX - Bounding boxes are used to speed up lighting and collision calculations.
+struct bound_box_t //5 - BOUNDBOX - Bounding boxes are used to speed up lighting and collision calculations.
 {
-    BSP_BlockHeader head; //8	|8
+    block_header_t head; //8	|8
     geom::vec3_t< float > min_point{}; //12	|20
     geom::vec3_t< float > max_point{}; //12	|32
 
-    int Read(char *buffer, BSP_BlockHeader hdr);
+    int Read(char *buffer, block_header_t hdr);
     int Write(char *buffer);
     int MySize() { return 32; }
 };
 
+
+} // namespace pof::bsp

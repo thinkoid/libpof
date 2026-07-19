@@ -1,25 +1,28 @@
 // -*- mode: c++; -*-
 #pragma once
 
-#include <memory>
-#include <unordered_map>
+// POF BSP tree construction, packing, and rendering.
 
+#include "bsp/types.hh"
 #include "model/pcs_file.hh"
 #include "model/pcs_file_types.hh"
 #include "pof/handler.hh"
-#include "bsp/bsp_types.hh"
+
+#include <memory>
+#include <unordered_map>
+
+namespace pof::bsp {
 
 geom::vec3_t< float > POFTranslate(geom::vec3_t< float > v);
 
-struct bsp_vert
+struct vertex_t
 {
     geom::vec3_t< float > point{};
     std::vector< geom::vec3_t< float > > norms;
 };
 
-bool operator==(const bsp_vert &one, const bsp_vert &two);
+bool operator==(const vertex_t &one, const vertex_t &two);
 
-bool Neighbor(pcs_shield_triangle &face1, pcs_shield_triangle &face2);
 
 pcs_polygon RebuildCleanPolygon(pcs_polygon &src);
 
@@ -47,9 +50,9 @@ bool InFrontofPlane(geom::vec3_t< float > point,
 
 enum node_type { SPLIT, POLY, INVALID };
 
-struct bsp_tree_node
+struct tree_node_t
 {
-    bsp_tree_node()
+    tree_node_t()
         : Type(INVALID)
         , used(false)
         , counted(false) { };
@@ -67,8 +70,8 @@ struct bsp_tree_node
     geom::vec3_t< float > bound_max{};
 
     // tree
-    std::unique_ptr< bsp_tree_node > front; // front recruse
-    std::unique_ptr< bsp_tree_node > back; // back recruse
+    std::unique_ptr< tree_node_t > front; // front recruse
+    std::unique_ptr< tree_node_t > back; // back recruse
 
     // safety variables - counted is true when calculate size has hit a node, used is true when writing has hit a node
     bool used;
@@ -78,15 +81,15 @@ struct bsp_tree_node
 // interfacable functions for generating the BSP tree/SLDC tree
 
 //shared
-std::unique_ptr< bsp_tree_node > MakeTree(std::vector< pcs_polygon > &polygons,
+std::unique_ptr< tree_node_t > MakeTree(std::vector< pcs_polygon > &polygons,
                                           geom::vec3_t< float > &Max,
                                           geom::vec3_t< float > &Min);
-void DebugPrintTree(bsp_tree_node *root, std::ostream &out);
+void DebugPrintTree(tree_node_t *root, std::ostream &out);
 
 // BSP tree functions
 #define BSP_NOERRORS 0
 
-// --------- errors raised while packing ---------
+// errors raised while packing
 // raised if it detects less than 7 bytes free in buffer at start of a call
 #define BSP_PACK_PREOVERFLOW 0x00000001
 // raised if it detects a double usage of a node
@@ -102,23 +105,23 @@ void DebugPrintTree(bsp_tree_node *root, std::ostream &out);
 // raised if it detects an overflow in a split before writing
 #define BSP_PACK_PRESPLITOVERFLOW 0x00000040
 
-int CalculateTreeSize(bsp_tree_node *root, std::vector< pcs_polygon > &polygons);
-int PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
+int CalculateTreeSize(tree_node_t *root, std::vector< pcs_polygon > &polygons);
+int PackTreeInBSP(tree_node_t *root, int offset, char *buffer,
                   std::vector< pcs_polygon > &polygons,
                   std::unordered_map< geom::vec3_t< float >, int,
                                       decltype(&geom::hash_of< float >) > &norms,
                   std::unordered_map< geom::vec3_t< float >, int,
                                       decltype(&geom::hash_of< float >) > &verts,
-                  BSP_DefPoints &dpnts, geom::vec3_t< float > geo_center,
+                  defpoints_t &dpnts, geom::vec3_t< float > geo_center,
                   int buffsize, int &error_flags);
 
 // closely related functions for SLDC meshes
 
-int CalcSLDCTreeSize(bsp_tree_node *root);
-int PackTreeInSLDC(bsp_tree_node *root, int offset, char *buffer, int bufsz);
+int CalcSLDCTreeSize(tree_node_t *root);
+int PackTreeInSLDC(tree_node_t *root, int offset, char *buffer, int bufsz);
 
 // aux functions for generating the BSP tree
-std::unique_ptr< bsp_tree_node >
+std::unique_ptr< tree_node_t >
 GenerateTreeRecursion(std::vector< pcs_polygon > &polygons, std::vector< int > &);
 
 bool Bisect(const geom::vec3_t< float > &cmax, const geom::vec3_t< float > &cmin,
@@ -138,35 +141,35 @@ void AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point);
 
 // functions for writing a BSP from PMF -- old style
 
-void MakeTmapPoly(BSP_TmapPoly &dst, pcs_polygon &src,
+void MakeTmapPoly(tmap_poly_t &dst, pcs_polygon &src,
                   std::unordered_map< geom::vec3_t< float >, int,
                                       decltype(&geom::hash_of< float >) > &norms,
                   std::unordered_map< geom::vec3_t< float >, int,
                                       decltype(&geom::hash_of< float >) > &verts,
-                  BSP_DefPoints &dpnts);
-void MakeFlatPoly(BSP_FlatPoly &dst, pcs_polygon &src,
+                  defpoints_t &dpnts);
+void MakeFlatPoly(flat_poly_t &dst, pcs_polygon &src,
                   std::unordered_map< geom::vec3_t< float >, int,
                                       decltype(&geom::hash_of< float >) > &norms,
                   std::unordered_map< geom::vec3_t< float >, int,
                                       decltype(&geom::hash_of< float >) > &verts,
-                  BSP_DefPoints &dpnts);
-void MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist);
+                  defpoints_t &dpnts);
+void MakeDefPoints(defpoints_t &dpnts, std::vector< vertex_t > &pntslist);
 
 // functions for reading a BSP into PMF
 
-void BSPTransPMF(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
+void BSPTransPMF(unsigned int offset, unsigned char *data, defpoints_t &points,
                  std::vector< pcs_polygon > &polygons, unsigned int &upolys);
 
 void TranslateFPoly(unsigned int offset, unsigned char *data,
-                    BSP_DefPoints &points, std::vector< pcs_polygon > &polygons,
+                    defpoints_t &points, std::vector< pcs_polygon > &polygons,
                     unsigned int &upolys);
 
 void TranslateTPoly(unsigned int offset, unsigned char *data,
-                    BSP_DefPoints &points, std::vector< pcs_polygon > &polygons,
+                    defpoints_t &points, std::vector< pcs_polygon > &polygons,
                     unsigned int &upolys);
 
 void InterpretSortNorm(unsigned int offset, unsigned char *data,
-                       BSP_DefPoints &points,
+                       defpoints_t &points,
                        std::vector< pcs_polygon > &polygons,
                        unsigned int &upolys);
 
@@ -183,3 +186,5 @@ void RenderTextured(unsigned int offset, unsigned char *data,
                     geom::vec3_t< float > obj_center);
 void OpenGL_RenderBox(geom::vec3_t< float > min, geom::vec3_t< float > max);
 
+
+} // namespace pof::bsp

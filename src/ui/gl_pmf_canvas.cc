@@ -14,6 +14,10 @@
 
 #include "geometry/geo_sphere.hh"
 
+namespace pof::bsp {
+geom::vec3_t< float > POFTranslate(geom::vec3_t< float > v);
+}
+
 DEFINE_EVENT_TYPE(OMNIPOINT_RAY_PICKED)
 
 // wxGL_PMFCanvas Implementation
@@ -365,9 +369,9 @@ wxGL_PMFCanvas::Render()
                     omni.point[omni_selected_list][omni_selected_item].pos +
                     model.get_model_offset(
                         omni.point[omni_selected_list][omni_selected_item].model);
-            geom::vec3_t< float > POFTranslate(geom::vec3_t< float >);
-            draw_grid(POFTranslate(model.GetMinBounding()) + acen,
-                      POFTranslate(model.GetMaxBounding()) + acen, grid_point);
+            draw_grid(pof::bsp::POFTranslate(model.GetMinBounding()) + acen,
+                      pof::bsp::POFTranslate(model.GetMaxBounding()) + acen,
+                      grid_point);
         }
     }
 
