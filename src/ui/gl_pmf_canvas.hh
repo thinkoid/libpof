@@ -219,17 +219,17 @@ public:
 
     geom::vec3_t< float > get_eye_pos()
     {
-        matrix_4x4 M;
+        geom::matrix4x4_t M;
         glGetFloatv(GL_MODELVIEW_MATRIX, M[0]);
-        M.Invert();
+        M.invert();
         return M * geom::vec3_t< float >{ 0, 0, 0 };
     }
 
     geom::vec3_t< float > get_eye_rvec()
     {
-        matrix_4x4 M;
+        geom::matrix4x4_t M;
         glGetFloatv(GL_MODELVIEW_MATRIX, M[0]);
-        M.Invert();
+        M.invert();
         geom::vec3_t< float > v = M.multiply_rot(
             geom::vec3_t< float >{ 1, 0, 0 });
         return v;
@@ -237,9 +237,9 @@ public:
 
     geom::vec3_t< float > get_eye_uvec()
     {
-        matrix_4x4 M;
+        geom::matrix4x4_t M;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
-        M.Invert();
+        M.invert();
         geom::vec3_t< float > v = M.multiply_rot(
             geom::vec3_t< float >{ 0, 1, 0 });
         return v;
@@ -247,19 +247,19 @@ public:
 
     geom::vec3_t< float > get_eye_fvec()
     {
-        matrix_4x4 M;
+        geom::matrix4x4_t M;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
-        M.Invert();
+        M.invert();
         geom::vec3_t< float > v = M.multiply_rot(
             geom::vec3_t< float >{ 0, 0, 1 });
         return v;
     }
 
-    matrix_4x4 get_eye_matrix()
+    geom::matrix4x4_t get_eye_matrix()
     {
-        matrix_4x4 M, R;
+        geom::matrix4x4_t M, R;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
-        M.Invert();
+        M.invert();
         R.set_right(M.multiply_rot(geom::vec3_t< float >{ 1, 0, 0 }));
         R.set_up(M.multiply_rot(geom::vec3_t< float >{ 0, 1, 0 }));
         R.set_forward(M.multiply_rot(geom::vec3_t< float >{ 0, 0, 1 }));
@@ -268,11 +268,11 @@ public:
         return R;
     }
 
-    matrix_4x4 get_eye_rotation_matrix()
+    geom::matrix4x4_t get_eye_rotation_matrix()
     {
-        matrix_4x4 M, R;
+        geom::matrix4x4_t M, R;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
-        //	M.Invert();
+        //	M.invert();
         R.set_right(M.multiply_rot(geom::vec3_t< float >{ 1, 0, 0 }));
         R.set_up(M.multiply_rot(geom::vec3_t< float >{ 0, 1, 0 }));
         R.set_forward(M.multiply_rot(geom::vec3_t< float >{ 0, 0, 1 }));

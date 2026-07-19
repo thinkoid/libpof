@@ -2,79 +2,39 @@
 #pragma once
 
 #include "geometry/vec3d.hh"
-#include <array>
-#include <cmath>
-#include <stack>
 
-struct m4x4
+#include <boost/qvm/mat.hpp>
+#include <boost/qvm/mat_operations.hpp>
+
+namespace pof::geometry {
+
+// A 4x4 transform in the row-vector convention (v' = v * M, translation in
+// row 3) matching the OpenGL modelview matrices it manipulates. Storage is a
+// boost::qvm matrix, so identity, multiplication, and inversion come from the
+// library rather than hand-rolled code.
+class matrix4x4_t
 {
-    std::array< std::array< float, 4 >, 4 > vals{};
-
-    m4x4 operator*(const m4x4 &rhv) const;
-};
-
-class matrix_4x4
-{
-private:
-    m4x4 myMatrix;
-    std::stack< m4x4 > matrixStack;
+    boost::qvm::mat< float, 4, 4 > m_mat;
 
 public:
-    matrix_4x4() // sets up the matrix as an identity matrix
-    {
-        myMatrix.vals[0][0] = myMatrix.vals[1][1] = 1;
-        myMatrix.vals[2][2] = myMatrix.vals[3][3] = 1;
-    }
+    matrix4x4_t() { boost::qvm::set_identity(m_mat); }
 
-    explicit matrix_4x4(const m4x4 &val)
-        : myMatrix(val)
-    { }
+    // Pointer to a row of the 16 contiguous floats, for glGetFloatv and
+    // glMultMatrixf. operator[](0) addresses the whole matrix.
+    float *operator[](int row) { return m_mat.a[row]; }
+    const float *operator[](int row) const { return m_mat.a[row]; }
 
-    void LoadIdentity()
-    {
-        myMatrix = {};
-        myMatrix.vals[0][0] = myMatrix.vals[1][1] = 1;
-        myMatrix.vals[2][2] = myMatrix.vals[3][3] = 1;
-    }
-    // vector and matrix arithmetic
-    geom::vec3_t< float > operator*(const geom::vec3_t< float > &point) const;
-    geom::vec3_t< float > multiply_rot(const geom::vec3_t< float > &point) const;
-    //same as above exept it has the fourth element as 0 rather than 1
-    //thus only takes rotation into account
+    float &operator()(int row, int col) { return m_mat.a[row][col]; }
 
-    // matrix arithmetic
-    matrix_4x4 operator*(const matrix_4x4 &rhv) const;
+    vec3_t< float > operator*(const vec3_t< float > &point) const;
+    vec3_t< float > multiply_rot(const vec3_t< float > &point) const;
 
-    // accessors
-    float *operator[](int n) { return myMatrix.vals[n].data(); }
-    const float *operator[](int n) const { return myMatrix.vals[n].data(); }
+    void set_right(const vec3_t< float > &value);
+    void set_up(const vec3_t< float > &value);
+    void set_forward(const vec3_t< float > &value);
+    void set_position(const vec3_t< float > &value);
 
-    float &operator()(int x, int y) { return myMatrix.vals[x][y]; }
-
-    const m4x4 &MyMatrix() const { return myMatrix; }
-
-    //mutliplies the current matrix by a matrix produced by the named operation
-    void RotateX(float xr);
-    void RotateY(float yr);
-    void RotateZ(float zr);
-    void Rotate(geom::vec3_t< float > rotation);
-    void Scale(float sz);
-    void Scale(geom::vec3_t< float > scale);
-    void Translate(geom::vec3_t< float > trans);
-
-    // matrix stack
-    void PushMatrix() { matrixStack.push(myMatrix); }
-
-    void PopMatrix()
-    {
-        myMatrix = matrixStack.top();
-        matrixStack.pop();
-    }
-
-    void set_right(const geom::vec3_t< float > &value);
-    void set_up(const geom::vec3_t< float > &value);
-    void set_forward(const geom::vec3_t< float > &value);
-    void set_position(const geom::vec3_t< float > &value);
-
-    void Invert();
+    void invert() { m_mat = boost::qvm::inverse(m_mat); }
 };
+
+} // namespace pof::geometry

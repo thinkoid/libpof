@@ -8,7 +8,6 @@
 #include <cmath>
 #include <strings.h>
 #include <sstream>
-#include "geometry/matrix.hh"
 
 static std::string
 lowercase(std::string value)
@@ -1111,7 +1110,6 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     COB_Matrix def_matrix{};
     def_matrix.RowOne[0] = def_matrix.RowTwo[1] = def_matrix.RowThree[2] = 1.0f;
 
-    matrix_4x4 pos_matrix;
 
     COB_PolH pol_temp;
     COB_Grou grou_temp;
