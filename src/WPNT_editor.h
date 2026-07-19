@@ -23,7 +23,7 @@ class convergence_calculator : public wxDialog
     wxButton *cancel_btn;
 
     int mask;
-    vec3_t< float > point;
+    vec3_t< float > point{};
 
 public:
     convergence_calculator()

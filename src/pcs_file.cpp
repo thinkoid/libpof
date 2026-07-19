@@ -206,7 +206,7 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
                 //by seeing if there is an intersection with any other line
                 unsigned int j;
                 for (j = 0; j < poly.verts.size(); j++) {
-                    vec3_t< float > test1, test2;
+                    vec3_t< float > test1{}, test2{};
                     if (concaves[s] == j || concaves[s] == (j + 1) % psize ||
                         concaves[t] == j || concaves[t] == (j + 1) % psize)
                         continue;
@@ -318,13 +318,13 @@ PCS_Model::filter_polygon(std::vector< pcs_polygon > &polys, int i)
     avg = avg / psize;
 
     std::vector< vec3_t< float > > norms(psize);
-    vec3_t< float > pnorm;
+    vec3_t< float > pnorm{};
     for (unsigned int j = 0; j < psize; j++) {
         norms[j] = CrossProduct(
             poly.verts[(j + 1) % poly.verts.size()].point - poly.verts[j].point,
             poly.verts[(j - 1 + poly.verts.size()) % poly.verts.size()].point -
                 poly.verts[j].point);
-        if (!no_nan(norms[j])) {
+        if (is_nan(norms[j])) {
             norms[j] = vec3_t< float >{ 0, 0, 0 };
         }
         pnorm += norms[j];
@@ -360,7 +360,7 @@ PCS_Model::filter_polygon(std::vector< pcs_polygon > &polys, int i)
             polys[i].verts[(j - 1 + polys[i].verts.size()) % polys[i].verts.size()]
                     .point -
                 polys[i].verts[j].point);
-        if (!no_nan(norms[j])) {
+        if (is_nan(norms[j])) {
             norms[j] = vec3_t< float >{ 0, 0, 0 };
         }
         pnorm += norms[j];
@@ -1440,7 +1440,7 @@ PCS_Model::Calculate_Smoothing_Data(int &sobjs_comp)
         covertals; // other polygons that share a vertex with us
     unsigned int i, j, k, l, m, cvc;
     bool tBool; //, afKill;
-    vec3_t< float > tvect; //, *vects;
+    vec3_t< float > tvect{}; //, *vects;
     pcs_sobj *sobj;
     //pcs_polygon *polA, *polB;
     if (has_fullsmoothing_data)
@@ -1528,7 +1528,7 @@ PCS_Model::Calculate_Smoothing_Data(int &sobjs_comp)
 				tBool = true;
 				for (l = 0; l < sobj->polygons[j].verts.size(); l++)
 				{
-					vects = new vec3_t<float>[1+covertals[l].size()];
+					vects = new vec3_t< float >[1 + covertals[l].size()]{};
 					vects[0] = sobj->polygons[j].norm;
 
 					for (m = 0; m < covertals[l].size(); m++)
@@ -2242,7 +2242,7 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
 vec3_t< float >
 PCS_Model::OffsetFromParent(int ObjNum)
 {
-    vec3_t< float > RetVal;
+    vec3_t< float > RetVal{};
     int parnum;
 
     parnum = subobjects[ObjNum].parent_sobj;
@@ -2338,7 +2338,7 @@ PCS_Model::moi_recalculate(float X, float Z, float xw, float zw, float Y,
 vec3_t< float >
 poly_min(pcs_polygon &poly)
 {
-    vec3_t< float > ret;
+    vec3_t< float > ret{};
     ret = poly.verts[0].point;
     for (unsigned int i = 1; i < poly.verts.size(); i++) {
         vec3_t< float > &point = poly.verts[i].point;
@@ -2355,7 +2355,7 @@ poly_min(pcs_polygon &poly)
 vec3_t< float >
 poly_max(pcs_polygon &poly)
 {
-    vec3_t< float > ret;
+    vec3_t< float > ret{};
     ret = poly.verts[0].point;
     for (unsigned int i = 1; i < poly.verts.size(); i++) {
         vec3_t< float > &point = poly.verts[i].point;

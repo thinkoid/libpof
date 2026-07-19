@@ -1791,7 +1791,7 @@ DAESaver::add_sobj_helpers(int idx)
     pugi::xml_node subobj = subobjs[idx];
     pugi::xml_node helper = add_helper(subobj, sobj.properties);
     if (sobj.movement_type == 1 && sobj.movement_axis != ANONE) {
-        vec3_t< float > direction;
+        vec3_t< float > direction{};
         double length = 1;
         size_t rotate_offset = sobj.properties.find("$rotate=");
         if (rotate_offset != string::npos) {
@@ -1827,7 +1827,7 @@ DAESaver::add_sobj_helpers(int idx)
         float x = 0;
         float y = 0;
         float z = 0;
-        vec3_t< float > fvec, uvec;
+        vec3_t< float > fvec{}, uvec{};
         sscanf(sobj.properties.c_str() + fvec_offset, "$fvec:%f,%f,%f", &x, &y,
                &z);
         fvec = { -x, y, z };
@@ -1856,8 +1856,10 @@ DAESaver::get_polygroups(vector< vector< pcs_polygon * > > polies, string name,
     pugi::xml_node mesh = result.append_child("mesh");
     vector< float > vert, norm, uv;
     vector< int > ref, sizes;
-    unordered_map< vec3_t< float >, int, vec3_hash_t< float > > vert_map;
-    unordered_map< vec3_t< float >, int, vec3_hash_t< float > > norm_map;
+    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > vert_map(
+        0, hash_of< float >);
+    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > norm_map(
+        0, hash_of< float >);
     unordered_map< pair< float, float >, int > uv_map;
     unsigned int vert_idx = 0, norm_idx = 0, uv_idx = 0;
 
@@ -2083,7 +2085,7 @@ DAESaver::add_thrusters()
     pcs_thruster *thruster;
     pugi::xml_node helper;
     string engine_name;
-    vec3_t< float > offset, scale_vec;
+    vec3_t< float > offset{}, scale_vec{};
     for (int i = 0; i < model->GetThrusterCount(); i++) {
         helper = pugi::xml_node();
         thruster = &model->Thruster(i);
@@ -2185,7 +2187,7 @@ DAESaver::add_subsystems()
     pugi::xml_node translate;
     stringstream name;
     pcs_special *subsys;
-    vec3_t< float > scale_vec;
+    vec3_t< float > scale_vec{};
     for (int i = 0; i < model->GetSpecialCount(); i++) {
         subsys = &model->Special(i);
         name.str("");
@@ -2214,8 +2216,10 @@ DAESaver::add_shield()
     if (model->GetShldTriCount() == 0) {
         return;
     }
-    unordered_map< vec3_t< float >, int, vec3_hash_t< float > > vert_map;
-    unordered_map< vec3_t< float >, int, vec3_hash_t< float > > norm_map;
+    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > vert_map(
+        0, hash_of< float >);
+    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > norm_map(
+        0, hash_of< float >);
     int vert_idx = 0, norm_idx = 0;
     pugi::xml_node element = scene.append_child("node");
     element.append_attribute("id") = "shield";
@@ -2287,7 +2291,7 @@ DAESaver::add_paths()
     pugi::xml_node helper;
     stringstream name;
     vec3_t< float > offset{ 0, 0, 0 };
-    vec3_t< float > scale_vec;
+    vec3_t< float > scale_vec{};
     for (int i = 0; i < model->GetPathCount(); i++) {
         path = &model->Path(i);
         helper = find_subsystem(path->parent, offset, scale_vec);
@@ -2357,7 +2361,8 @@ DAESaver::add_glows()
 void
 DAESaver::add_insignia()
 {
-    unordered_map< vec3_t< float >, int, vec3_hash_t< float > > vert_map;
+    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > vert_map(
+        0, hash_of< float >);
     unordered_map< pair< float, float >, int > uv_map;
     int vert_idx = 0, uv_idx = 0;
     vector< int > counts(model->GetLODCount(), 1);
@@ -2762,7 +2767,8 @@ DAESaver::write_transform_binormal(pugi::xml_node &element,
     element = element.append_child("matrix");
     element.append_attribute("sid") = "matrix";
     int order[3] = { 0, 2, 1 };
-    vec3_t< float > one(MakeUnitVector(norm)), two(MakeUnitVector(binorm)), three;
+    vec3_t< float > one(MakeUnitVector(norm)), two(MakeUnitVector(binorm)),
+        three{};
     if (std::fabs(dot(one, two)) > 0.9) {
         two = { 0, 1, 0 };
     }

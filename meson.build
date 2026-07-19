@@ -55,7 +55,7 @@ pcs2_sources = files(
     'src/POFHandler.cpp',
     'src/tex_ctrl.cpp',
     'src/text_ctrl.cpp',
-    'src/vector3d.cpp',
+    'src/vec3d.cpp',
     'src/versions.cpp',
     'src/VPReader.cpp',
     'src/wxGL_PMFCanvas.cpp',
@@ -106,17 +106,17 @@ matrix_test = executable(
 
 test('matrix', matrix_test)
 
-vector3d_test = executable(
-    'vector3d-test',
+vec3d_test = executable(
+    'vec3d-test',
     files(
-        'tests/vector3d_test.cpp',
+        'tests/vec3d_test.cpp',
         'src/matrix3d.cpp',
-        'src/vector3d.cpp',
+        'src/vec3d.cpp',
     ),
     include_directories: include_directories('src'),
 )
 
-test('vector3d', vector3d_test)
+test('vec3d', vec3d_test)
 
 nul_strings_test = executable(
     'nul-strings-test',

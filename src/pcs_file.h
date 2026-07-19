@@ -18,7 +18,7 @@
 #include <wx/msgdlg.h>
 #include <wx/longlong.h>
 
-#include "vector3d.h"
+#include "vec3d.h"
 #include "POFHandler.h"
 
 #include "pcs_file_dstructs.h"
@@ -95,7 +95,7 @@ private:
 
     header_data header;
 
-    vec3_t< float > autocentering; //ACEN
+    vec3_t< float > autocentering{}; //ACEN
 
     // ---- -------------------- ----
     std::vector< std::string > textures; //TXTR

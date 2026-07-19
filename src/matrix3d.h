@@ -1,7 +1,7 @@
 #ifndef _MATRIX3D_H_
 #define _MATRIX3D_H_
 
-#include "vector3d.h"
+#include "vec3d.h"
 
 #include <string>
 #include <vector>

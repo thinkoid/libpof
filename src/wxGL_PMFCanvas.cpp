@@ -606,7 +606,7 @@ wxGL_PMFCanvas::draw_grid(vec3_t< float > min, vec3_t< float > max,
         w = 1;
     }
 
-    vec3_t< float > pnt;
+    vec3_t< float > pnt{};
     pnt[w] = point[w];
 
     glColor4ubv((GLubyte *)color(255, 255, 255, 255).col);
@@ -775,7 +775,7 @@ wxGL_PMFCanvas::ray_cast(int mx, int my, vec3_t< float > &start,
 void
 wxGL_PMFCanvas::on_click(wxMouseEvent &event)
 {
-    vec3_t< float > ray_start, ray_dir;
+    vec3_t< float > ray_start{}, ray_dir{};
     ray_cast(event.GetX(), event.GetY(), ray_start, ray_dir);
     ray_pick(ray_start, ray_dir);
 }
@@ -830,10 +830,10 @@ wxGL_PMFCanvas::OnMouseEvt(wxMouseEvent &event)
                 glGetDoublev(GL_PROJECTION_MATRIX, P);
                 glGetIntegerv(GL_VIEWPORT, v);
 
-                vec3_t< float > start;
-                vec3_t< float > start_dir;
-                vec3_t< float > end;
-                vec3_t< float > end_dir;
+                vec3_t< float > start{};
+                vec3_t< float > start_dir{};
+                vec3_t< float > end{};
+                vec3_t< float > end_dir{};
 
                 ray_cast(event.GetX(), event.GetY(), end, end_dir);
                 ray_cast(mouse_start.x, mouse_start.y, start, start_dir);
@@ -876,17 +876,17 @@ wxGL_PMFCanvas::OnMouseEvt(wxMouseEvent &event)
             if (event.m_leftDown) {
                 //if left button is down we move along x and y
                 bool s = true, s2 = true;
-                vec3_t< float > start;
-                vec3_t< float > start_dir;
-                vec3_t< float > end;
-                vec3_t< float > end_dir;
+                vec3_t< float > start{};
+                vec3_t< float > start_dir{};
+                vec3_t< float > end{};
+                vec3_t< float > end_dir{};
 
                 ray_cast(event.GetX(), event.GetY(), end, end_dir);
                 ray_cast(mouse_start.x, mouse_start.y, start, start_dir);
 
                 // XXX: Should this have a value?
                 vec3_t< float > global_point = vec3_t< float >{};
-                vec3_t< float > delta;
+                vec3_t< float > delta{};
 
                 delta = filter_movement_delta(
                     plane_line_intersect(global_point, get_movement_plane_norm(),

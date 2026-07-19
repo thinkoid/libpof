@@ -1,6 +1,6 @@
 #pragma once
 
-#include "vector3d.h"
+#include "vec3d.h"
 #include <string>
 #include "color.h"
 #include "ogl_vertex_buffers.h"

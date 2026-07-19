@@ -10,7 +10,7 @@
 
 struct pcs_insig_face_vert
 {
-    vec3_t< float > vert;
+    vec3_t< float > vert{};
     float u, v;
     pcs_insig_face_vert()
         : u(0.0f)

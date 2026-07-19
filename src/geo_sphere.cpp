@@ -167,7 +167,7 @@ geo_sphere::make_vertex_buffer(int res)
     ogl_vertex_buffer ret;
 
     //	struct OGL_vert{
-    vec3_t< float > pos;
+    vec3_t< float > pos{};
     //	vec3_t<float> norm;
     //	};
 

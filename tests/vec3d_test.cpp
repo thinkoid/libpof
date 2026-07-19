@@ -1,4 +1,4 @@
-#include "vector3d.h"
+#include "vec3d.h"
 #include "matrix3d.h"
 #include "pcs_file_dstructs.h"
 
@@ -30,9 +30,24 @@ main()
 
     value[1] = 4.0f;
     assert(value[1] == 4.0f);
-    assert(no_nan(value));
-    assert(!no_nan(vec3_t< float >{ std::numeric_limits< float >::quiet_NaN(),
-                                    0.0f, 0.0f }));
+    assert(!is_nan(value));
+    for (std::size_t component = 0; component < 3; ++component) {
+        vec3_t< float > with_nan{};
+        with_nan[component] = std::numeric_limits< float >::quiet_NaN();
+        assert(is_nan(with_nan));
+    }
+
+    vec3_t< double > arithmetic{ 1.0, 2.0, 3.0 };
+    arithmetic += vec3_t< double >{ 3.0, 2.0, 1.0 };
+    assert((arithmetic == vec3_t< double >{ 4.0, 4.0, 4.0 }));
+    assert((arithmetic - vec3_t< double >{ 1.0, 2.0, 3.0 } ==
+            vec3_t< double >{ 3.0, 2.0, 1.0 }));
+    arithmetic *= 2.0;
+    assert((arithmetic == vec3_t< double >{ 8.0, 8.0, 8.0 }));
+    assert((arithmetic / 4.0 == vec3_t< double >{ 2.0, 2.0, 2.0 }));
+    assert((0.5 * arithmetic == vec3_t< double >{ 4.0, 4.0, 4.0 }));
+
+    assert(hash_of(value) == hash_of(value));
 
     assert_vector(CrossProduct({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }),
                   { 0.0f, 0.0f, 1.0f });

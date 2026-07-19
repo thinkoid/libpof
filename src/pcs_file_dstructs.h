@@ -6,7 +6,7 @@
 #if !defined(_pcs_file_dstructs_h_)
 #define _pcs_file_dstructs_h_
 
-#include "vector3d.h"
+#include "vec3d.h"
 #include "matrix3d.h"
 #include <string>
 #include "ogl_vertex_buffers.h"
@@ -83,8 +83,8 @@ BF_ReadAdvVector(std::istream &in, std::vector< L5TYPE > &arr, int ver)
 
 struct pcs_vertex
 {
-    vec3_t< float > point;
-    vec3_t< float > norm;
+    vec3_t< float > point{};
+    vec3_t< float > norm{};
     float u;
     float v;
     float facet_angle;
@@ -115,8 +115,8 @@ struct hash< pcs_vertex >
 
     value_type operator()(argument_type const &v) const
     {
-        value_type const h1(vec3_hash_t< float >{}(v.point));
-        value_type const h2(vec3_hash_t< float >{}(v.norm));
+        value_type const h1(hash_of(v.point));
+        value_type const h2(hash_of(v.norm));
         value_type const h3(std::hash< float >()(v.u));
         value_type const h4(std::hash< float >()(v.v));
         value_type const h5(std::hash< float >()(v.facet_angle));
@@ -131,10 +131,10 @@ struct pcs_polygon
 {
     std::vector< pcs_vertex > verts;
     int texture_id;
-    vec3_t< float > norm;
+    vec3_t< float > norm{};
 
     // This derived value is not saved to disk.
-    vec3_t< float > centeroid;
+    vec3_t< float > centeroid{};
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
@@ -166,13 +166,13 @@ struct pcs_sobj
     float radius;
     float radius_override;
     bool radius_overridden;
-    vec3_t< float > offset;
+    vec3_t< float > offset{};
 
-    vec3_t< float > geometric_center;
-    vec3_t< float > bounding_box_min_point;
-    vec3_t< float > bounding_box_max_point;
-    vec3_t< float > bounding_box_min_point_override;
-    vec3_t< float > bounding_box_max_point_override;
+    vec3_t< float > geometric_center{};
+    vec3_t< float > bounding_box_min_point{};
+    vec3_t< float > bounding_box_max_point{};
+    vec3_t< float > bounding_box_min_point_override{};
+    vec3_t< float > bounding_box_max_point_override{};
     bool bounding_box_min_point_overridden;
     bool bounding_box_max_point_overridden;
 
@@ -279,8 +279,8 @@ operator==(const pcs_crs_sect &t, const pcs_crs_sect &o)
 struct pcs_eye_pos
 {
     int sobj_number; // subobject number this eye is attached to
-    vec3_t< float > sobj_offset; // offset from subobject
-    vec3_t< float > normal;
+    vec3_t< float > sobj_offset{}; // offset from subobject
+    vec3_t< float > normal{};
 
     pcs_eye_pos()
         : sobj_number(-1)
@@ -302,7 +302,7 @@ struct pcs_special
 {
     std::string name;
     std::string properties;
-    vec3_t< float > point;
+    vec3_t< float > point{};
     float radius;
 
     void Read(std::istream &in, int ver);
@@ -327,8 +327,8 @@ operator==(const pcs_special &t, const pcs_special &o)
 
 struct pcs_hardpoint
 {
-    vec3_t< float > point;
-    vec3_t< float > norm;
+    vec3_t< float > point{};
+    vec3_t< float > norm{};
     pcs_hardpoint()
         : norm{ 0, 0, 1 }
     { }
@@ -369,7 +369,7 @@ struct pcs_turret
     int sobj_parent; // parent subobject (the subobject with which this turret is associated) (*)
     int sobj_par_phys; // physical parent subobject (the subobject to which the turret rotates) (*)
 
-    vec3_t< float > turret_normal;
+    vec3_t< float > turret_normal{};
     std::vector< vec3_t< float > > fire_points;
 
     void Read(std::istream &in, int ver);
@@ -415,8 +415,8 @@ operator==(const pcs_dock_point &t, const pcs_dock_point &o)
 
 struct pcs_thrust_glow
 {
-    vec3_t< float > pos;
-    vec3_t< float > norm; // used to tell if behind glow
+    vec3_t< float > pos{};
+    vec3_t< float > norm{}; // used to tell if behind glow
     float radius;
 
     pcs_thrust_glow()
@@ -457,8 +457,8 @@ operator==(const pcs_thruster &t, const pcs_thruster &o)
 
 struct pcs_shield_triangle
 {
-    vec3_t< float > face_normal;
-    vec3_t< float > corners[3];
+    vec3_t< float > face_normal{};
+    vec3_t< float > corners[3]{};
     void Transform(PCS_Model &model, const matrix &transform,
                    const vec3_t< float > &translation);
 };
@@ -492,9 +492,9 @@ operator==(const pcs_insig_face &t, const pcs_insig_face &o)
 
 struct pcs_insig_generator
 {
-    vec3_t< float > pos;
-    vec3_t< float > forward;
-    vec3_t< float > up;
+    vec3_t< float > pos{};
+    vec3_t< float > forward{};
+    vec3_t< float > up{};
     float radius;
     float distance;
     int subdivision;
@@ -520,7 +520,7 @@ operator==(const pcs_insig_generator &t, const pcs_insig_generator &o)
 struct pcs_insig
 {
     int lod;
-    vec3_t< float > offset; // offset from center of ship
+    vec3_t< float > offset{}; // offset from center of ship
     std::vector< pcs_insig_face > faces;
 
     pcs_insig_generator generator;
@@ -553,7 +553,7 @@ operator==(const pcs_insig &t, const pcs_insig &o)
 
 struct pcs_pvert
 {
-    vec3_t< float > pos;
+    vec3_t< float > pos{};
     float radius;
 
     pcs_pvert()
@@ -630,12 +630,12 @@ struct header_data
     float max_radius_override{}; // custom maximum radius of entire ship
     bool max_radius_overridden{};
 
-    vec3_t< float > min_bounding; // min bounding box point
-    vec3_t< float > max_bounding; // max bounding box point
+    vec3_t< float > min_bounding{}; // min bounding box point
+    vec3_t< float > max_bounding{}; // max bounding box point
     vec3_t< float >
-        min_bounding_override; // user-specified override for min bounding box point
+        min_bounding_override{}; // user-specified override for min bounding box point
     vec3_t< float >
-        max_bounding_override; // user-specified override for max bounding box point
+        max_bounding_override{}; // user-specified override for max bounding box point
     bool min_bounding_overridden{};
     bool max_bounding_overridden{};
 
@@ -644,7 +644,7 @@ struct header_data
     std::vector< int > debris_pieces; // same as details, but stores debris instead
 
     float mass{}; // mass of the entire model
-    vec3_t< float > mass_center;
+    vec3_t< float > mass_center{};
 
     float MOI[3][3]{ { 1.0f, 0.0f, 0.0f },
                      { 0.0f, 1.0f, 0.0f },

@@ -96,7 +96,7 @@ matrix::tostring() const
 vec3_t< float >
 operator*(const matrix &transform, const vec3_t< float > &vec)
 {
-    vec3_t< float > result;
+    vec3_t< float > result{};
     for (std::size_t i = 0; i < 3; ++i) {
         for (std::size_t j = 0; j < 3; ++j) {
             result[i] += transform.a2d[i][j] * vec[j];
@@ -124,7 +124,7 @@ float
 matrix::scale() const
 {
     float sum = 0;
-    vec3_t< float > zero;
+    vec3_t< float > zero{};
     vec3_t< float > vec{ 1, 0, 0 };
     vec = *this * vec;
     sum += Distance(zero, vec);

@@ -267,7 +267,7 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
     }
     transform = transform.invert();
     pcs_insig_face face;
-    vec3_t< float > min_bounding_box, max_bounding_box;
+    vec3_t< float > min_bounding_box{}, max_bounding_box{};
     bool merged = true;
     while (merged) {
         merged = false;

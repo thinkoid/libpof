@@ -7,7 +7,7 @@
 
 #ifndef _COBDataStructs_h_
 #define _COBDataStructs_h_
-#include "vector3d.h"
+#include "vec3d.h"
 #include <string>
 
 struct COB_Header
@@ -47,10 +47,10 @@ struct COB_Name
 
 struct COB_Axis
 {
-    vec3_t< float > center;
-    vec3_t< float > XAxisDirection;
-    vec3_t< float > YAxisDirection;
-    vec3_t< float > ZAxisDirection;
+    vec3_t< float > center{};
+    vec3_t< float > XAxisDirection{};
+    vec3_t< float > YAxisDirection{};
+    vec3_t< float > ZAxisDirection{};
 };
 
 struct COB_Matrix
@@ -91,7 +91,7 @@ struct COB_Lght
     short shad_sharpness; //1 - 3 low - medium
 
     vec3_t< float >
-        RGB; // it's a Float[3] i may as well use a vector.. this is the normalized RGBA of the light
+        RGB{}; // it's a Float[3] i may as well use a vector.. this is the normalized RGBA of the light
     float angle; // Angle illuminted by light (degrees)
     float hotspot; //Hot Spot of the light (degrees)
     short falloff; // 0 -constant

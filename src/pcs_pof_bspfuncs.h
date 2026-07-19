@@ -17,7 +17,7 @@ vec3_t< float > POFTranslate(vec3_t< float > v);
 
 struct bsp_vert
 {
-    vec3_t< float > point;
+    vec3_t< float > point{};
     std::vector< vec3_t< float > > norms;
 };
 
@@ -59,15 +59,15 @@ struct bsp_tree_node
     node_type Type;
 
     // used by SPLIT only
-    vec3_t< float > normal;
-    vec3_t< float > point;
+    vec3_t< float > normal{};
+    vec3_t< float > point{};
 
     // used by POLY only
     std::vector< int > poly_num;
 
     // used by BOTH
-    vec3_t< float > bound_min;
-    vec3_t< float > bound_max;
+    vec3_t< float > bound_min{};
+    vec3_t< float > bound_max{};
 
     // tree
     std::unique_ptr< bsp_tree_node > front; // front recruse
@@ -111,8 +111,8 @@ int CalculateTreeSize(bsp_tree_node *root, std::vector< pcs_polygon > &polygons)
 int PackTreeInBSP(
     bsp_tree_node *root, int offset, char *buffer,
     std::vector< pcs_polygon > &polygons,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &norms,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &verts,
     BSP_DefPoints &dpnts, vec3_t< float > geo_center, int buffsize,
     int &error_flags);
 
@@ -148,13 +148,13 @@ void AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point);
 
 void MakeTmapPoly(
     BSP_TmapPoly &dst, pcs_polygon &src,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &norms,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &verts,
     BSP_DefPoints &dpnts);
 void MakeFlatPoly(
     BSP_FlatPoly &dst, pcs_polygon &src,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &norms,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &verts,
     BSP_DefPoints &dpnts);
 void MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist);
 

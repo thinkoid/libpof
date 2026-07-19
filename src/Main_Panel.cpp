@@ -2349,7 +2349,7 @@ main_panel::transform_dialog::matrix_transform::get_transform() const
 vec3_t< float >
 main_panel::transform_dialog::matrix_transform::get_translation() const
 {
-    vec3_t< float > result;
+    vec3_t< float > result{};
     for (int i = 0; i < 3; i++) {
         result[i] = (float)atof(matrix_entry[(i * 4) + 3]->GetValue().mb_str());
     }

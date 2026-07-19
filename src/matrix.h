@@ -18,7 +18,7 @@
 #if !defined(__matrix__h_)
 #define __matrix__h_
 
-#include "vector3d.h"
+#include "vec3d.h"
 #include <array>
 #include <cmath>
 #include <stack>

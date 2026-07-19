@@ -252,7 +252,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     // --------- shield_mesh ---------
     int fcs[3], nbs[3];
     std::vector< vec3_t< float > > points(shield_mesh.size() * 3);
-    vec3_t< float > shldtvect;
+    vec3_t< float > shldtvect{};
 
     // make points list
     l = 0;
@@ -327,7 +327,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
 
         // make the tree
-        vec3_t< float > smin, smax;
+        vec3_t< float > smin{}, smax{};
         std::unique_ptr< bsp_tree_node > shld_root = MakeTree(shldmesh, smax,
                                                               smin);
 
@@ -344,7 +344,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 
     // --------- insignia ---------
 
-    vec3_t< float > uv, vv;
+    vec3_t< float > uv{}, vv{};
     float *u = (float *)&uv, *v = (float *)&vv;
     for (i = 0; i < insignia.size(); i++) {
         // Update Progress
@@ -402,7 +402,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     // --------- HDR2 ---------
 
     // let's make new BBoxes based on the subobjects
-    vec3_t< float > minbox, maxbox, tmpmin, tmpmax;
+    vec3_t< float > minbox{}, maxbox{}, tmpmin{}, tmpmax{};
     poffile.OBJ2_Get_BoundingMax(0, maxbox);
     poffile.OBJ2_Get_BoundingMin(0, minbox);
 
@@ -695,7 +695,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     // --------- insignia ---------
     insignia.resize(poffile.INSG_Count_Insignia());
 
-    vec3_t< float > uv, vv;
+    vec3_t< float > uv{}, vv{};
     float *u = (float *)&uv, *v = (float *)&vv;
 
     for (i = 0; i < poffile.INSG_Count_Insignia(); i++) {
@@ -942,10 +942,10 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
         // assemble points list
         std::vector< bsp_vert > points_list;
         std::vector< vec3_t< float > > pnts;
-        std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > >
-            point_to_index;
-        std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > >
-            normal_to_index;
+        std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) >
+            point_to_index(0, hash_of< float >);
+        std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) >
+            normal_to_index(0, hash_of< float >);
         for (size_t i = 0; i < pnts.size(); i++) {
             point_to_index.insert(std::make_pair(pnts[i], i));
         }
@@ -974,7 +974,7 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
         // create our defpoints
         BSP_DefPoints points;
         MakeDefPoints(points, points_list);
-        vec3_t< float > AvgNormal;
+        vec3_t< float > AvgNormal{};
 
         // create tree
         std::unique_ptr< bsp_tree_node > root = MakeTree(

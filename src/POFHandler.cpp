@@ -96,7 +96,7 @@ void
 POF::StatsToFile(std::ofstream &outfile)
 {
     unsigned int i;
-    vec3_t< float > vect;
+    vec3_t< float > vect{};
 
     vect = ACEN_Get_acen();
 
@@ -2851,7 +2851,7 @@ POF::EYE_Edit_Eye(int eye, int sobj_num, vec3_t< float > offset,
 bool
 POF::ACEN_IsSet()
 {
-    vec3_t< float > temp;
+    vec3_t< float > temp{};
     temp[0] = 0;
     temp[1] = 0;
     temp[2] = 0;

@@ -22,7 +22,7 @@
 vec3_t< float >
 matrix_4x4::operator*(const vec3_t< float > &point) const
 {
-    vec3_t< float > retval;
+    vec3_t< float > retval{};
     //float Sanity;
     // a little matrix algebra here.. t
     /*
@@ -67,7 +67,7 @@ matrix_4x4::operator*(const vec3_t< float > &point) const
 vec3_t< float >
 matrix_4x4::multiply_rot(const vec3_t< float > &point) const
 {
-    vec3_t< float > retval;
+    vec3_t< float > retval{};
     retval[0] = ((point[0] * myMatrix.vals[0][0]) +
                  (point[1] * myMatrix.vals[1][0]) +
                  (point[2] * myMatrix.vals[2][0]));

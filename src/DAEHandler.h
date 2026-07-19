@@ -2,7 +2,7 @@
 
 #include <map>
 #include "pcs_file.h"
-#include "vector3d.h"
+#include "vec3d.h"
 #include "DAEDataStructs.h"
 
 #ifndef _DAEHandler_H_
@@ -21,8 +21,8 @@ private:
     AsyncProgress *progress;
 
     int up_axis;
-    vec3_t< float > front;
-    vec3_t< float > up;
+    vec3_t< float > front{};
+    vec3_t< float > up{};
     bool mirror_x;
     bool mirror_y;
     bool mirror_z;
@@ -87,8 +87,8 @@ public:
 
     int populate(void);
 
-    vec3_t< float > min_bounding_box;
-    vec3_t< float > max_bounding_box;
+    vec3_t< float > min_bounding_box{};
+    vec3_t< float > max_bounding_box{};
     float radius;
 };
 

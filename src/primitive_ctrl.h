@@ -343,7 +343,7 @@ public:
 
 class default_value_vector_ctrl : public vector_button_ctrl
 {
-    vec3_t< float > default_value;
+    vec3_t< float > default_value{};
 
 public:
     default_value_vector_ctrl(wxWindow *parent, wxString Title)

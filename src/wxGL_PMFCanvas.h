@@ -147,7 +147,7 @@ public:
     virtual bool Destroy();
 
     // render data
-    vec3_t< float > position, rotation;
+    vec3_t< float > position{}, rotation{};
 
     friend class main_panel; //again? o_0 I thought friends were the enemy
 

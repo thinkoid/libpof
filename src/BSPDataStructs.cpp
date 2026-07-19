@@ -218,7 +218,7 @@ vec3_t< float >
 BSP_FlatPoly::MyCenter(std::vector< vec3_t< float > > Verts)
 {
     float TotalArea = 0, triarea;
-    vec3_t< float > Centroid, midpoint;
+    vec3_t< float > Centroid{}, midpoint{};
 
     for (size_t i = 0; i < Verts.size(); i++) {
         midpoint = Verts[i] + Verts[i + 1] + Verts[i + 2];
@@ -243,7 +243,7 @@ BSP_FlatPoly::MyRadius(vec3_t< float > c, std::vector< vec3_t< float > > Verts)
 {
     float RetVal = 0;
 
-    vec3_t< float > max;
+    vec3_t< float > max{};
     max[0] = std::fabs(Verts[0][0]);
     max[1] = std::fabs(Verts[0][1]);
     max[2] = std::fabs(Verts[0][2]);
@@ -379,7 +379,7 @@ vec3_t< float >
 BSP_TmapPoly::MyCenter(std::vector< vec3_t< float > > Verts)
 {
     float TotalArea = 0, triarea;
-    vec3_t< float > Centroid, midpoint;
+    vec3_t< float > Centroid{}, midpoint{};
 
     for (int i = 0; i < nverts - 2; i++) {
         midpoint = Verts[i] + Verts[i + 1] + Verts[i + 2];
@@ -404,7 +404,7 @@ BSP_TmapPoly::MyRadius(vec3_t< float > c, std::vector< vec3_t< float > > Verts)
 {
     float RetVal = 0;
 
-    vec3_t< float > max;
+    vec3_t< float > max{};
     max[0] = std::fabs(Verts[0][0]);
     max[1] = std::fabs(Verts[0][1]);
     max[2] = std::fabs(Verts[0][2]);

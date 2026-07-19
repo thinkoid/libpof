@@ -4,7 +4,7 @@
 // Structures for the BSP Data
 //****************************************************************************
 
-#include "vector3d.h"
+#include "vec3d.h"
 #include <memory.h>
 #include <string>
 
@@ -29,7 +29,7 @@ struct BSP_BlockHeader
 
 struct vertdata
 {
-    vec3_t< float > vertex;
+    vec3_t< float > vertex{};
     std::vector< vec3_t< float > > norms;
 };
 
@@ -78,8 +78,8 @@ struct Flat_vertex
 struct BSP_FlatPoly //2 - FLATPOLY - Flat (non-textured) polygon
 {
     BSP_BlockHeader head; //8		|8
-    vec3_t< float > normal; //12	|20
-    vec3_t< float > center; //12	|32
+    vec3_t< float > normal{}; //12	|20
+    vec3_t< float > center{}; //12	|32
     float radius; //4		|36
     int nverts; //4		|40
     byte red; //1		|41
@@ -113,8 +113,8 @@ struct Tmap_vertex
 struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
 {
     BSP_BlockHeader head; //8		|8		|0
-    vec3_t< float > normal; //12	|20		|8
-    vec3_t< float > center; //12	|32		|20
+    vec3_t< float > normal{}; //12	|20		|8
+    vec3_t< float > center{}; //12	|32		|20
     float radius; //4		|36		|32
     int nverts; //4		|40		|36
     int tmap_num; //4		|44		|40
@@ -133,16 +133,16 @@ struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
 struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model recursively
 {
     BSP_BlockHeader head; //8		|8
-    vec3_t< float > plane_normal; //12	|20
-    vec3_t< float > plane_point; //12	|32
+    vec3_t< float > plane_normal{}; //12	|20
+    vec3_t< float > plane_point{}; //12	|32
     int reserved; //4		|36 set to 0
     int front_offset; //4		|40 Only recurse into this if non-zero.
     int back_offset; //4		|44 Only recurse into this if non-zero.
     int prelist_offset; //4		|48 Only recurse into this if non-zero.
     int postlist_offset; //4		|52 Only recurse into this if non-zero.
     int online_offset; //4		|56 Only recurse into this if non-zero.
-    vec3_t< float > min_bounding_box_point; //12	|68 of all polys under here
-    vec3_t< float > max_bounding_box_point; //12	|80 of all polys under here
+    vec3_t< float > min_bounding_box_point{}; //12	|68 of all polys under here
+    vec3_t< float > max_bounding_box_point{}; //12	|80 of all polys under here
 
     //---------------------------------------
     BSP_SortNorm()
@@ -162,8 +162,8 @@ struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model r
 struct BSP_BoundBox //5 - BOUNDBOX - Bounding boxes are used to speed up lighting and collision calculations.
 {
     BSP_BlockHeader head; //8	|8
-    vec3_t< float > min_point; //12	|20
-    vec3_t< float > max_point; //12	|32
+    vec3_t< float > min_point{}; //12	|20
+    vec3_t< float > max_point{}; //12	|32
 
     //---------------------------------------
     int Read(char *buffer, BSP_BlockHeader hdr);

@@ -36,8 +36,8 @@ PCS_Model::make_vertex_buffer(int sobj)
 
 struct OGL_vert
 {
-    vec3_t< float > pos;
-    vec3_t< float > norm;
+    vec3_t< float > pos{};
+    vec3_t< float > norm{};
     float u, v;
 };
 

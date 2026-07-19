@@ -1,18 +1,22 @@
 //****************************************************************************
-// vector3d.h
+// vec3d.h
 // Derek Meek
 // Had to do this because both POF and COB share the vector
 //****************************************************************************
 
-#ifndef PCS2_VECTOR3D_H
-#define PCS2_VECTOR3D_H
+#ifndef PCS2_VEC3D_H
+#define PCS2_VEC3D_H
 
+#include <algorithm>
 #include <array>
+#include <cassert>
 #include <cmath>
+#include <concepts>
 #include <cstddef>
 #include <functional>
 #include <iosfwd>
 #include <span>
+#include <type_traits>
 
 // Three-component storage shared by the supported model formats.
 template< typename T >
@@ -21,67 +25,172 @@ using vec3_t = std::array< T, 3 >;
 static_assert(sizeof(vec3_t< float >) == 3 * sizeof(float));
 
 template< typename T >
-struct vec3_hash_t
+std::size_t
+hash_of(const vec3_t< T > &value)
 {
-    std::size_t operator()(const vec3_t< T > &value) const
-    {
-        const std::size_t h0 = std::hash< T >{}(value[0]);
-        const std::size_t h1 = std::hash< T >{}(value[1]);
-        const std::size_t h2 = std::hash< T >{}(value[2]);
-        return h0 ^ (h1 << 7) ^ (h2 << 13);
-    }
-};
-
-//return true if non NAN
-inline bool
-no_nan(float f)
-{
-    return !std::isnan(f);
+    const std::size_t h0 = std::hash< T >{}(value[0]);
+    const std::size_t h1 = std::hash< T >{}(value[1]);
+    const std::size_t h2 = std::hash< T >{}(value[2]);
+    return h0 ^ (h1 << 7) ^ (h2 << 13);
 }
-//return true if none of the values are NAN
-inline bool
-no_nan(const vec3_t< float > &vec)
+
+template< std::floating_point T >
+bool
+is_nan(const vec3_t< T > &value)
 {
-    return no_nan(vec[0]) && no_nan(vec[1]) && no_nan(vec[2]);
+    return std::isnan(value[0]) || std::isnan(value[1]) || std::isnan(value[2]);
+}
+
+template< typename T >
+constexpr vec3_t< T > &
+operator+=(vec3_t< T > &lhs, const vec3_t< T > &rhs)
+{
+    lhs[0] += rhs[0];
+    lhs[1] += rhs[1];
+    lhs[2] += rhs[2];
+    return lhs;
+}
+
+template< typename T >
+constexpr vec3_t< T >
+operator+(vec3_t< T > lhs, const vec3_t< T > &rhs)
+{
+    return lhs += rhs;
+}
+
+template< typename T >
+constexpr vec3_t< T > &
+operator-=(vec3_t< T > &lhs, const vec3_t< T > &rhs)
+{
+    lhs[0] -= rhs[0];
+    lhs[1] -= rhs[1];
+    lhs[2] -= rhs[2];
+    return lhs;
+}
+
+template< typename T >
+constexpr vec3_t< T >
+operator-(vec3_t< T > lhs, const vec3_t< T > &rhs)
+{
+    return lhs -= rhs;
+}
+
+template< typename T >
+constexpr vec3_t< T > &
+operator*=(vec3_t< T > &value, std::type_identity_t< T > scalar)
+{
+    value[0] *= scalar;
+    value[1] *= scalar;
+    value[2] *= scalar;
+    return value;
+}
+
+template< typename T >
+constexpr vec3_t< T >
+operator*(vec3_t< T > value, std::type_identity_t< T > scalar)
+{
+    return value *= scalar;
+}
+
+template< typename T >
+constexpr vec3_t< T >
+operator*(std::type_identity_t< T > scalar, vec3_t< T > value)
+{
+    return value * scalar;
+}
+
+template< typename T >
+constexpr vec3_t< T > &
+operator/=(vec3_t< T > &value, std::type_identity_t< T > scalar)
+{
+    value[0] /= scalar;
+    value[1] /= scalar;
+    value[2] /= scalar;
+    return value;
+}
+
+template< typename T >
+constexpr vec3_t< T >
+operator/(vec3_t< T > value, std::type_identity_t< T > scalar)
+{
+    return value /= scalar;
 }
 
 std::ostream &operator<<(std::ostream &os, const vec3_t< float > &vec);
 std::istream &operator>>(std::istream &in, vec3_t< float > &vec);
-vec3_t< float > operator-(const vec3_t< float > &one, const vec3_t< float > &two);
-vec3_t< float > operator+(const vec3_t< float > &one, const vec3_t< float > &two);
-vec3_t< float > &operator+=(vec3_t< float > &one, const vec3_t< float > &two);
-vec3_t< float > &operator-=(vec3_t< float > &one, const vec3_t< float > &two);
 
-vec3_t< float > MakeUnitVector(const vec3_t< float > &vect);
-vec3_t< float > SafeMakeUnitVector(const vec3_t< float > &vect);
+inline float
+dot(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
+{
+    return lhs[0] * rhs[0] + lhs[1] * rhs[1] + lhs[2] * rhs[2];
+}
 
-vec3_t< float > operator*(float scalar, const vec3_t< float > &v);
-vec3_t< float > operator*(const vec3_t< float > &v, float scalar);
-vec3_t< float > operator/(const vec3_t< float > &v, float scalar);
-float Distance(const vec3_t< float > &one, const vec3_t< float > &two);
+inline float
+Magnitude(const vec3_t< float > &value)
+{
+    return std::sqrt(dot(value, value));
+}
 
-bool operator>(const vec3_t< float > &one, const vec3_t< float > &two);
-bool operator<(const vec3_t< float > &one, const vec3_t< float > &two);
+inline vec3_t< float >
+CrossProduct(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
+{
+    return { static_cast< float >(static_cast< double >(lhs[1]) * rhs[2] -
+                                  static_cast< double >(rhs[1]) * lhs[2]),
+             static_cast< float >(static_cast< double >(rhs[0]) * lhs[2] -
+                                  static_cast< double >(lhs[0]) * rhs[2]),
+             static_cast< float >(static_cast< double >(lhs[0]) * rhs[1] -
+                                  static_cast< double >(rhs[0]) * lhs[1]) };
+}
 
-bool operator>=(const vec3_t< float > &one, const vec3_t< float > &two);
-bool operator<=(const vec3_t< float > &one, const vec3_t< float > &two);
+inline vec3_t< float >
+FigureNormal(const vec3_t< float > &one, const vec3_t< float > &two,
+             const vec3_t< float > &three)
+{
+    return CrossProduct(one - two, three - two);
+}
 
-vec3_t< float > AverageVectors(std::span< const vec3_t< float > > vectors);
-float Angle(const vec3_t< float > &v1, const vec3_t< float > &v2);
+inline float
+Angle(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
+{
+    const float magnitude_product = Magnitude(lhs) * Magnitude(rhs);
+    return std::acos(std::clamp(dot(lhs, rhs) / magnitude_product, -1.0f, 1.0f));
+}
 
-vec3_t< float > CrossProduct(const vec3_t< float > &one,
-                             const vec3_t< float > &two);
-float dot(const vec3_t< float > &A, const vec3_t< float > &B);
-float Magnitude(const vec3_t< float > &vec);
+inline vec3_t< float >
+MakeUnitVector(const vec3_t< float > &value)
+{
+    return value / Magnitude(value);
+}
+
+inline vec3_t< float >
+SafeMakeUnitVector(const vec3_t< float > &value)
+{
+    const float magnitude = Magnitude(value);
+    return magnitude < 1e-5f ? vec3_t< float >{} : value / magnitude;
+}
+
+inline vec3_t< float >
+AverageVectors(std::span< const vec3_t< float > > vectors)
+{
+    assert(!vectors.empty());
+    vec3_t< float > result{};
+    for (const auto &vector : vectors)
+        result += vector;
+    return result / static_cast< float >(vectors.size());
+}
+
+inline float
+Distance(const vec3_t< float > &one, const vec3_t< float > &two)
+{
+    return Magnitude(one - two);
+}
+
 inline bool
 null_vec(const vec3_t< float > &a)
 {
     return a[0] == 0.0f && a[1] == 0.0f && a[2] == 0.0f;
 }
 
-vec3_t< float > FigureNormal(const vec3_t< float > &one,
-                             const vec3_t< float > &two,
-                             const vec3_t< float > &three);
 float FindObjectRadius(const vec3_t< float > &max, const vec3_t< float > &min,
                        const vec3_t< float > &center);
 void ExpandBoundingBoxes(vec3_t< float > &max, vec3_t< float > &min,

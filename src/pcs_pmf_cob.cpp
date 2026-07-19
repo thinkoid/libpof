@@ -38,7 +38,7 @@ StandardToCOB(const vec3_t< float > &stdvec)
 
 struct index_list_cache
 {
-    vec3_t< float > point;
+    vec3_t< float > point{};
     std::vector< unsigned int > list;
 };
 
@@ -150,7 +150,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     progress->Notify();
     pcs_shield_triangle shldtri;
     int ShldIndex = -1;
-    vec3_t< float > temp_vertex;
+    vec3_t< float > temp_vertex{};
     COB_PolH *pmtemp;
 
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
@@ -1125,7 +1125,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     progress->incrementWithMessage("Processing Shields");
 
     pcs_shield_triangle shldtri;
-    vec3_t< float > temp_vertex;
+    vec3_t< float > temp_vertex{};
 
     i = this->LOD(0);
     grou_temp = MakeGrou(this->subobjects[i].name,
@@ -1147,7 +1147,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
         // build a unique points list for the shield mesh
 
         points.resize(this->shield_mesh.size() * 3);
-        vec3_t< float > shldtvect;
+        vec3_t< float > shldtvect{};
 
         // make points list
         l = 0;

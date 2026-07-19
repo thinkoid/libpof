@@ -67,8 +67,8 @@ int
 PackTreeInBSP(
     bsp_tree_node *root, int offset, char *buffer,
     std::vector< pcs_polygon > &polygons,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &norms,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &verts,
     BSP_DefPoints &dpnts, vec3_t< float > geo_center, int buffsize,
     int &error_flags)
 {
@@ -480,7 +480,7 @@ Bisect(const vec3_t< float > &cmax, const vec3_t< float > &cmin,
        vec3_t< float > *centera, vec3_t< float > *centerb)
 {
     float x, y, z;
-    vec3_t< float > difference;
+    vec3_t< float > difference{};
     if (centera == NULL || centerb == NULL) {
         x = std::fabs(cmax[0] - cmin[0]);
         y = std::fabs(cmax[1] - cmin[1]);
@@ -796,7 +796,7 @@ SplitIntersecting(std::vector< pcs_polygon > &polygons,
 vec3_t< float >
 PolygonCenterFallback(pcs_polygon &polygon)
 {
-    vec3_t< float > empty;
+    vec3_t< float > empty{};
 
     for (unsigned int i = 0; i < polygon.verts.size(); i++) {
         empty += polygon.verts[i].point;
@@ -812,7 +812,7 @@ vec3_t< float >
 PolygonCenter(pcs_polygon &polygon)
 {
     float TotalArea = 0, triarea;
-    vec3_t< float > Centroid, midpoint;
+    vec3_t< float > Centroid{}, midpoint{};
 
     for (unsigned int i = 0; i < polygon.verts.size() - 2; i++) {
         midpoint = polygon.verts[i].point + polygon.verts[i + 1].point +
@@ -869,7 +869,7 @@ MakeBound(vec3_t< float > &Max, vec3_t< float > &Min,
         return;
 
     BoundPolygon(Max, Min, polylist[0], polygons);
-    vec3_t< float > pmin, pmax;
+    vec3_t< float > pmin{}, pmax{};
     vec3_t< float > minbuf{ -0.01f, -0.01f, -0.01f };
     vec3_t< float > maxbuf{ 0.01f, 0.01f, 0.01f };
     for (unsigned int i = 1; i < polylist.size(); i++) {
@@ -917,8 +917,8 @@ MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist)
 void
 MakeFlatPoly(
     BSP_FlatPoly &dst, pcs_polygon &src,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &norms,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &verts,
     BSP_DefPoints &dpnts)
 {
     dst.head.id = 2;
@@ -951,8 +951,8 @@ MakeFlatPoly(
 void
 MakeTmapPoly(
     BSP_TmapPoly &dst, pcs_polygon &src,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
-    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &norms,
+    std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > &verts,
     BSP_DefPoints &dpnts)
 {
     dst.head.id = 3;
@@ -1038,7 +1038,7 @@ TranslateFPoly(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
-    vec3_t< float > point, norm;
+    vec3_t< float > point{}, norm{};
     pcs_polygon temp_poly;
 
     BSP_FlatPoly fpoly;
@@ -1078,7 +1078,7 @@ TranslateTPoly(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
-    vec3_t< float > point, norm;
+    vec3_t< float > point{}, norm{};
 
     BSP_TmapPoly tpoly;
     pcs_polygon temp_poly;
@@ -1330,7 +1330,7 @@ RenderBBox(unsigned int offset, unsigned char *data, vec3_t< float > obj_center)
 void
 OpenGL_RenderBox(vec3_t< float > min, vec3_t< float > max)
 {
-    vec3_t< float > points[8];
+    vec3_t< float > points[8]{};
 
     points[0] = vec3_t< float >{ max[0], max[1], max[2] };
     points[1] = vec3_t< float >{ max[0], max[1], min[2] };

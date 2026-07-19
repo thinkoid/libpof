@@ -175,7 +175,7 @@ calc_under_tri(vec3_t< float > tri[3], int res)
         L = ml * pz + cl;
         R = mr * pz + cr;
 
-        vec3_t< float > vol_cent; //center of the test volume
+        vec3_t< float > vol_cent{}; //center of the test volume
 
         vol_cent[0] = float((L + R) / 2.0);
 
@@ -215,7 +215,7 @@ calc_geometry_MOI(PCS_Model &model)
 
     MOI ret;
     for (unsigned int i = 0; i < geometry.size(); i++) {
-        vec3_t< float > tri[3];
+        vec3_t< float > tri[3]{};
         tri[0] = geometry[i].verts[0].point;
         for (unsigned int j = 1; j < geometry[i].verts.size() - 1; j++) {
             tri[1] = geometry[i].verts[j].point;
