@@ -1599,7 +1599,7 @@ PCS_Model::draw_shields()
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::draw_insignia(int lod, const omnipoints &omni)
+PCS_Model::draw_insignia(int lod, const omnipoints &omni, GLuint texture)
 {
     if (Wireframe) {
         return;
@@ -1613,11 +1613,11 @@ PCS_Model::draw_insignia(int lod, const omnipoints &omni)
     glAlphaFunc(GL_GREATER, 0.01f);
     glDisable(GL_CULL_FACE);
     ERROR_CHECK;
-    if (!Textureless) {
+    if (!Textureless && texture != 0) {
         if (gl_supports_multitexture())
             glActiveTexture(GL_TEXTURE0);
         glEnable(GL_TEXTURE_2D);
-        glBindTexture(GL_TEXTURE_2D, 1);
+        glBindTexture(GL_TEXTURE_2D, texture);
         //for completness, set the first stage to multiply the base texture with light
         glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE);
         glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB, GL_MODULATE);

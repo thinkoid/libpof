@@ -327,14 +327,12 @@ PCS2_MainWindow::File_Menu_New(wxCommandEvent &event)
 void
 PCS2_MainWindow::File_Menu_Open(wxCommandEvent &event)
 {
-    wxFileDialog *fdlg;
-    fdlg = new wxFileDialog(this, _("Select File(s)"), _(""), _(""),
-                            PCS2_SUPPORTED_FORMATS,
-                            wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-    if (fdlg->ShowModal() != wxID_OK)
+    wxFileDialog fdlg(this, _("Select File(s)"), _(""), _(""),
+                      PCS2_SUPPORTED_FORMATS, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (fdlg.ShowModal() != wxID_OK)
         return;
 
-    load_file(fdlg->GetPath());
+    load_file(fdlg.GetPath());
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -435,12 +433,10 @@ PCS2_MainWindow::save_progbar_end(wxAsyncProgressEndEvt &event)
 void
 PCS2_MainWindow::File_Menu_Save(wxCommandEvent &event)
 {
-    wxFileDialog *fdlg;
-    fdlg = new wxFileDialog(this, _("Save File"), _(""),
-                            wxString(loaded_file.c_str(), wxConvUTF8),
-                            PCS2_SUPPORTED_FORMATS,
-                            wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
-    if (fdlg->ShowModal() != wxID_OK)
+    wxFileDialog fdlg(this, _("Save File"), _(""),
+                      wxString(loaded_file.c_str(), wxConvUTF8),
+                      PCS2_SUPPORTED_FORMATS, wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+    if (fdlg.ShowModal() != wxID_OK)
         return;
 
     UseThreadedProgBar = true;
@@ -448,7 +444,7 @@ PCS2_MainWindow::File_Menu_Save(wxCommandEvent &event)
     AsyncProgress *prog_messenger = new wxAsyncProgress(
         this, SAVE_FILE_PROGRESS_MESSAGER);
     wxPCS2SaveThread *thread = new wxPCS2SaveThread(
-        &(mypanel)->model, std::string(fdlg->GetPath().mb_str()), prog_messenger);
+        &(mypanel)->model, std::string(fdlg.GetPath().mb_str()), prog_messenger);
 
     thread->Create();
     thread->Run();
@@ -1243,14 +1239,12 @@ PCS2_MainWindow::on_redo(wxCommandEvent &event)
 void
 PCS2_MainWindow::on_import(wxCommandEvent &event)
 {
-    wxFileDialog *fdlg;
-    fdlg = new wxFileDialog(this, _("Select File(s)"), _(""), _(""),
-                            PCS2_SUPPORTED_FORMATS,
-                            wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-    if (fdlg->ShowModal() != wxID_OK)
+    wxFileDialog fdlg(this, _("Select File(s)"), _(""), _(""),
+                      PCS2_SUPPORTED_FORMATS, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (fdlg.ShowModal() != wxID_OK)
         return;
 
-    mypanel->ImportGeometry(std::string(fdlg->GetPath().mb_str()));
+    mypanel->ImportGeometry(std::string(fdlg.GetPath().mb_str()));
 }
 
 void

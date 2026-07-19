@@ -62,6 +62,11 @@ bind_current_image()
 void
 TextureControl::Reset()
 {
+    if (insignia_texture != 0) {
+        glDeleteTextures(1, &insignia_texture);
+        insignia_texture = 0;
+    }
+
     for (unsigned int i = 0; i < textures.size(); i++) {
         if (textures[i].texture != 0xFFFFFFFF)
             glDeleteTextures(1, &textures[i].texture);
@@ -102,7 +107,7 @@ TextureControl::LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
         float sz = (imginfo.Width > imginfo.Height) ? imginfo.Width
                                                     : imginfo.Height;
         iluScale(sz, sz, imginfo.Depth);
-        bind_current_image();
+        insignia_texture = bind_current_image();
     }
     ilDeleteImages(1, &ImageName);
 

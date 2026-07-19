@@ -242,7 +242,7 @@ public:
     // Rendering
     void Render(TextureControl &tc, bool use_vbos, bool highlight = false);
     void draw_shields();
-    void draw_insignia(int lod, const omnipoints &omni);
+    void draw_insignia(int lod, const omnipoints &omni, GLuint texture);
 
     // Accessors
     const header_data &get_header() { return header; }

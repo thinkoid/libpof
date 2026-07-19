@@ -39,6 +39,7 @@ class TextureControl
 private:
     std::vector< tc_multitex > textures;
     std::vector< std::string > texturenames;
+    GLuint insignia_texture = 0;
 
     size_t SearchVPs(const FileList &vp_list, std::string directory,
                      std::string &filename, size_t &size,
@@ -72,6 +73,7 @@ public:
                       AsyncProgress *prog_msgngr);
 
     GLuint TextureTranslate(int texnum, Texture_Type type);
+    GLuint InsigniaTexture() const { return insignia_texture; }
 
     std::string get_texture_filename(int idx, Texture_Type type = TC_TEXTURE)
     {

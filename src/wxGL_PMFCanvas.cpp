@@ -28,6 +28,7 @@ wxGL_PMFCanvas::wxGL_PMFCanvas(wxWindow *parent, main_panel *main, int id,
     : wxGLCanvas(parent, id, attriblist, pos, sz, 0, _("GLCanvas"))
     , omni_selected_list(-1)
     , omni_selected_item(-1)
+    , omni_point_buffer{}
     , model(ship)
     , previus_focus(NULL)
     , kShiftdown(false)
@@ -130,8 +131,16 @@ wxGL_PMFCanvas::Destroy()
     FreezeRender = true;
     while (IsRendering)
         ;
-    tex_ctrl.Reset();
-    delete m_context;
+    if (m_context != nullptr) {
+        SetCurrent(*m_context);
+        tex_ctrl.Reset();
+        if (omni_point_buffer.buffer != 0) {
+            glDeleteBuffers(1, &omni_point_buffer.buffer);
+            omni_point_buffer.buffer = 0;
+        }
+        delete m_context;
+        m_context = nullptr;
+    }
     return true;
 }
 
@@ -164,8 +173,11 @@ wxGL_PMFCanvas::Reinit(bool should_reset_view)
     }
 
     static geo_sphere sphere(3);
-    if (gl_supports_vertex_buffer_objects())
+    if (gl_supports_vertex_buffer_objects()) {
+        if (omni_point_buffer.buffer != 0)
+            glDeleteBuffers(1, &omni_point_buffer.buffer);
         omni_point_buffer = sphere.make_vertex_buffer(3);
+    }
 
     FreezeRender = false;
 }
@@ -342,7 +354,7 @@ wxGL_PMFCanvas::Render()
             model.draw_shields();
 
         if (active_chunk == INSG)
-            model.draw_insignia(omni.lod, omni);
+            model.draw_insignia(omni.lod, omni, tex_ctrl.InsigniaTexture());
 
         glDisable(GL_TEXTURE_2D);
 

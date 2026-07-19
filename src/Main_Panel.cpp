@@ -387,6 +387,12 @@ main_panel::main_panel(wxFrame *parent)
     drwTimer->Start(33);
 }
 
+main_panel::~main_panel()
+{
+    drwTimer->Stop();
+    delete drwTimer;
+}
+
 DEFINE_EVENT_TYPE(wxEVT_REBUILD_TREE)
 
 BEGIN_EVENT_TABLE(main_panel, wxPanel)

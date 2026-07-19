@@ -152,7 +152,7 @@ public:
     }
 
     main_panel(wxFrame *parent);
-    //virtual ~main_panel(void){};
+    ~main_panel() override;
 
     void Revert_data(wxCommandEvent &event);
     void Apply_data(wxCommandEvent &event);
