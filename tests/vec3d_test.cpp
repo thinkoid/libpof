@@ -1,6 +1,6 @@
 #include "geometry/vec3d.hh"
 #include "geometry/transform.hh"
-#include "pcs_file_dstructs.h"
+#include "model/pcs_file_dstructs.hh"
 
 #include <cassert>
 #include <cmath>

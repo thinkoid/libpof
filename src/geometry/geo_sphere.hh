@@ -2,8 +2,8 @@
 
 #include "geometry/vec3d.hh"
 #include <string>
-#include "color.h"
-#include "ogl_vertex_buffers.h"
+#include "ui/color.hh"
+#include "ui/ogl_vertex_buffers.hh"
 
 #define PHI 1.6180339887f
 #define GS1 1 / (1.9021130325903f)

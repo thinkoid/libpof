@@ -1,5 +1,5 @@
-#include "FileList.h"
-#include "ascii_case.h"
+#include "util/file_list.hh"
+#include "util/ascii_case.hh"
 
 #include <cassert>
 #include <chrono>
