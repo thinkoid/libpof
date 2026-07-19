@@ -41,6 +41,7 @@ pcs2_sources = files(
     'src/matrix3d.cpp',
     'src/matrix.cpp',
     'src/MOI.cpp',
+    'src/nul_strings.cpp',
     'src/ogl_vertex_buffers.cpp',
     'src/op_stack.cpp',
     'src/pcs2.cpp',
@@ -116,3 +117,14 @@ vector3d_test = executable(
 )
 
 test('vector3d', vector3d_test)
+
+nul_strings_test = executable(
+    'nul-strings-test',
+    files(
+        'tests/nul_strings_test.cpp',
+        'src/nul_strings.cpp',
+    ),
+    include_directories: include_directories('src'),
+)
+
+test('nul-strings', nul_strings_test)

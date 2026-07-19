@@ -564,7 +564,7 @@ public:
     void PINF_Set(std::string pof_info);
     void PINF_Set(char *str, int sz);
     bool PINF_Del();
-    std::vector< std::string > PINF_Get();
+    std::vector< std::string > PINF_Get() const;
 };
 
 //std::string APStoString(std::string aps);

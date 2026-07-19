@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "POFHandler.h"
+#include "nul_strings.h"
 
 template< typename T >
 void
@@ -716,10 +717,9 @@ POF::Parse_Memory_SLDC(char *buffer)
 void
 POF::Parse_Memory_PINF(char *buffer, int size)
 {
-    pofinfo.strings.resize(size);
-    if (size) {
-        memcpy(&pofinfo.strings.front(), buffer, size);
-    }
+    pofinfo.strings.clear();
+    if (size > 0)
+        pofinfo.strings.assign(buffer, buffer + size);
 }
 
 void
@@ -3438,20 +3438,9 @@ POF::PINF_Del()
 }
 
 std::vector< std::string >
-POF::PINF_Get()
+POF::PINF_Get() const
 {
-    std::vector< std::string > strings;
-    if (pofinfo.strings.empty())
-        return strings;
-
-    for (size_t pos = 0;
-         pos < pofinfo.strings.size() && pofinfo.strings[pos] != '\0';
-         pos += strlen(&pofinfo.strings.front() + pos) + 1) {
-        strings.resize(strings.size() + 1);
-        strings[strings.size() - 1] = (char *)(&pofinfo.strings.front() + pos);
-    }
-
-    return strings;
+    return parse_nul_separated_strings(pofinfo.strings);
 }
 
 //**********************************************************************************************************************
