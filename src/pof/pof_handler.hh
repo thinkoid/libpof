@@ -7,7 +7,7 @@
 #include <iostream>
 
 #include <fstream>
-#include "pof/pof_data_structs.hh"
+#include "pof/pof_types.hh"
 #include <string>
 
 #if !defined(_POF_HANDLER_H_)

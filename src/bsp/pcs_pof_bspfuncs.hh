@@ -9,9 +9,9 @@
 #include <unordered_map>
 
 #include "model/pcs_file.hh"
-#include "model/pcs_file_dstructs.hh"
+#include "model/pcs_file_types.hh"
 #include "pof/pof_handler.hh"
-#include "bsp/bsp_data_structs.hh"
+#include "bsp/bsp_types.hh"
 
 geom::vec3_t< float > POFTranslate(geom::vec3_t< float > v);
 

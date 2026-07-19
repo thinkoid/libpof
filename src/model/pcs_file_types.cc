@@ -8,7 +8,7 @@
 #include "util/ascii_case.hh"
 
 #include "model/pcs_file.hh"
-#include "model/pcs_file_dstructs.hh"
+#include "model/pcs_file_types.hh"
 #include "geometry/transform.hh"
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-

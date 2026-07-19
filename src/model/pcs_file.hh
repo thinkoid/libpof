@@ -21,7 +21,7 @@
 #include "geometry/vec3d.hh"
 #include "pof/pof_handler.hh"
 
-#include "model/pcs_file_dstructs.hh"
+#include "model/pcs_file_types.hh"
 #include <string>
 #include <vector>
 #include "ui/tex_ctrl.hh"

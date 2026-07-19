@@ -4,7 +4,7 @@
 // Code for member functions;
 //****************************************************************************
 
-#include "bsp/bsp_data_structs.hh"
+#include "bsp/bsp_types.hh"
 #include <memory.h>
 #include <cmath>
 

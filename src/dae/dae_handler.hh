@@ -3,7 +3,7 @@
 #include <map>
 #include "model/pcs_file.hh"
 #include "geometry/vec3d.hh"
-#include "dae/dae_data_structs.hh"
+#include "dae/dae_types.hh"
 
 #ifndef _DAEHandler_H_
 #define _DAEHandler_H_

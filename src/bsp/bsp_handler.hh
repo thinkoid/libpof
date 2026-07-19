@@ -4,7 +4,7 @@
 // BSP/IDTA Data Handler class
 //****************************************************************************
 
-#include "bsp/bsp_data_structs.hh"
+#include "bsp/bsp_types.hh"
 #include <ios>
 
 #if !defined(_BSP_HANDLER_H_)

@@ -8,7 +8,7 @@
 #include <fstream>
 
 #include <memory.h>
-#include "cob/cob_data_structs.hh"
+#include "cob/cob_types.hh"
 #include "pof/pof_handler.hh"
 #include "bsp/bsp_handler.hh"
 #include <cstring>
