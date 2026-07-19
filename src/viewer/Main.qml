@@ -77,23 +77,43 @@ ApplicationWindow {
             }
         }
 
+        // The camera must be a child of the pivot node for OrbitCameraController
+        // to swing it around the model on mouse drag.
         Node {
             id: origin
+            PerspectiveCamera {
+                id: camera
+                z: doc.radius * 3
+                clipNear: Math.max(1.0, doc.radius * 0.05)
+                clipFar: doc.radius * 40
+            }
         }
 
-        PerspectiveCamera {
-            id: camera
-            z: doc.radius * 3
-            clipNear: Math.max(1.0, doc.radius * 0.01)
-            clipFar: doc.radius * 20
-        }
-
+        // Key light: upper-left-front.
         DirectionalLight {
-            eulerRotation: Qt.vector3d(-30, -70, 0)
+            eulerRotation: Qt.vector3d(-35, -60, 0)
+            brightness: 1.0
         }
+        // Fill from the opposite side so shadowed faces don't go pure black.
         DirectionalLight {
-            eulerRotation: Qt.vector3d(-140, 100, 0)
+            eulerRotation: Qt.vector3d(15, 120, 0)
             brightness: 0.5
+        }
+        // Soft under-fill -- stands in for ambient (Quick3D has no ambient node;
+        // real ambient would be an IBL light probe).
+        DirectionalLight {
+            eulerRotation: Qt.vector3d(80, 0, 0)
+            brightness: 0.25
+        }
+        // Point light above and to the left, scaled to the model size, with no
+        // distance falloff so it reads the same on large and small models.
+        PointLight {
+            position: Qt.vector3d(-doc.radius * 1.5, doc.radius * 2.0,
+                                  doc.radius * 1.2)
+            brightness: 0.8
+            constantFade: 1.0
+            linearFade: 0.0
+            quadraticFade: 0.0
         }
 
         Model {
@@ -107,8 +127,10 @@ ApplicationWindow {
         }
 
         OrbitCameraController {
+            anchors.fill: parent
             origin: origin
             camera: camera
+            automaticClipping: false
         }
     }
 
