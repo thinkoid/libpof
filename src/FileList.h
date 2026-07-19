@@ -37,6 +37,7 @@ public:
     size_t size() const { return files.size(); }
 
     const std::string &operator[](size_t index) const { return files[index]; }
+    std::string full_path(size_t index) const;
 
     std::optional< size_t >
     find_wildcard(std::string_view search,

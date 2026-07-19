@@ -22,6 +22,7 @@ public:
                    std::chrono::steady_clock::now().time_since_epoch().count())))
     {
         fs::create_directories(path_ / "Data" / "Maps");
+        fs::create_directories(path_ / "Data" / "Models");
     }
 
     ~temporary_directory()
@@ -67,6 +68,8 @@ main()
     assert(archives.contains("ARCHIVE.vp"));
 
     FileList textures((temporary.path() / "Data" / "Maps").string());
+    assert(fs::path(textures.full_path(0)).parent_path() ==
+           temporary.path() / "Data" / "Maps");
     const auto first = textures.find_wildcard("ship*.dds");
     assert(first);
     const auto second = textures.find_wildcard("ship*.dds", first);
@@ -76,5 +79,10 @@ main()
     std::string resolved;
     assert(resolve_case_insensitive_path(resolved, "data\\maps\\",
                                          temporary.path().string()));
+    assert(fs::path(resolved) == temporary.path() / "Data" / "Maps");
+
+    assert(resolve_case_insensitive_path(
+        resolved, "maps",
+        (temporary.path() / "Data" / "Models").parent_path().string()));
     assert(fs::path(resolved) == temporary.path() / "Data" / "Maps");
 }

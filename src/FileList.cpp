@@ -55,6 +55,12 @@ FileList::scan(const std::string &dir, const std::string &filter)
     }
 }
 
+std::string
+FileList::full_path(size_t index) const
+{
+    return (fs::path(listeddir) / files[index]).string();
+}
+
 std::optional< size_t >
 FileList::find_wildcard(std::string_view search,
                         std::optional< size_t > start) const

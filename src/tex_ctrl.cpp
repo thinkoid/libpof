@@ -8,6 +8,7 @@
 #include "VPReader.h"
 #include <IL/il.h>
 #include <IL/ilu.h>
+#include <filesystem>
 #include <fstream>
 #include <optional>
 #include "pcs2.h"
@@ -15,6 +16,7 @@
 #include "insignia.png.h"
 
 using namespace std;
+namespace fs = std::filesystem;
 
 bool
 load(ILenum type, const void *buf, int zero)
@@ -135,7 +137,16 @@ TextureControl::LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
             texture_log << paths[i] << " Files" << endl;
 #endif
 
-            if (resolve_case_insensitive_path(fname, "data\\maps\\", paths[i])) {
+            bool found_maps = resolve_case_insensitive_path(fname, "data\\maps\\",
+                                                            paths[i]);
+            if (!found_maps) {
+                fs::path root(paths[i]);
+                if (root.filename().empty())
+                    root = root.parent_path();
+                found_maps = resolve_case_insensitive_path(
+                    fname, "maps", root.parent_path().string());
+            }
+            if (found_maps) {
                 normal_lists[(i * 2) + 1].scan(fname, "*");
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
@@ -206,9 +217,7 @@ TextureControl::LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
             texture_log << "+++Dir: " << normal_lists[i * 2].directory() << endl;
 #endif
             for (int j = 0; j < normal_lists[i * 2].size(); j++) {
-                texture_log
-                    << normal_lists[i * 2].directory() + normal_lists[i * 2][j]
-                    << endl;
+                texture_log << normal_lists[i * 2].full_path(j) << endl;
             }
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
@@ -216,16 +225,14 @@ TextureControl::LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
                         << endl;
 #endif
             for (int j = 0; j < normal_lists[(i * 2) + 1].size(); j++) {
-                texture_log << normal_lists[(i * 2) + 1].directory() +
-                                   normal_lists[(i * 2) + 1][j]
-                            << endl;
+                texture_log << normal_lists[(i * 2) + 1].full_path(j) << endl;
             }
 
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
             texture_log << "+++VPs: " << vplists[i].directory() << endl;
 #endif
             for (int j = 0; j < vplists[i].size(); j++) {
-                texture_log << vplists[i].directory() + vplists[i][j] << endl;
+                texture_log << vplists[i].full_path(j) << endl;
             }
         }
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
@@ -323,17 +330,17 @@ TextureControl::LoadTexture(std::string texname,
 
                 if (file_index) {
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
-                    texture_log << "File matched: "
-                                << (normal_lists[(j * 2) + l].directory() +
-                                    normal_lists[(j * 2) + l][*file_index]);
+                    texture_log
+                        << "File matched: "
+                        << normal_lists[(j * 2) + l].full_path(*file_index);
 #endif
 
                     lcase = ascii_lowercase(
                         normal_lists[(j * 2) + l][*file_index]);
                     for (int k = 0; k < num_exts; k++) {
                         if (strstr(lcase.c_str(), extensions[k])) {
-                            fname = normal_lists[(j * 2) + l].directory() +
-                                    normal_lists[(j * 2) + l][*file_index];
+                            fname = normal_lists[(j * 2) + l].full_path(
+                                *file_index);
                             texId = LoadFile(fname);
                             if (texId != -1 && texId != 0) {
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
@@ -366,8 +373,8 @@ TextureControl::LoadTexture(std::string texname,
             curvp = 0; // curvp is used for resuming search
 
             do {
-                filenum = SearchVPs(vplists[j], paths[j], fname, size, buffer,
-                                    rfname, curvp, filenum);
+                filenum = SearchVPs(vplists[j], fname, size, buffer, rfname,
+                                    curvp, filenum);
 
                 if (filenum != -1) {
 #if defined(_DEBUG) && defined(_ENABLE_TEXTUREPATH_DEBUG_)
@@ -432,20 +439,15 @@ TextureControl::LoadTexture(std::string texname,
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 size_t
-TextureControl::SearchVPs(const FileList &vp_list, std::string directory,
-                          std::string &filename, size_t &size,
-                          std::vector< char > &buffer, std::string &rfname,
-                          size_t &curvp, size_t searchpos)
+TextureControl::SearchVPs(const FileList &vp_list, std::string &filename,
+                          size_t &size, std::vector< char > &buffer,
+                          std::string &rfname, size_t &curvp, size_t searchpos)
 {
     //FileList vp_list(directory, "*.vp");
-    std::string File;
-
-    if (directory[directory.length() - 1] != '/')
-        directory += "/";
     int filenum;
 
     for (size_t i = curvp; i < vp_list.size(); i++) {
-        File = directory + vp_list[i];
+        std::string File = vp_list.full_path(i);
         filenum = SearchAVP(File, filename, size, buffer, rfname, searchpos);
         if (filenum != -1) {
             curvp = i;

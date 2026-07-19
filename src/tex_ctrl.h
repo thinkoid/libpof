@@ -41,8 +41,7 @@ private:
     std::vector< std::string > texturenames;
     GLuint insignia_texture = 0;
 
-    size_t SearchVPs(const FileList &vp_list, std::string directory,
-                     std::string &filename, size_t &size,
+    size_t SearchVPs(const FileList &vp_list, std::string &filename, size_t &size,
                      std::vector< char > &buffer, std::string &rfname,
                      size_t &curvp, size_t searchpos = 0);
     int SearchAVP(std::string &vp, std::string &filename, size_t &size,
