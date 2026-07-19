@@ -8,8 +8,7 @@
 #include <memory.h>
 #include <string>
 
-#if !defined(_BSP_DATA_STRUCTS_H_)
-#define _BSP_DATA_STRUCTS_H_
+#pragma once
 
 typedef unsigned char byte;
 
@@ -175,4 +174,3 @@ struct BSP_BoundBox //5 - BOUNDBOX - Bounding boxes are used to speed up lightin
     int MySize() { return 32; }
 };
 
-#endif // _BSP_DATA_STRUCTS_H_

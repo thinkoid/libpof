@@ -4,8 +4,7 @@
 
 #include <fstream>
 
-#if !defined(_VPREADER_H__)
-#define _VPREADER_H__
+#pragma once
 #include <string>
 #include <vector>
 #include "util/file_list.hh"
@@ -85,4 +84,3 @@ public:
                            std::string destination);
 };
 
-#endif

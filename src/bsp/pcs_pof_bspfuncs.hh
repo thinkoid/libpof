@@ -2,8 +2,7 @@
 //	pcs_pof_bspfuncs.h
 //****************************************************************************
 
-#if !defined(_pcs_pof_bspfuncs_h_)
-#define _pcs_pof_bspfuncs_h_
+#pragma once
 
 #include <memory>
 #include <unordered_map>
@@ -201,4 +200,3 @@ void RenderTextured(unsigned int offset, unsigned char *data,
                     geom::vec3_t< float > obj_center);
 void OpenGL_RenderBox(geom::vec3_t< float > min, geom::vec3_t< float > max);
 
-#endif // _pcs_pof_bspfuncs_h_

@@ -1,5 +1,4 @@
-#ifndef _INSG_EDITOR_H_
-#define _INSG_EDITOR_H_
+#pragma once
 
 #include "ui/model_editor_ctrl.hh"
 #include "ui/array_ctrl.hh"
@@ -456,4 +455,3 @@ public:
         insignia->get_child_control()->transform(transform, translation);
     }
 };
-#endif

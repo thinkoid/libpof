@@ -5,8 +5,7 @@
 #include "geometry/vec3d.hh"
 #include "dae/dae_types.hh"
 
-#ifndef _DAEHandler_H_
-#define _DAEHandler_H_
+#pragma once
 
 class DAEHandler
 {
@@ -173,4 +172,3 @@ public:
     ~DAESaver() { }
 };
 
-#endif

@@ -2,8 +2,7 @@
 #include "geometry/transform.hh"
 #include <pugixml.hpp>
 
-#ifndef _DAEDataStructs_H_
-#define _DAEDataStructs_H_
+#pragma once
 
 class DAEVectorInput
 {
@@ -95,4 +94,3 @@ void filter_string(std::string &base, const std::string &property);
 void trim_extra_spaces(std::string &s);
 std::string get_name(const pugi::xml_node &element);
 
-#endif

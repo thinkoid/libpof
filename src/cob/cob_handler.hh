@@ -14,8 +14,7 @@
 #include <cstring>
 #include <string_view>
 
-#ifndef _COBHandler_H_
-#define _COBHandler_H_
+#pragma once
 
 // this is a bitch
 struct Norm_Struct
@@ -174,4 +173,3 @@ void FindBoundBox(std::vector< geom::vec3_t< float > > &points,
 #define APStoCOBString(x) x
 #define COBStringtoAPS(x) x
 
-#endif //_COBHandler_H_

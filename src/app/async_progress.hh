@@ -12,8 +12,7 @@
 // define this to enable the wxwidgets derived class of AsyncProgress
 #define ASYNCPROG_HAVE_WX_WIDGETS
 
-#if !defined(_aysncprogress_h_)
-#define _aysncprogress_h_
+#pragma once
 #include <string>
 
 class AsyncProgress
@@ -378,4 +377,3 @@ private:
 
 #endif
 
-#endif // !defined(_aysncprogress_h_)

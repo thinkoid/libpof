@@ -3,8 +3,7 @@
 //	POF Constructor Suite
 //****************************************************************************
 
-#if !defined(_MAIN_PANEL_H_)
-#define _MAIN_PANEL_H_
+#pragma once
 
 #include <wx/wx.h>
 #include <wx/splitter.h>
@@ -374,4 +373,3 @@ public:
     };
 };
 
-#endif //_MAIN_PANEL_H_

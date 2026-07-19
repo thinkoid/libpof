@@ -12,8 +12,7 @@
 //  from the internal data, to the class, the GUI has raw access otherwise
 //****************************************************************************
 
-#if !defined(_pcs_file_h_)
-#define _pcs_file_h_
+#pragma once
 
 #include <wx/msgdlg.h>
 #include <wx/longlong.h>
@@ -497,4 +496,3 @@ public:
     void make_vertex_buffer(int sobj); //sets up vertex buffers for a subobject
 };
 
-#endif //_pcs_file_h_

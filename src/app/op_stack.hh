@@ -1,5 +1,4 @@
-#ifndef _OP_STACK_H_
-#define _OP_STACK_H_
+#pragma once
 
 #include "app/pcs2.hh"
 #include <string>
@@ -44,4 +43,3 @@ public:
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-#endif /* _OP_STACK_H_ */

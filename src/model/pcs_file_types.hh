@@ -3,8 +3,7 @@
 //	POF Constructor Suite 2 File Format data structures
 //****************************************************************************
 
-#if !defined(_pcs_file_dstructs_h_)
-#define _pcs_file_dstructs_h_
+#pragma once
 
 #include "geometry/vec3d.hh"
 #include "geometry/transform.hh"
@@ -713,4 +712,3 @@ struct pmf_bsp_cache
     ~pmf_bsp_cache() { }
 };
 
-#endif //_pcs_file_dstructs_h_

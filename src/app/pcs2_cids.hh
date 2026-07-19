@@ -4,8 +4,7 @@
 //	Control IDs
 //****************************************************************************
 
-#if !defined(_pcs2_cids_h_)
-#define _pcs2_cids_h_
+#pragma once
 #include <wx/wx.h>
 #include <wx/setup.h>
 enum {
@@ -279,4 +278,3 @@ DECLARE_LOCAL_EVENT_TYPE(UNDO_ENABLE, -1)
 DECLARE_LOCAL_EVENT_TYPE(REDO_ENABLE, -1)
 END_DECLARE_EVENT_TYPES()
 
-#endif // _pcs2_cids_h_

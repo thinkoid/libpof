@@ -4,8 +4,7 @@
 //
 //****************************************************************************
 
-#if !defined(_pcs2_h_)
-#define _pcs2_h_
+#pragma once
 
 #include "ui/gl_extensions.hh"
 
@@ -208,4 +207,3 @@ public:
     void startRender();
 };
 
-#endif //_pcs2_h_

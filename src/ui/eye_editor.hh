@@ -1,3 +1,5 @@
+#pragma once
+
 #include "ui/hardpoint_editor.hh"
 
 //control for eye

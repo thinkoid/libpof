@@ -7,8 +7,7 @@
 
 #include <iostream>
 
-#if !defined(_POF_TYPES_H_)
-#define _POF_TYPES_H_
+#pragma once
 #include "geometry/vec3d.hh"
 #include <string>
 // exists.. C/C++ internal type (int) == 4 bytes, signed
@@ -477,4 +476,3 @@ struct GLOW
     std::vector< HullLights > lights;
 };
 
-#endif //_POF_TYPES_H_

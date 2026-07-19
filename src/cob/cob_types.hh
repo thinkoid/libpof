@@ -5,8 +5,7 @@
 // documentation from Caligari
 //****************************************************************************
 
-#ifndef _COBDataStructs_h_
-#define _COBDataStructs_h_
+#pragma once
 #include "geometry/vec3d.hh"
 #include <string>
 
@@ -220,4 +219,3 @@ struct COB_Scen
 };
 //*************************************************************************************************************
 
-#endif // _COBDataStructs_h_

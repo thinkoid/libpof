@@ -9,8 +9,7 @@
 	Author(s)			 : Derek Meek
  ***************************************************************************/
 
-#if !defined(_FILELIST_H_)
-#define _FILELIST_H_
+#pragma once
 
 #include <optional>
 #include <string>
@@ -51,4 +50,3 @@ bool resolve_case_insensitive_path(std::string &resolved, const std::string &pat
 
 bool wildcard_match(std::string_view pattern, std::string_view value);
 
-#endif

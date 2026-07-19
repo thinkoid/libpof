@@ -1,3 +1,5 @@
+#pragma once
+
 #include "ui/shld_editor.hh"
 #include "ui/pinf_editor.hh"
 #include "ui/sobj_editor.hh"

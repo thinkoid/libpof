@@ -4,8 +4,7 @@
 //
 //****************************************************************************
 
-#if !defined(_pcs2_filethread_h_)
-#define _pcs2_filethread_h_
+#pragma once
 
 #include <wx/thread.h>
 #include "model/pcs_file.hh"
@@ -50,4 +49,3 @@ public:
     }
 };
 
-#endif // _pcs2_rthread_h_

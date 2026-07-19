@@ -7,8 +7,7 @@
 #include "bsp/bsp_types.hh"
 #include <ios>
 
-#if !defined(_BSP_HANDLER_H_)
-#define _BSP_HANDLER_H_
+#pragma once
 
 class BSP
 {
@@ -75,4 +74,3 @@ std::ostream &operator<<(std::ostream &os, BSP_FlatPoly fpoly);
 bool operator==(BSP_TmapPoly &a, BSP_TmapPoly &b);
 bool operator==(BSP_FlatPoly &a, BSP_FlatPoly &b);
 
-#endif //_BSP_HANDLER_H_

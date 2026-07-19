@@ -2,8 +2,7 @@
 //	tex_ctrl.h
 //****************************************************************************
 
-#if !defined(_tex_ctrl_h_)
-#define _tex_ctrl_h_
+#pragma once
 #include <string>
 #include <vector>
 #include "model/pcs_file.hh"
@@ -101,4 +100,3 @@ public:
 
 GLuint LoadFile(std::string Filename);
 
-#endif //_tex_ctrl_h_

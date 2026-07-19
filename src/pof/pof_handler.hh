@@ -10,8 +10,7 @@
 #include "pof/pof_types.hh"
 #include <string>
 
-#if !defined(_POF_HANDLER_H_)
-#define _POF_HANDLER_H_
+#pragma once
 
 //****************************************************************************************************
 
@@ -612,4 +611,3 @@ public:
 #define APStoString(x) x
 #define StringToAPS(x) x
 
-#endif //_POF_HANDLER_H_

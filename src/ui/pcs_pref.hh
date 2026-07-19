@@ -4,8 +4,7 @@
 //
 //****************************************************************************
 
-#if !defined(_wxPCSPref_h_)
-#define _wxPCSPref_h_
+#pragma once
 
 #include <wx/wx.h>
 #include <wx/setup.h>
@@ -49,4 +48,3 @@ public:
     virtual void on_color_op(wxCommandEvent &event);
 };
 
-#endif //_wxPCSPref_h_

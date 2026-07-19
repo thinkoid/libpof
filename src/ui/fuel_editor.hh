@@ -1,3 +1,5 @@
+#pragma once
+
 #include "ui/glow_points.hh"
 
 //control for thruster bank
