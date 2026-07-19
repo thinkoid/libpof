@@ -1,5 +1,5 @@
 #pragma once
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 #include "pcs_file.h"
 
 union MOI

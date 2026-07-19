@@ -1,7 +1,6 @@
-#ifndef PCS2_TRANSFORM_H
-#define PCS2_TRANSFORM_H
+#pragma once
 
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 
 #include <span>
 
@@ -20,5 +19,3 @@ transform_t transform_from_4x4(std::span< const float > values);
 float mean_scale(const transform_t &transform);
 
 } // namespace pof::geometry
-
-#endif

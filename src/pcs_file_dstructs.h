@@ -6,8 +6,8 @@
 #if !defined(_pcs_file_dstructs_h_)
 #define _pcs_file_dstructs_h_
 
-#include "vec3d.h"
-#include "transform.h"
+#include "geometry/vec3d.hh"
+#include "geometry/transform.hh"
 #include <string>
 #include "ogl_vertex_buffers.h"
 

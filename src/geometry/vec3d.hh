@@ -1,11 +1,4 @@
-//****************************************************************************
-// vec3d.h
-// Derek Meek
-// Had to do this because both POF and COB share the vector
-//****************************************************************************
-
-#ifndef PCS2_VEC3D_H
-#define PCS2_VEC3D_H
+#pragma once
 
 #include <algorithm>
 #include <array>
@@ -278,5 +271,3 @@ using geom::operator/;
 using geom::operator/=;
 using geom::operator<<;
 using geom::operator>>;
-
-#endif

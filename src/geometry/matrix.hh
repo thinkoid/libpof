@@ -1,24 +1,6 @@
-/***************************************************************************
-                          matrix.h  -  matrix mathmatics module
-                             -------------------
-    begin                : Sun Nov 3 2002
-    copyright            : (C) 2002 by Derek Meek
-    email                : kazan@cs.iastate.edu
- ***************************************************************************/
+#pragma once
 
-/***************************************************************************
- *                                                                         *
- *   This program is free software; you can redistribute it and/or modify  *
- *   it under the terms of the GNU General Public License as published by  *
- *   the Free Software Foundation; either version 2 of the License, or     *
- *   (at your option) any later version.                                   *
- *                                                                         *
- ***************************************************************************/
-
-#if !defined(__matrix__h_)
-#define __matrix__h_
-
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 #include <array>
 #include <cmath>
 #include <stack>
@@ -95,5 +77,3 @@ public:
 
     void Invert();
 };
-
-#endif

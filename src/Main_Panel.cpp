@@ -28,7 +28,7 @@
 #include "dragable_selected_open.xpm"
 #include "dragable_unselected_open.xpm"
 
-#include "transform.h"
+#include "geometry/transform.hh"
 
 #include <wx/filename.h>
 #include <wx/progdlg.h>

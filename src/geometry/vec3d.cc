@@ -1,10 +1,4 @@
-//****************************************************************************
-// vec3d.cpp
-// Author: Derem Meek
-// Contents: Implementation of vector functions
-//****************************************************************************
-
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 
 #include <cmath>
 #include <iostream>

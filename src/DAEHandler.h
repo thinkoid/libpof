@@ -2,7 +2,7 @@
 
 #include <map>
 #include "pcs_file.h"
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 #include "DAEDataStructs.h"
 
 #ifndef _DAEHandler_H_

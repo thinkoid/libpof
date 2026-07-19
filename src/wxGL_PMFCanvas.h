@@ -2,7 +2,7 @@
 
 #include "omnipoints.h"
 #include "pcs2.h"
-#include "matrix.h"
+#include "geometry/matrix.hh"
 #include "debug_window.h"
 #include <wx/glcanvas.h>
 #include <wx/clipbrd.h>

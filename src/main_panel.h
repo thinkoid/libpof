@@ -17,7 +17,7 @@
 #include <wx/thread.h>
 #include <wx/notebook.h>
 
-#include "transform.h"
+#include "geometry/transform.hh"
 
 class wxGL_PMFCanvas;
 

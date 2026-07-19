@@ -1,4 +1,4 @@
-#include "matrix.h"
+#include "geometry/matrix.hh"
 
 #include <cassert>
 

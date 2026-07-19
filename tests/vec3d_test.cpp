@@ -1,5 +1,5 @@
-#include "vec3d.h"
-#include "transform.h"
+#include "geometry/vec3d.hh"
+#include "geometry/transform.hh"
 #include "pcs_file_dstructs.h"
 
 #include <cassert>

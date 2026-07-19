@@ -1,5 +1,5 @@
 
-#include "geo_sphere.h"
+#include "geometry/geo_sphere.hh"
 #include <GL/glu.h>
 
 void

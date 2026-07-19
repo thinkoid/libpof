@@ -18,7 +18,7 @@
 #include <wx/msgdlg.h>
 #include <wx/longlong.h>
 
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 #include "POFHandler.h"
 
 #include "pcs_file_dstructs.h"

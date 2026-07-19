@@ -14,7 +14,7 @@
 #include <cfloat>
 #include "INSG_editor.h"
 
-#include "geo_sphere.h"
+#include "geometry/geo_sphere.hh"
 
 DEFINE_EVENT_TYPE(OMNIPOINT_RAY_PICKED)
 

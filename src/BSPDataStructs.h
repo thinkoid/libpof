@@ -4,7 +4,7 @@
 // Structures for the BSP Data
 //****************************************************************************
 
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 #include <memory.h>
 #include <string>
 

@@ -7,7 +7,7 @@
 
 #ifndef _COBDataStructs_h_
 #define _COBDataStructs_h_
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 #include <string>
 
 struct COB_Header

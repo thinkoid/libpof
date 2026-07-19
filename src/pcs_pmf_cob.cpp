@@ -10,7 +10,7 @@
 #include <cmath>
 #include <strings.h>
 #include <sstream>
-#include "matrix.h"
+#include "geometry/matrix.hh"
 
 static std::string
 lowercase(std::string value)

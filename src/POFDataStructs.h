@@ -9,7 +9,7 @@
 
 #if !defined(_POF_TYPES_H_)
 #define _POF_TYPES_H_
-#include "vec3d.h"
+#include "geometry/vec3d.hh"
 #include <string>
 // exists.. C/C++ internal type (int) == 4 bytes, signed
 #if !defined(uint)
