@@ -56,7 +56,7 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    void transform(const matrix &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
         std::vector< pcs_shield_triangle > shields = get_value();

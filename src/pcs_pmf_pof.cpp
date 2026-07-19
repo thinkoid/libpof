@@ -840,7 +840,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         //	delete[] bspdata;
         //bspdata = NULL;
     }
-    Transform(matrix(), geom::vec3_t< float >{});
+    Transform(geom::identity_mat3< float >(), geom::vec3_t< float >{});
     header.max_radius_overridden = std::fabs(header.max_radius -
                                              header.max_radius_override) >
                                    0.0001f;

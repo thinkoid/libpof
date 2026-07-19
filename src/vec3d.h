@@ -230,6 +230,19 @@ template< typename T >
 using mat3_t = boost::qvm::mat< T, 3, 3 >;
 
 template< typename T >
+constexpr vec3_t< T >
+operator*(const mat3_t< T > &transform, const vec3_t< T > &vector)
+{
+    vec3_t< T > result{};
+    for (std::size_t row = 0; row < 3; ++row) {
+        for (std::size_t column = 0; column < 3; ++column) {
+            result[row] += transform.a[row][column] * vector[column];
+        }
+    }
+    return result;
+}
+
+template< typename T >
 constexpr mat3_t< T >
 mat3_from_rows(const vec3_t< T > &first, const vec3_t< T > &second,
                const vec3_t< T > &third)

@@ -28,7 +28,7 @@
 #include "dragable_selected_open.xpm"
 #include "dragable_unselected_open.xpm"
 
-#include "matrix3d.h"
+#include "transform.h"
 
 #include <wx/filename.h>
 #include <wx/progdlg.h>
@@ -2312,7 +2312,7 @@ main_panel::transform_dialog::transform_dialog(wxWindow *parent,
     SetSizerAndFit(top_sizer);
 }
 
-matrix
+geom::transform_t
 main_panel::transform_dialog::get_transform() const
 {
     int tab = tabs->GetSelection();
@@ -2320,7 +2320,7 @@ main_panel::transform_dialog::get_transform() const
         return pages[tab]->get_transform();
     }
     else {
-        return matrix();
+        return geom::identity_mat3< float >();
     }
 }
 
@@ -2336,14 +2336,14 @@ main_panel::transform_dialog::get_translation() const
     }
 }
 
-matrix
+geom::transform_t
 main_panel::transform_dialog::matrix_transform::get_transform() const
 {
     std::vector< float > values(16, 0.0f);
     for (int i = 0; i < 16; i++) {
         values[i] = (float)atof(matrix_entry[i]->GetValue().mb_str());
     }
-    return matrix(values);
+    return geom::transform_from_4x4(values);
 }
 
 geom::vec3_t< float >
@@ -2356,23 +2356,23 @@ main_panel::transform_dialog::matrix_transform::get_translation() const
     return result;
 }
 
-matrix
+geom::transform_t
 main_panel::transform_dialog::scale_transform::get_transform() const
 {
-    matrix result;
+    geom::transform_t result = geom::identity_mat3< float >();
     if (scale->get_value() == 0) {
         return result;
     }
     geom::vec3_t< float > axis_vector = axis->get_value();
     if (axis_vector == geom::vec3_t< float >{}) {
         for (int i = 0; i < 3; i++) {
-            result.a2d[i][i] = scale->get_value();
+            result.a[i][i] = scale->get_value();
         }
     }
     else {
-        matrix axis_transform(axis_vector);
-        result.a2d[0][0] = scale->get_value();
-        result = axis_transform.invert() % result % axis_transform;
+        geom::transform_t axis_transform = geom::basis_to_x_axis(axis_vector);
+        result.a[0][0] = scale->get_value();
+        result = boost::qvm::inverse(axis_transform) * result * axis_transform;
     }
     return result;
 }
@@ -2383,10 +2383,10 @@ main_panel::transform_dialog::scale_transform::get_translation() const
     return geom::vec3_t< float >{};
 }
 
-matrix
+geom::transform_t
 main_panel::transform_dialog::translate_transform::get_transform() const
 {
-    return matrix();
+    return geom::identity_mat3< float >();
 }
 
 geom::vec3_t< float >
@@ -2395,17 +2395,17 @@ main_panel::transform_dialog::translate_transform::get_translation() const
     return translation->get_value();
 }
 
-matrix
+geom::transform_t
 main_panel::transform_dialog::rotate_transform::get_transform() const
 {
     geom::vec3_t< float > direction = axis->get_value();
     // Give up if we don't get a valid looking axis.
     if (geom::mag(direction) < 1e-5) {
-        return matrix();
+        return geom::identity_mat3< float >();
     }
-    matrix transform(direction);
-    matrix rotation(angle->get_value());
-    return transform.invert() % rotation % transform;
+    geom::transform_t transform = geom::basis_to_x_axis(direction);
+    geom::transform_t rotation = geom::rotation_about_x(angle->get_value());
+    return boost::qvm::inverse(transform) * rotation * transform;
 }
 
 geom::vec3_t< float >

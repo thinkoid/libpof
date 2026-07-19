@@ -512,7 +512,7 @@ PCS_Model::LoadFromPMF(std::string filename, AsyncProgress *progress)
         // new in ver 102.. but not associated with above
         BFRead(has_fullsmoothing_data, bool)
     }
-    Transform(matrix(), geom::vec3_t< float >{});
+    Transform(geom::identity_mat3< float >(), geom::vec3_t< float >{});
     header.max_radius_overridden = header.max_radius_override !=
                                    header.max_radius;
     header.min_bounding_overridden = header.min_bounding_override !=
@@ -2428,7 +2428,7 @@ PCS_Model::moi_colide(std::vector< geom::vec3_t< float > > &cpoints, float x,
 }
 
 void
-PCS_Model::Transform(const matrix &transform,
+PCS_Model::Transform(const geom::transform_t &transform,
                      const geom::vec3_t< float > &translation)
 {
     std::set< int > dock_paths;
@@ -2482,8 +2482,8 @@ PCS_Model::Transform(const matrix &transform,
         }
     }
     header.mass_center = transform * header.mass_center + translation;
-    header.mass *= std::fabs(transform.determinant());
-    header.max_radius_override *= std::fabs(transform.determinant());
+    header.mass *= std::fabs(boost::qvm::determinant(transform));
+    header.max_radius_override *= std::fabs(boost::qvm::determinant(transform));
     header.min_bounding_override = transform * header.min_bounding_override +
                                    translation;
     header.max_bounding_override = transform * header.max_bounding_override +

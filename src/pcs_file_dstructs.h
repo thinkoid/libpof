@@ -7,7 +7,7 @@
 #define _pcs_file_dstructs_h_
 
 #include "vec3d.h"
-#include "matrix3d.h"
+#include "transform.h"
 #include <string>
 #include "ogl_vertex_buffers.h"
 
@@ -220,7 +220,7 @@ OGL vertex buffer stuf!
     std::vector< ogl_vertex_buffer > vertex_buffer;
     std::vector< ogl_vertex_buffer > line_vertex_buffer; //for outlineing
 
-    void Transform(PCS_Model &model, int idx, const matrix &transform,
+    void Transform(PCS_Model &model, int idx, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation, bool transform_pivot,
                    bool fixed_pivot);
 
@@ -229,7 +229,8 @@ OGL vertex buffer stuf!
 
 private:
     void TransformBefore(PCS_Model &model, int idx);
-    void TransformAfter(PCS_Model &model, int idx, const matrix &transform,
+    void TransformAfter(PCS_Model &model, int idx,
+                        const geom::transform_t &transform,
                         const geom::vec3_t< float > &translation,
                         bool transform_pivot, bool fixed_pivot);
 };
@@ -286,7 +287,7 @@ struct pcs_eye_pos
         : sobj_number(-1)
         , normal{ 0, 0, 1 }
     { }
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -312,7 +313,7 @@ struct pcs_special
         : properties("$special=subsystem")
         , radius(0.0)
     { }
-    void Transform(PCS_Model &model, const matrix &transform,
+    void Transform(PCS_Model &model, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -333,7 +334,7 @@ struct pcs_hardpoint
     pcs_hardpoint()
         : norm{ 0, 0, 1 }
     { }
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 inline bool
@@ -354,7 +355,7 @@ struct pcs_slot
     pcs_slot()
         : type(GUN)
     { }
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -382,7 +383,7 @@ struct pcs_turret
         , sobj_parent(-1)
         , sobj_par_phys(-1)
     { }
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -404,7 +405,7 @@ struct pcs_dock_point
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    void Transform(PCS_Model &model, const matrix &transform,
+    void Transform(PCS_Model &model, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -433,7 +434,7 @@ struct pcs_thrust_glow
         , norm(anorm)
         , radius(arad)
     { }
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -447,7 +448,7 @@ struct pcs_thruster
 {
     std::vector< pcs_thrust_glow > points;
     std::string properties;
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 
     void Read(std::istream &in, int ver);
@@ -466,7 +467,7 @@ struct pcs_shield_triangle
 {
     geom::vec3_t< float > face_normal{};
     geom::vec3_t< float > corners[3]{};
-    void Transform(PCS_Model &model, const matrix &transform,
+    void Transform(PCS_Model &model, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -485,7 +486,7 @@ struct pcs_insig_face
     float u[3]{};
     float v[3]{};
 
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -515,7 +516,7 @@ struct pcs_insig_generator
         , subdivision(128)
         , merge_eps(0.9999f)
     { }
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -545,7 +546,7 @@ struct pcs_insig
                                const std::vector< geom::vec3_t< float > > &verts);
     static std::vector< geom::vec3_t< float > >
     clip(const std::vector< geom::vec3_t< float > > &verts);
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 
     pcs_insig()
@@ -570,7 +571,7 @@ struct pcs_pvert
     pcs_pvert()
         : radius(0.0)
     { }
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -588,7 +589,7 @@ struct pcs_path
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
@@ -622,7 +623,7 @@ struct pcs_glow_array
         , type(0)
         , lights()
     { }
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 

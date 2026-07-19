@@ -320,7 +320,7 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
     {
         std::vector< int > items = get_item();

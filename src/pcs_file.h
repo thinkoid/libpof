@@ -159,7 +159,7 @@ private:
 public:
     geom::mat3_t< float > moi_recalculate(int Xres, int Yres);
     geom::vec3_t< float > OffsetFromParent(int ObjNum);
-    void Transform(const matrix &transform,
+    void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 
     PCS_Model()

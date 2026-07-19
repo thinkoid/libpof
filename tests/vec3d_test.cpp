@@ -1,5 +1,5 @@
 #include "vec3d.h"
-#include "matrix3d.h"
+#include "transform.h"
 #include "pcs_file_dstructs.h"
 
 #include <cassert>
@@ -121,14 +121,37 @@ main()
     assert_near(inverse.a[1][1], 0.25f);
     assert_near(inverse.a[2][2], 0.2f);
 
-    matrix identity;
+    const geom::transform_t identity = geom::identity_mat3< float >();
     assert_vector(identity * value, value);
 
-    matrix rows({ 1.0f, 2.0f, 3.0f }, { 4.0f, 5.0f, 6.0f }, { 7.0f, 8.0f, 9.0f });
-    matrix rows_copy = rows;
-    rows_copy.a2d[0][0] = 10.0f;
-    assert(rows.a2d[0][0] == 1.0f);
-    assert(rows_copy.a2d[0][0] == 10.0f);
+    const geom::transform_t rows = geom::mat3_from_rows(
+        geom::vec3_t< float >{ 1.0f, 2.0f, 3.0f },
+        geom::vec3_t< float >{ 4.0f, 5.0f, 6.0f },
+        geom::vec3_t< float >{ 7.0f, 8.0f, 9.0f });
+    geom::transform_t rows_copy = rows;
+    rows_copy.a[0][0] = 10.0f;
+    assert(rows.a[0][0] == 1.0f);
+    assert(rows_copy.a[0][0] == 10.0f);
+
+    assert_vector(geom::rotation_about_x(90.0f) *
+                      geom::vec3_t< float >{ 0.0f, 1.0f, 0.0f },
+                  { 0.0f, 0.0f, 1.0f });
+    assert_vector(geom::rotation_about_x(-450.0f) *
+                      geom::vec3_t< float >{ 0.0f, 1.0f, 0.0f },
+                  { 0.0f, 0.0f, -1.0f });
+
+    const geom::transform_t to_x = geom::basis_to_x_axis({ 0.0f, 1.0f, 0.0f });
+    assert_vector(to_x * geom::vec3_t< float >{ 0.0f, 1.0f, 0.0f },
+                  { 1.0f, 0.0f, 0.0f });
+
+    const std::array< float, 16 > transform_4x4{ 1.0f, 2.0f,  3.0f,  4.0f,
+                                                 5.0f, 6.0f,  7.0f,  8.0f,
+                                                 9.0f, 10.0f, 11.0f, 12.0f,
+                                                 0.0f, 0.0f,  0.0f,  1.0f };
+    const geom::transform_t extracted = geom::transform_from_4x4(transform_4x4);
+    assert_vector(extracted * geom::vec3_t< float >{ 1.0f, 0.0f, 0.0f },
+                  { 1.0f, 5.0f, 9.0f });
+    assert_near(geom::mean_scale(diagonal), 11.0f / 3.0f);
 
     header_data header;
     assert(header.MOI[0][0] == 1.0f);

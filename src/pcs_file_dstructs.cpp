@@ -9,7 +9,7 @@
 
 #include "pcs_file.h"
 #include "pcs_file_dstructs.h"
-#include "matrix3d.h"
+#include "transform.h"
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
@@ -223,7 +223,7 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
     geom::vec3_t< float > up = geom::unit_from(
         generator.up - (geom::dot(generator.up, forward) * forward));
     geom::vec3_t< float > right = geom::cross(forward, up);
-    matrix transform(up, right, forward);
+    geom::transform_t transform = geom::mat3_from_rows(up, right, forward);
     transform = transform * (2.0f / generator.radius);
 
     std::vector< std::vector< geom::vec3_t< float > > > polys;
@@ -267,7 +267,7 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
             included_polys.insert(zbuffer_idx[i]);
         }
     }
-    transform = transform.invert();
+    transform = boost::qvm::inverse(transform);
     pcs_insig_face face;
     geom::vec3_t< float > min_bounding_box{}, max_bounding_box{};
     bool merged = true;
@@ -420,11 +420,12 @@ pcs_insig::interpolate_z(const geom::vec3_t< float > &v,
     if (verts.size() < 3) {
         return FLT_MAX;
     }
-    matrix transform(verts[0], verts[1], verts[2]);
+    geom::transform_t transform = geom::mat3_from_rows(verts[0], verts[1],
+                                                       verts[2]);
     for (int i = 0; i < 3; i++) {
-        transform.a2d[i][2] = 1.0f;
+        transform.a[i][2] = 1.0f;
     }
-    transform = transform.invert();
+    transform = boost::qvm::inverse(transform);
     geom::vec3_t< float > z{ verts[0][2], verts[1][2], verts[2][2] };
     return geom::dot(transform * z, geom::vec3_t< float >{ v[0], v[1], 1 });
 }
@@ -539,7 +540,7 @@ pmf_bsp_cache::Write(std::ostream &out)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_sobj::Transform(PCS_Model &model, int idx, const matrix &transform,
+pcs_sobj::Transform(PCS_Model &model, int idx, const geom::transform_t &transform,
                     const geom::vec3_t< float > &translation,
                     bool transform_pivot, bool fixed_pivot)
 {
@@ -555,7 +556,7 @@ void
 pcs_sobj::TransformBefore(PCS_Model &model, int idx)
 {
     geom::vec3_t< float > global_offset(-1.0f * model.OffsetFromParent(idx));
-    matrix transform;
+    geom::transform_t transform = geom::identity_mat3< float >();
     // Child subobjects:
     for (int i = 0; i < model.GetSOBJCount(); i++) {
         pcs_sobj &other = model.SOBJ(i);
@@ -584,7 +585,8 @@ pcs_sobj::TransformBefore(PCS_Model &model, int idx)
 }
 
 void
-pcs_sobj::TransformAfter(PCS_Model &model, int idx, const matrix &transform,
+pcs_sobj::TransformAfter(PCS_Model &model, int idx,
+                         const geom::transform_t &transform,
                          const geom::vec3_t< float > &translation,
                          bool transform_pivot, bool fixed_pivot)
 {
@@ -599,7 +601,7 @@ pcs_sobj::TransformAfter(PCS_Model &model, int idx, const matrix &transform,
         subtranslation = geom::vec3_t< float >{};
     }
     geom::vec3_t< float > global_offset(model.OffsetFromParent(idx));
-    bool should_reverse = transform.determinant() < 0.0f;
+    bool should_reverse = boost::qvm::determinant(transform) < 0.0f;
     header_data header = model.get_header();
 
     if (!polygons.empty()) {
@@ -682,7 +684,7 @@ pcs_sobj::TransformAfter(PCS_Model &model, int idx, const matrix &transform,
 }
 
 void
-pcs_turret::Transform(const matrix &transform,
+pcs_turret::Transform(const geom::transform_t &transform,
                       const geom::vec3_t< float > &translation)
 {
     turret_normal = geom::safe_unit_from(transform * turret_normal);
@@ -693,7 +695,7 @@ pcs_turret::Transform(const matrix &transform,
 }
 
 void
-pcs_eye_pos::Transform(const matrix &transform,
+pcs_eye_pos::Transform(const geom::transform_t &transform,
                        const geom::vec3_t< float > &translation)
 {
     sobj_offset = transform * sobj_offset + translation;
@@ -701,7 +703,7 @@ pcs_eye_pos::Transform(const matrix &transform,
 }
 
 void
-pcs_glow_array::Transform(const matrix &transform,
+pcs_glow_array::Transform(const geom::transform_t &transform,
                           const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_thrust_glow >::iterator it = lights.begin();
@@ -711,7 +713,7 @@ pcs_glow_array::Transform(const matrix &transform,
 }
 
 void
-pcs_thruster::Transform(const matrix &transform,
+pcs_thruster::Transform(const geom::transform_t &transform,
                         const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_thrust_glow >::iterator it = points.begin();
@@ -721,7 +723,7 @@ pcs_thruster::Transform(const matrix &transform,
 }
 
 void
-pcs_thrust_glow::Transform(const matrix &transform,
+pcs_thrust_glow::Transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
 {
     float norm_before, norm_after;
@@ -731,16 +733,16 @@ pcs_thrust_glow::Transform(const matrix &transform,
     norm_after = geom::mag(norm);
     norm = geom::safe_unit_from(norm);
     if (norm_after > 1e-5) {
-        radius *= sqrt(
-            std::fabs(transform.determinant() / norm_after * norm_before));
+        radius *= sqrt(std::fabs(boost::qvm::determinant(transform) / norm_after *
+                                 norm_before));
     }
     else {
-        radius *= pow(std::fabs(transform.determinant()), 1.0f / 3);
+        radius *= pow(std::fabs(boost::qvm::determinant(transform)), 1.0f / 3);
     }
 }
 
 void
-pcs_insig::Transform(const matrix &transform,
+pcs_insig::Transform(const geom::transform_t &transform,
                      const geom::vec3_t< float > &translation)
 {
     offset = transform * offset + translation;
@@ -752,7 +754,7 @@ pcs_insig::Transform(const matrix &transform,
 }
 
 void
-pcs_insig_generator::Transform(const matrix &transform,
+pcs_insig_generator::Transform(const geom::transform_t &transform,
                                const geom::vec3_t< float > &translation)
 {
     pos = transform * pos + translation;
@@ -761,19 +763,19 @@ pcs_insig_generator::Transform(const matrix &transform,
 }
 
 void
-pcs_insig_face::Transform(const matrix &transform,
+pcs_insig_face::Transform(const geom::transform_t &transform,
                           const geom::vec3_t< float > &translation)
 {
     for (int i = 0; i < 3; i++) {
         verts[i] = transform * verts[i] + translation;
     }
-    if (transform.determinant() < 0.0f) {
+    if (boost::qvm::determinant(transform) < 0.0f) {
         std::reverse(verts, verts + 3);
     }
 }
 
 void
-pcs_path::Transform(const matrix &transform,
+pcs_path::Transform(const geom::transform_t &transform,
                     const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_pvert >::iterator it = verts.begin(); it < verts.end();
@@ -783,15 +785,15 @@ pcs_path::Transform(const matrix &transform,
 }
 
 void
-pcs_pvert::Transform(const matrix &transform,
+pcs_pvert::Transform(const geom::transform_t &transform,
                      const geom::vec3_t< float > &translation)
 {
     pos = transform * pos + translation;
-    radius *= pow(std::fabs(transform.determinant()), 1.0f / 3);
+    radius *= pow(std::fabs(boost::qvm::determinant(transform)), 1.0f / 3);
 }
 
 void
-pcs_dock_point::Transform(PCS_Model &model, const matrix &transform,
+pcs_dock_point::Transform(PCS_Model &model, const geom::transform_t &transform,
                           const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_hardpoint >::iterator it = dockpoints.begin();
@@ -807,7 +809,8 @@ pcs_dock_point::Transform(PCS_Model &model, const matrix &transform,
 }
 
 void
-pcs_shield_triangle::Transform(PCS_Model &model, const matrix &transform,
+pcs_shield_triangle::Transform(PCS_Model &model,
+                               const geom::transform_t &transform,
                                const geom::vec3_t< float > &translation)
 {
     face_normal = geom::safe_unit_from(transform * face_normal);
@@ -816,14 +819,14 @@ pcs_shield_triangle::Transform(PCS_Model &model, const matrix &transform,
         corners[i] = transform * corners[i] + translation;
         geom::expand_bounds(header.min_bounding, header.max_bounding, corners[i]);
     }
-    if (transform.determinant() < 0.0f) {
+    if (boost::qvm::determinant(transform) < 0.0f) {
         std::reverse(corners, corners + 3);
     }
     model.set_header(header);
 }
 
 void
-pcs_hardpoint::Transform(const matrix &transform,
+pcs_hardpoint::Transform(const geom::transform_t &transform,
                          const geom::vec3_t< float > &translation)
 {
     norm = geom::safe_unit_from(transform * norm);
@@ -831,7 +834,7 @@ pcs_hardpoint::Transform(const matrix &transform,
 }
 
 void
-pcs_slot::Transform(const matrix &transform,
+pcs_slot::Transform(const geom::transform_t &transform,
                     const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_hardpoint >::iterator it = muzzles.begin();
@@ -841,11 +844,11 @@ pcs_slot::Transform(const matrix &transform,
 }
 
 void
-pcs_special::Transform(PCS_Model &model, const matrix &transform,
+pcs_special::Transform(PCS_Model &model, const geom::transform_t &transform,
                        const geom::vec3_t< float > &translation)
 {
     point = transform * point + translation;
-    radius *= pow(std::fabs(transform.determinant()), 1.0f / 3);
+    radius *= pow(std::fabs(boost::qvm::determinant(transform)), 1.0f / 3);
     for (int i = 0; i < model.GetPathCount(); i++) {
         pcs_path &path = model.Path(i);
         if (!path.parent.empty() &&

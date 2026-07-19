@@ -40,7 +40,7 @@ public:
         return t;
     }
 
-    void transform(const matrix &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
         pcs_eye_pos eye = get_value();
@@ -151,7 +151,7 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
     {
         eye->get_child_control()->transform(transform, translation);

@@ -896,16 +896,19 @@ wxGL_PMFCanvas::OnMouseEvt(wxMouseEvent &event)
                     geom::intersect(global_point, get_movement_plane_norm(),
                                     start, start_dir, &s2));
                 if (s && s2 && delta != geom::vec3_t< float >{}) {
-                    mainpanel->control_panel->transform(matrix(), delta);
+                    mainpanel->control_panel->transform(
+                        geom::identity_mat3< float >(), delta);
                 }
             }
             else if (event.m_rightDown) {
                 //if right is down we rotate about z
                 float angle = (mouse_start.y - event.GetY());
-                matrix transform(get_movement_plane_norm());
+                geom::transform_t transform = geom::basis_to_x_axis(
+                    get_movement_plane_norm());
                 if (angle) {
                     mainpanel->control_panel->transform(
-                        transform.invert() % matrix(angle) % transform,
+                        boost::qvm::inverse(transform) *
+                            geom::rotation_about_x(angle) * transform,
                         geom::vec3_t< float >{});
                 }
             }
@@ -988,9 +991,9 @@ wxGL_PMFCanvas::OnMouseEvt(wxMouseEvent &event)
                                    event.GetWheelDelta()) *
                              1.15);
             }
-            matrix transform;
+            geom::transform_t transform = geom::identity_mat3< float >();
             for (int i = 0; i < 3; i++) {
-                transform.a2d[i][i] = scale;
+                transform.a[i][i] = scale;
             }
             if (scale != 1.0f) {
                 mainpanel->control_panel->transform(transform,

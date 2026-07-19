@@ -40,47 +40,55 @@ private:
     void shield_handler(pugi::xml_node &helper);
     void eyepoint_handler(pugi::xml_node &helper);
     void
-    process_poly_group(pugi::xml_node &element, pcs_sobj *subobj, matrix rotation,
+    process_poly_group(pugi::xml_node &element, pcs_sobj *subobj,
+                       geom::transform_t rotation,
                        const std::map< std::string, std::string > &symbol_to_id);
     void process_sobj_helpers(pugi::xml_node &element, int current_sobj_id,
-                              int parent_sobj_id, matrix rotation);
+                              int parent_sobj_id, geom::transform_t rotation);
     void process_special_helpers(pugi::xml_node &element, pcs_special *special,
-                                 matrix rotation);
+                                 geom::transform_t rotation);
     void process_properties(pugi::xml_node element, std::string *properties);
     void process_thrusters(pugi::xml_node &element, std::string name,
-                           matrix rotation, geom::vec3_t< float > offset);
+                           geom::transform_t rotation,
+                           geom::vec3_t< float > offset);
     void process_firepoints(pugi::xml_node &element, int parent, int arm,
-                            matrix rotation);
-    void process_glowpoints(pugi::xml_node &element, int parent, matrix rotation,
+                            geom::transform_t rotation);
+    void process_glowpoints(pugi::xml_node &element, int parent,
+                            geom::transform_t rotation,
                             geom::vec3_t< float > offset);
     void process_glowpoints_properties(pcs_glow_array &glowbank);
     void process_path(pugi::xml_node &element, std::string parent,
-                      matrix rotation, geom::vec3_t< float > offset,
+                      geom::transform_t rotation, geom::vec3_t< float > offset,
                       pcs_dock_point *dockpoint = nullptr);
     void process_insignia(pugi::xml_node &element);
     void process_dockpoint(pugi::xml_node &element);
-    void process_sobj_vec(pugi::xml_node &element, matrix rotation,
+    void process_sobj_vec(pugi::xml_node &element, geom::transform_t rotation,
                           std::string *properties);
-    void process_sobj_rotate(pugi::xml_node &element, matrix rotation,
+    void process_sobj_rotate(pugi::xml_node &element, geom::transform_t rotation,
                              pcs_sobj *sobj, bool speed = true);
-    pcs_eye_pos process_eyepoint(pugi::xml_node &helper,
-                                 matrix transform = matrix(),
-                                 int subobj_idx = -1);
+    pcs_eye_pos
+    process_eyepoint(pugi::xml_node &helper,
+                     geom::transform_t transform = geom::identity_mat3< float >(),
+                     int subobj_idx = -1);
     pcs_slot process_gunbank(pugi::xml_node &helper, int type);
     void process_mass(pugi::xml_node element);
     void process_moment_of_inertia(pugi::xml_node element);
-    geom::vec3_t< float > fix_axes(geom::vec3_t< float > broken, matrix rotation);
-    geom::vec3_t< float > get_translation(const pugi::xml_node &element,
-                                          matrix rotation = matrix());
-    //geom::vec3_t<float> get_scale(pugi::xml_node& element, matrix rotation = matrix());
-    matrix get_rotation(const pugi::xml_node &element, matrix old = matrix());
+    geom::vec3_t< float > fix_axes(geom::vec3_t< float > broken,
+                                   geom::transform_t rotation);
+    geom::vec3_t< float >
+    get_translation(const pugi::xml_node &element,
+                    geom::transform_t rotation = geom::identity_mat3< float >());
+    geom::transform_t
+    get_rotation(const pugi::xml_node &element,
+                 geom::transform_t old = geom::identity_mat3< float >());
 
 public:
     DAEHandler(std::string filename_in, PCS_Model *model_in,
                AsyncProgress *progress_in, bool mirror_x_axis, bool mirror_y_axis,
                bool mirror_z_axis);
-    void process_subobj(const pugi::xml_node &element, int parent = -1,
-                        matrix rotation = matrix());
+    void
+    process_subobj(const pugi::xml_node &element, int parent = -1,
+                   geom::transform_t rotation = geom::identity_mat3< float >());
     void process_dock_helpers(pugi::xml_node &element, pcs_dock_point *dockpoint);
 
     virtual ~DAEHandler() { }

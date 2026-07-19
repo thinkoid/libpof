@@ -17,7 +17,7 @@
 #include <wx/thread.h>
 #include <wx/notebook.h>
 
-#include "matrix3d.h"
+#include "transform.h"
 
 class wxGL_PMFCanvas;
 
@@ -238,7 +238,7 @@ public:
             transform_method(wxWindow *parent, int id = wxID_ANY)
                 : wxPanel(parent, id)
             { }
-            virtual matrix get_transform() const = 0;
+            virtual geom::transform_t get_transform() const = 0;
             virtual geom::vec3_t< float > get_translation() const = 0;
             virtual wxString name() const = 0;
         };
@@ -265,7 +265,7 @@ public:
                 SetSizerAndFit(sizer);
             }
 
-            virtual matrix get_transform() const;
+            virtual geom::transform_t get_transform() const;
             virtual geom::vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Matrix"); }
         };
@@ -303,7 +303,7 @@ public:
                 SetSizerAndFit(sizer);
             }
 
-            virtual matrix get_transform() const;
+            virtual geom::transform_t get_transform() const;
             virtual geom::vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Scale"); }
         };
@@ -323,7 +323,7 @@ public:
                 SetSizerAndFit(sizer);
             }
 
-            virtual matrix get_transform() const;
+            virtual geom::transform_t get_transform() const;
             virtual geom::vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Translate"); }
         };
@@ -358,7 +358,7 @@ public:
                 angle->set_value(0.0f);
                 SetSizerAndFit(sizer);
             }
-            virtual matrix get_transform() const;
+            virtual geom::transform_t get_transform() const;
             virtual geom::vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Rotate"); }
         };
@@ -368,7 +368,7 @@ public:
 
     public:
         transform_dialog(wxWindow *parent, model_editor_ctrl_base *control);
-        matrix get_transform() const;
+        geom::transform_t get_transform() const;
         geom::vec3_t< float > get_translation() const;
         virtual ~transform_dialog(void) { };
     };

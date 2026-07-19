@@ -56,7 +56,7 @@ public:
     virtual void reset_undo() = 0;
 
     virtual wxSizer *get_transform_options(wxWindow *parent) = 0;
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation) = 0;
 };
 
@@ -143,7 +143,7 @@ public:
     virtual void get_omnipoint_coords(int &list, int &item) = 0;
     virtual void set_omnipoint_coords(int &list, int &item) = 0;
     virtual wxSizer *get_transform_options(wxWindow *parent) = 0;
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation) = 0;
 };
 
@@ -240,7 +240,7 @@ public:
         return conrol_panel->get_transform_options(parent);
     }
 
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
     {
         conrol_panel->transform(transform, translation);

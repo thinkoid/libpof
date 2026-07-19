@@ -261,7 +261,7 @@ public:
         return result;
     }
 
-    void transform(const matrix &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
         pcs_insig insignia = get_value();
@@ -450,7 +450,7 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    void transform(const matrix &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
         insignia->get_child_control()->transform(transform, translation);

@@ -39,7 +39,7 @@ pcs2_sources = files(
     'src/FileList.cpp',
     'src/geo_sphere.cpp',
     'src/Main_Panel.cpp',
-    'src/matrix3d.cpp',
+    'src/transform.cpp',
     'src/matrix.cpp',
     'src/MOI.cpp',
     'src/nul_strings.cpp',
@@ -112,7 +112,7 @@ vec3d_test = executable(
     'vec3d-test',
     files(
         'tests/vec3d_test.cpp',
-        'src/matrix3d.cpp',
+        'src/transform.cpp',
         'src/vec3d.cpp',
     ),
     include_directories: include_directories('src'),

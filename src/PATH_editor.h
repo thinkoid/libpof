@@ -109,7 +109,7 @@ public:
     int get_index() { return verts->get_index(); }
     void set_index(int idx) { verts->set_index(idx); }
 
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
     {
         pcs_path path = get_value();
@@ -478,7 +478,7 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
     {
         paths->get_child_control()->transform(transform, translation);

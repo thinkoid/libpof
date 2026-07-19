@@ -152,7 +152,7 @@ public:
     }
     void set_pos(geom::vec3_t< float > p) { offset->set_value(data.offset = p); }
 
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation, int sobj_num)
     {
         pcs_sobj sobj = get_value();
@@ -320,7 +320,7 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform,
+    virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
     {
         sobj->transform(transform, translation, sobj_num);
