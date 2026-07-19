@@ -40,7 +40,6 @@ pcs2_sources = files(
     'src/dae/dae_handler.cc',
     'src/geometry/geo_sphere.cc',
     'src/geometry/matrix.cc',
-    'src/geometry/moi.cc',
     'src/geometry/transform.cc',
     'src/geometry/vec3d.cc',
     'src/model/pcs_file.cc',
