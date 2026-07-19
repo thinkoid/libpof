@@ -1,49 +1,50 @@
 // -*- mode: c++; -*-
-// Header for the COB Handler;
-
-#include <iostream>
-#include <fstream>
-
-#include <memory.h>
-#include "cob/cob_types.hh"
-#include "pof/handler.hh"
-#include "bsp/bsp_handler.hh"
-#include <cstring>
-#include <string_view>
-
 #pragma once
 
-// this is a bitch
-struct Norm_Struct
+// The COB file handler: reads/edits/writes a Caligari object file and
+// converts it to and from the POF model.
+
+#include "cob/types.hh"
+#include "pof/handler.hh"
+#include "bsp/bsp_handler.hh"
+
+#include <fstream>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace pof::cob {
+
+struct normals_t
 {
     geom::vec3_t< float > **Norms;
     int **FacetAngles;
 };
 
 
-class COB
+class handler_t
 {
 private:
     //storage variables
-    COB_Header header;
-    std::vector< COB_Lght > lights;
-    std::vector< COB_Mat1 > materials;
-    std::vector< COB_PolH > polymodels;
-    std::vector< COB_Grou > groups;
+    header_t header;
+    std::vector< light_t > lights;
+    std::vector< material_t > materials;
+    std::vector< polygon_t > polymodels;
+    std::vector< group_t > groups;
 
-    COB_Lght BinParse_Light(COB_ChunkHeader Head, char *buffer);
-    bool BinParse_Material(COB_ChunkHeader Head, char *buffer, COB_Mat1 *mat);
-    COB_PolH BinParse_Polys(COB_ChunkHeader Head, char *buffer);
-    COB_Grou BinParse_Grous(COB_ChunkHeader Head, char *buffer);
+    light_t BinParse_Light(chunk_header_t Head, char *buffer);
+    bool BinParse_Material(chunk_header_t Head, char *buffer, material_t *mat);
+    polygon_t BinParse_Polys(chunk_header_t Head, char *buffer);
+    group_t BinParse_Grous(chunk_header_t Head, char *buffer);
 
     // no reason for internal conversion functions to be public
 
 public:
-    COB_Header &GetHeader() { return header; }
-    COB_Lght &GetLight(int i) { return lights[i]; }
-    COB_Mat1 &GetMat1(int i) { return materials[i]; }
-    COB_PolH &GetPolymodel(int i) { return polymodels[i]; }
-    COB_Grou &GetGroup(int i) { return groups[i]; }
+    header_t &GetHeader() { return header; }
+    light_t &GetLight(int i) { return lights[i]; }
+    material_t &GetMat1(int i) { return materials[i]; }
+    polygon_t &GetPolymodel(int i) { return polymodels[i]; }
+    group_t &GetGroup(int i) { return groups[i]; }
 
     int Light_Count() { return lights.size(); }
 
@@ -53,19 +54,19 @@ public:
 
     int Group_Count() { return groups.size(); }
 
-    void Add_Lght(COB_Lght Lght);
+    void Add_Lght(light_t Lght);
     bool Del_Lght(unsigned int index);
 
-    void Add_Mat1(COB_Mat1 mat);
+    void Add_Mat1(material_t mat);
     bool Del_Mat1(unsigned int index);
 
-    void Add_PolH(COB_PolH pol);
+    void Add_PolH(polygon_t pol);
     bool Del_PolH(unsigned int index);
 
-    void Add_Grou(COB_Grou gru);
+    void Add_Grou(group_t gru);
     bool Del_Grou(unsigned int index);
 
-    COB()
+    handler_t()
         : header{ .signature = { 'C', 'a', 'l', 'i', 'g', 'a', 'r', 'i', ' ' },
                   .version = { 'V', '0', '0', '.', '0', '1' },
                   .mode = 'B',
@@ -74,10 +75,10 @@ public:
                   .newline = '\n' }
     { }
 
-    ~COB();
+    ~handler_t();
     void Reset();
 
-    bool IndexGroups(unsigned int i, COB_Grou &gr)
+    bool IndexGroups(unsigned int i, group_t &gr)
     {
         if (i < groups.size()) {
             gr = groups[i];
@@ -86,7 +87,7 @@ public:
         return false;
     }
 
-    bool IndexPolymodel(unsigned int i, COB_PolH &pl)
+    bool IndexPolymodel(unsigned int i, polygon_t &pl)
     {
         if (i < polymodels.size()) {
             pl = polymodels[i];
@@ -95,7 +96,7 @@ public:
         return false;
     }
 
-    bool IndexMaterial(unsigned int i, COB_Mat1 &mt)
+    bool IndexMaterial(unsigned int i, material_t &mt)
     {
         if (i < materials.size()) {
             mt = materials[i];
@@ -104,7 +105,7 @@ public:
         return false;
     }
 
-    bool IndexLight(unsigned int i, COB_Lght &lg)
+    bool IndexLight(unsigned int i, light_t &lg)
     {
         if (i < lights.size()) {
             lg = lights[i];
@@ -132,14 +133,14 @@ public:
     int FindMatchingMatl(int ParentID, int MatNum);
     int AddChildPolys(int CurGrou,
                       std::vector< geom::vec3_t< float > > &PolyVertecies,
-                      Norm_Struct &normals, char *norm_counts, pof::handler_t &PCinst,
+                      normals_t &normals, char *norm_counts, pof::handler_t &PCinst,
                       std::vector< BSP_FlatPoly > &FlatPolys,
                       std::vector< BSP_TmapPoly > &TexturePolys, float scaler);
 };
 
 // conversion functions
 geom::vec3_t< float > TranslateToWorld(geom::vec3_t< float > point,
-                                       COB_Matrix &matrix, COB_Axis &axis,
+                                       matrix_t &matrix, axis_t &axis,
                                        float scaler);
 std::string StripFileName(std::string_view fullname);
 
@@ -153,18 +154,5 @@ void FindBoundBox(std::vector< geom::vec3_t< float > > &points,
                   geom::vec3_t< float > &Min, geom::vec3_t< float > &Max,
                   BSP_FlatPoly &fpoly);
 
-// Old PCS 1[0] functions... not needed
-//int GenerateBSP(vector Min, vector Max, apvector<vector> &points, apvector<BSP_FlatPoly> &FlatPolys, apvector<BSP_TmapPoly> &TexturePolys, char *buffer, int &BufferOffset, vector &MinBound, vector &MaxBound, vector GeoCent, apvector<bool> &TpolyHit);
-//void RemoveDuplicateCenters(apvector<BSP_FlatPoly> &FlatPolys, apvector<BSP_TmapPoly> &TexturePolys);
-//void Remove(apvector<BSP_TmapPoly> &TexturePolys, int Culled);
-//void Remove(apvector<BSP_FlatPoly> &FlatPolys, int Culled);
-//bool Neighbor(shield_face &face1, shield_face &face2);
-//float XtoY(float x, float y);
-
-
-//std::string APStoCOBString(std::string aps);
-//std::string COBStringtoAPS(std::string cstr);
-
-#define APStoCOBString(x) x
-#define COBStringtoAPS(x) x
+} // namespace pof::cob
 

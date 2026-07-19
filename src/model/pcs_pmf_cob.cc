@@ -2,7 +2,7 @@
 //	POF Constructor Suite 2 File Format: COB Save/Load
 
 #include "model/pcs_file.hh"
-#include "cob/cob_handler.hh"
+#include "cob/handler.hh"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -77,7 +77,7 @@ InArray(std::string needle, std::vector< std::string > haystack)
 }
 
 std::vector< unsigned int >
-GroupPolymodels(COB &cob, int groupID)
+GroupPolymodels(pof::cob::handler_t &cob, int groupID)
 {
     std::vector< unsigned int > polymodels;
     for (unsigned int i = 0; i < (unsigned)cob.PolyModel_Count(); i++) {
@@ -114,7 +114,7 @@ FindContainingPolygons(pcs_sobj &obj, geom::vec3_t< float > &point, int exclude)
 // -2 Shield mesh is not triangluated
 // -3 Insig mesh is not triangulated
 // -4 Polygon > 20 points
-// -5 Geometry group contains no geometry (COB_PolH)
+// -5 Geometry group contains no geometry (pof::cob::polygon_t)
 // -6 No LODS (debris, shield, insig, other types of geometry that get culled from the list)
 int
 PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
@@ -131,7 +131,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
     progress->setMessage("Loading COB");
     progress->Notify();
-    COB InputFile;
+    pof::cob::handler_t InputFile;
     InputFile.LoadCOB(filename);
 
     if (InputFile.Group_Count() < 1)
@@ -147,11 +147,11 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     pcs_shield_triangle shldtri;
     int ShldIndex = -1;
     geom::vec3_t< float > temp_vertex{};
-    COB_PolH *pmtemp;
+    pof::cob::polygon_t *pmtemp;
 
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
         // find shield group
-        strtmp = COBStringtoAPS(InputFile.GetGroup(i).name.name);
+        strtmp = InputFile.GetGroup(i).name.name;
         if (!strncasecmp(strtmp.c_str(), "shield", 6)) {
             ShldIndex = i;
         }
@@ -173,17 +173,17 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
                     temp_vertex =
                         pmtemp->verts[pmtemp->fhs[j].verts[0].local_vert];
-                    shldtri.corners[0] = TranslateToWorld(
+                    shldtri.corners[0] = pof::cob::TranslateToWorld(
                         temp_vertex, pmtemp->CurPos, pmtemp->local_axis, scaler);
 
                     temp_vertex =
                         pmtemp->verts[pmtemp->fhs[j].verts[v + 1].local_vert];
-                    shldtri.corners[1] = TranslateToWorld(
+                    shldtri.corners[1] = pof::cob::TranslateToWorld(
                         temp_vertex, pmtemp->CurPos, pmtemp->local_axis, scaler);
 
                     temp_vertex =
                         pmtemp->verts[pmtemp->fhs[j].verts[v + 2].local_vert];
-                    shldtri.corners[2] = TranslateToWorld(
+                    shldtri.corners[2] = pof::cob::TranslateToWorld(
                         temp_vertex, pmtemp->CurPos, pmtemp->local_axis, scaler);
 
                     shldtri.face_normal = geom::unit_from(
@@ -212,7 +212,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
         // find shield group
 
-        strtmp = COBStringtoAPS(InputFile.GetGroup(i).name.name);
+        strtmp = InputFile.GetGroup(i).name.name;
         if (!strncasecmp(strtmp.c_str(), "InsgLOD", 7)) //"InsgLOD[UU]-[NN]"
         {
             sscanf(strtmp.c_str(), "InsgLOD%d-%u", &lodnum, &j);
@@ -238,7 +238,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                     // Vertex One --------------------------------
                     temp_vertex =
                         pmtemp->verts[pmtemp->fhs[k].verts[0].local_vert];
-                    insig.faces[k + offset].verts[0] = TranslateToWorld(
+                    insig.faces[k + offset].verts[0] = pof::cob::TranslateToWorld(
                         temp_vertex, pmtemp->CurPos, pmtemp->local_axis, scaler);
 
                     insig.faces[k + offset].u[0] =
@@ -254,7 +254,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                     // Vertex Two --------------------------------
                     temp_vertex =
                         pmtemp->verts[pmtemp->fhs[j].verts[1].local_vert];
-                    insig.faces[k + offset].verts[1] = TranslateToWorld(
+                    insig.faces[k + offset].verts[1] = pof::cob::TranslateToWorld(
                         temp_vertex, pmtemp->CurPos, pmtemp->local_axis, scaler);
 
                     insig.faces[k + offset].u[1] =
@@ -270,7 +270,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                     // Vertex Three --------------------------------
                     temp_vertex =
                         pmtemp->verts[pmtemp->fhs[j].verts[2].local_vert];
-                    insig.faces[k + offset].verts[0] = TranslateToWorld(
+                    insig.faces[k + offset].verts[0] = pof::cob::TranslateToWorld(
                         temp_vertex, pmtemp->CurPos, pmtemp->local_axis, scaler);
 
                     insig.faces[k + offset].u[2] =
@@ -299,7 +299,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
     // Load in texture list
     for (i = 0; i < (unsigned)InputFile.Material_Count(); i++) {
-        strtmp = StripFileName(COBStringtoAPS(InputFile.GetMat1(i).TexMap_Fname));
+        strtmp = pof::cob::StripFileName(InputFile.GetMat1(i).TexMap_Fname);
 
         if (InArray(strtmp, this->textures) == false) {
             this->AddTextures(strtmp);
@@ -316,7 +316,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     if (InputFile.Group_Count() < 1)
         return -1;
 
-    COB_Grou *temp_group;
+    pof::cob::group_t *temp_group;
     float u, v;
     std::vector< geom::vec3_t< float > > avgnorms;
 
@@ -331,7 +331,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         temp_group = &InputFile.GetGroup(i);
         tempobj.parent_sobj = InputFile.FindParentGrou(temp_group->head.ParentID);
-        tempobj.name = COBStringtoAPS(temp_group->name.name);
+        tempobj.name = temp_group->name.name;
         tempobj.movement_type = 0;
         tempobj.movement_axis = -1;
         tempobj.properties = "";
@@ -357,7 +357,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         // check for detail tag light
         for (j = 0; j < (unsigned)InputFile.Light_Count(); j++) {
             if (!strcasecmp(
-                    COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
+                    InputFile.GetLight(j).name.name.c_str(),
                     "detail") &&
                 InputFile.GetLight(j).head.ParentID == temp_group->head.ChunkID) {
                 tempobj.parent_sobj = -1;
@@ -395,7 +395,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         for (j = 0; j < (unsigned)InputFile.Light_Count();
              j++) { // check for a light definine the center of this object
-            strtmp = COBStringtoAPS(InputFile.GetLight(j).name.name);
+            strtmp = InputFile.GetLight(j).name.name;
 
             if (strtmp == std::string("center_") + tempobj.name ||
                 strtmp == std::string("c_") + tempobj.name) {
@@ -440,8 +440,8 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                      pmtemp->fhs[k].flags != (F_HOLE | F_BACKCULL))) {
                     if (MatNum != (unsigned)-1) {
                         tempobj.polygons[offset + k].texture_id = FindTexture(
-                            StripFileName(COBStringtoAPS(
-                                InputFile.GetMat1(MatNum).TexMap_Fname)));
+                            pof::cob::StripFileName(
+                                InputFile.GetMat1(MatNum).TexMap_Fname));
                     }
                     else
                         tempobj.polygons[offset + k].texture_id = -1;
@@ -454,7 +454,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                         temp_vertex =
                             pmtemp->verts[pmtemp->fhs[k].verts[l].local_vert];
                         tempobj.polygons[offset + k].verts[l].point =
-                            TranslateToWorld(temp_vertex, pmtemp->CurPos,
+                            pof::cob::TranslateToWorld(temp_vertex, pmtemp->CurPos,
                                              pmtemp->local_axis, scaler) -
                             tempobj.geometric_center;
 
@@ -690,7 +690,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         for (j = 0; j < (unsigned)InputFile.Light_Count(); j++) {
             if (!strncasecmp(
-                    COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
+                    InputFile.GetLight(j).name.name.c_str(),
                     strtmp.c_str(), strtmp.length())) {
                 temp_vertex = COBtoStandard(
                     InputFile.GetLight(j).local_axis.center);
@@ -728,7 +728,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     for (i = 0; i < (unsigned)InputFile.Light_Count(); i++)
     // find the highest numbered thurster set
     {
-        strtmp = COBStringtoAPS(InputFile.GetLight(i).name.name);
+        strtmp = InputFile.GetLight(i).name.name;
         strtmp2 = "";
         if (!strncasecmp(strtmp.c_str(), "EngGlow", 7)) {
             for (j = 7; j < strtmp.length(); j++) {
@@ -758,7 +758,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         for (j = 0; j < (unsigned)InputFile.Light_Count(); j++) {
             if (!strncasecmp(
-                    COBStringtoAPS(InputFile.GetLight(j).name.name).c_str(),
+                    InputFile.GetLight(j).name.name.c_str(),
                     strtmp.c_str(), strtmp.length())) {
                 temp_vertex = COBtoStandard(
                     InputFile.GetLight(j).local_axis.center);
@@ -777,7 +777,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     // ------------- Special Points ----------------
     pcs_special temp_spec;
     for (i = 0; i < (unsigned)InputFile.Light_Count(); i++) {
-        strtmp = COBStringtoAPS(InputFile.GetLight(i).name.name);
+        strtmp = InputFile.GetLight(i).name.name;
         if (!strncasecmp(strtmp.c_str(), "SPCL=", 5)) {
             strtmp2 = strtmp.substr(5);
             strtmp2 = std::string("$") + strtmp2;
@@ -800,7 +800,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     for (i = 0; i < (unsigned)InputFile.Light_Count(); i++)
     // find the highest numbered thurster set
     {
-        strtmp = COBStringtoAPS(InputFile.GetLight(i).name.name);
+        strtmp = InputFile.GetLight(i).name.name;
         strtmp = "";
         if (!strncasecmp(strtmp.c_str(), "Path", 4)) {
             for (j = 4; j < strtmp.length(); j++) {
@@ -831,7 +831,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         m = 0; // using M as high point
         for (j = 0; j < (unsigned)InputFile.Light_Count();
              j++) { //gotta go all this funky crap and make it a three-pass algorithm because they have to stay ordered
-            strtmp2 = COBStringtoAPS(InputFile.GetLight(j).name.name);
+            strtmp2 = InputFile.GetLight(j).name.name;
             if (!strncasecmp(strtmp2.c_str(), strtmp.c_str(), strtmp.length()) &&
                 !m) {
                 strtmp3 = "";
@@ -868,7 +868,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         strtmp = CStringTemp;
 
         for (j = 0; j < (unsigned)InputFile.Light_Count(); j++) {
-            strtmp2 = COBStringtoAPS(InputFile.GetLight(j).name.name);
+            strtmp2 = InputFile.GetLight(j).name.name;
             strtmp3 = "";
 
             if (!strncasecmp(strtmp2.c_str(), strtmp.c_str(), strtmp.length())) {
@@ -900,7 +900,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 // Caligari Object Binary (COB) Saver
 
 void
-MakeStandardAxis(COB_Axis &local_Axis)
+MakeStandardAxis(pof::cob::axis_t &local_Axis)
 {
     local_Axis.XAxisDirection[1] = local_Axis.XAxisDirection[2] =
         local_Axis.YAxisDirection[0] = local_Axis.YAxisDirection[2] =
@@ -912,12 +912,12 @@ MakeStandardAxis(COB_Axis &local_Axis)
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-COB_PolH
+pof::cob::polygon_t
 MakePoly(std::string name, int ParId, int ChunkID, geom::vec3_t< float > Center,
-         COB_Matrix CurPos)
+         pof::cob::matrix_t CurPos)
 // this doesn't complete make it - just sets it up
 {
-    COB_PolH poly;
+    pof::cob::polygon_t poly;
 
     // head
     poly.head.ChunkID = ChunkID;
@@ -936,25 +936,25 @@ MakePoly(std::string name, int ParId, int ChunkID, geom::vec3_t< float > Center,
 
     // name
     poly.name.DupCount = 0;
-    poly.name.name = APStoCOBString(name);
+    poly.name.name = name;
 
     return poly;
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-COB_Grou
-MakeGrou(std::string name, geom::vec3_t< float > center, COB_Matrix CurPos,
+pof::cob::group_t
+MakeGrou(std::string name, geom::vec3_t< float > center, pof::cob::matrix_t CurPos,
          int ParId, int ChunkID)
 {
-    COB_Grou NewGrou;
+    pof::cob::group_t NewGrou;
 
     // Coordinate Translation
     NewGrou.CurPos = CurPos;
 
     //name
     NewGrou.name.DupCount = 0;
-    NewGrou.name.name = APStoCOBString(name);
+    NewGrou.name.name = name;
 
     // axis
     MakeStandardAxis(NewGrou.local_axis);
@@ -963,7 +963,7 @@ MakeGrou(std::string name, geom::vec3_t< float > center, COB_Matrix CurPos,
     // head
     NewGrou.head.MajVer = 0;
     NewGrou.head.MinVer = 1;
-    NewGrou.head.size = sizeof(COB_Axis) + sizeof(COB_Matrix) + 4 +
+    NewGrou.head.size = sizeof(pof::cob::axis_t) + sizeof(pof::cob::matrix_t) + 4 +
                         NewGrou.name.name.length();
     std::copy_n("Grou", 4, NewGrou.head.type);
     NewGrou.head.ChunkID = ChunkID;
@@ -974,14 +974,14 @@ MakeGrou(std::string name, geom::vec3_t< float > center, COB_Matrix CurPos,
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-COB_Lght
+pof::cob::light_t
 MakeLight(std::string name, int ParId, int ChunkID, geom::vec3_t< float > pos,
-          COB_Matrix CurPos)
+          pof::cob::matrix_t CurPos)
 {
-    COB_Lght light;
+    pof::cob::light_t light;
 
     // head
-    light.head.size = sizeof(COB_Lght) - 6;
+    light.head.size = sizeof(pof::cob::light_t) - 6;
     light.head.ChunkID = ChunkID;
     light.head.ParentID = ParId;
     std::copy_n("Lght", 4, light.head.type);
@@ -1000,7 +1000,7 @@ MakeLight(std::string name, int ParId, int ChunkID, geom::vec3_t< float > pos,
 
     // name
     light.name.DupCount = 0;
-    light.name.name = APStoCOBString(name);
+    light.name.name = name;
 
     // light data
     light.type = 2;
@@ -1015,15 +1015,15 @@ MakeLight(std::string name, int ParId, int ChunkID, geom::vec3_t< float > pos,
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-COB_Mat1
+pof::cob::material_t
 MakeMat1(std::string TexName, int ParId, int ChunkID, int Matnum,
          unsigned char autoface_angle = 179, std::string extension = ".bmp")
 {
-    COB_Mat1 mat;
+    pof::cob::material_t mat;
 
     //head
     std::copy_n("Mat1", 4, mat.head.type);
-    //mat.head.size = sizeof(COB_Mat1); later
+    //mat.head.size = sizeof(pof::cob::material_t); later
     mat.head.ChunkID = ChunkID;
     mat.head.ParentID = ParId;
     mat.head.MajVer = 0;
@@ -1044,7 +1044,7 @@ MakeMat1(std::string TexName, int ParId, int ChunkID, int Matnum,
     mat.flags = 0x02;
 
     TexName += extension;
-    mat.TexMap_Fname = APStoCOBString(TexName);
+    mat.TexMap_Fname = TexName;
     mat.U_offset = 0;
     mat.V_offset = 0;
     mat.U_reps = 1;
@@ -1058,7 +1058,7 @@ MakeMat1(std::string TexName, int ParId, int ChunkID, int Matnum,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-COB_Maybe_MakeMaterial(std::vector< COB_Mat1 > &materials, std::string texname,
+COB_Maybe_MakeMaterial(std::vector< pof::cob::material_t > &materials, std::string texname,
                        int ParID, unsigned int &ChunkID, float facet_angle,
                        std::string extension = ".bmp")
 {
@@ -1066,7 +1066,7 @@ COB_Maybe_MakeMaterial(std::vector< COB_Mat1 > &materials, std::string texname,
         facet_angle = 32; // default
 
     for (unsigned int i = 0; i < materials.size(); i++) {
-        if ((texname + extension) == COBStringtoAPS(materials[i].TexMap_Fname) &&
+        if ((texname + extension) == materials[i].TexMap_Fname &&
             int(materials[i].autoface_angle) == int(facet_angle)) {
             return i;
         }
@@ -1095,26 +1095,26 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
 
     std::vector< int > object_grou_chunkids;
     std::vector< int > object_pol_chunkids;
-    std::vector< COB_Mat1 > materials;
+    std::vector< pof::cob::material_t > materials;
 
     ostringstream outstring;
 
     progress->setMessage("Generating COB/SCN");
     progress->Notify();
-    COB OutFile;
+    pof::cob::handler_t OutFile;
 
     progress->setTarget(8 + this->subobjects.size());
     progress->incrementProgress();
 
     // --------- setup data structs -----------
-    COB_Matrix def_matrix{};
+    pof::cob::matrix_t def_matrix{};
     def_matrix.RowOne[0] = def_matrix.RowTwo[1] = def_matrix.RowThree[2] = 1.0f;
 
 
-    COB_PolH pol_temp;
-    COB_Grou grou_temp;
-    COB_Lght lght_temp;
-    COB_Mat1 mat_temp;
+    pof::cob::polygon_t pol_temp;
+    pof::cob::group_t grou_temp;
+    pof::cob::light_t lght_temp;
+    pof::cob::material_t mat_temp;
 
     // ---------------- Shields ---------------
 

@@ -1,16 +1,16 @@
 // -*- mode: c++; -*-
-// Implementation of the COB Handler class
+#include "cob/handler.hh"
 
-#include "cob/cob_handler.hh"
 #include <algorithm>
+#include <cstdio> // file_length
 #include <cstring>
-#include <cstdio> //for file_length
-#include <strings.h>
-
-#include <memory.h>
 #include <fstream>
 #include <limits>
 #include <vector>
+
+#include <strings.h> // strncasecmp
+
+namespace pof::cob {
 
 template< typename T >
 void
@@ -20,23 +20,23 @@ write_to_stream(std::ofstream &out, const T &value)
 }
 
 int
-COB_PolH::GetSize()
+polygon_t::GetSize()
 {
-    int size = sizeof(COB_Matrix) + sizeof(COB_Axis) + 4 + name.name.length();
+    int size = sizeof(matrix_t) + sizeof(axis_t) + 4 + name.name.length();
     size += (verts.size() * sizeof(geom::vec3_t< float >)) +
-            (uv_verts.size() * sizeof(UV_Vert));
+            (uv_verts.size() * sizeof(uv_vertex_t));
     for (unsigned int i = 0; i < fhs.size(); i++) {
-        size += 5 + (fhs[i].verts.size() * sizeof(Face_Vert));
+        size += 5 + (fhs[i].verts.size() * sizeof(face_vertex_t));
     }
     return size;
 }
 
 int
-COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
+handler_t::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
 {
     unsigned int i, j;
     int UChunkID = 1, itemp;
-    COB_ChunkHeader end;
+    chunk_header_t end;
     end.ChunkID = 0;
     end.ParentID = 0;
     end.MajVer = 1;
@@ -44,7 +44,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     end.size = 0;
     std::copy_n("END ", 4, end.type);
 
-    COB_Unit Unit;
+    unit_t Unit;
     Unit.flag = 2; // meters;
 
     Unit.head.MajVer = 0;
@@ -52,13 +52,13 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     Unit.head.size = 2;
     std::copy_n("Unit", 4, Unit.head.type);
 
-    OutFile.write((const char *)&header, sizeof(COB_Header));
+    OutFile.write((const char *)&header, sizeof(header_t));
 
     /*
 	// Scen chunk
 	if (isScene)
 	{
-		COB_Scen scenedata;
+		scene_t scenedata;
 		scenedata.head.ChunkID = 1;
 		scenedata.head.ParentID = 0;
 		scenedata.head.MajVer = 0;
@@ -66,14 +66,14 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
 		strncpy(scenedata.head.type, "Scen", 4);
 
 		scenedata.name.DupCount = 0;
-		scenedata.name.name = APStoCOBString("nameless");
+		scenedata.name.name = "nameless";
 
 		scenedata.selobject.DupCount = 0;
-		scenedata.selobject.name = APStoCOBString("");
+		scenedata.selobject.name = "";
 
-		scenedata.head.size = sizeof(COB_ChunkHeader) + 6 + scenedata.name.name.length + scenedata.selobject.name.length;
+		scenedata.head.size = sizeof(chunk_header_t) + 6 + scenedata.name.name.length + scenedata.selobject.name.length;
 
-		OutFile.write((const char *)&scenedata.head, sizeof(COB_ChunkHeader));
+		OutFile.write((const char *)&scenedata.head, sizeof(chunk_header_t));
 
 		OutFile.write((const char *)&scenedata.name.DupCount, sizeof(short));
 		OutFile.write((const char *)&scenedata.name.name.length, sizeof(short));
@@ -87,21 +87,21 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     //Groups first
 
     for (i = 0; i < groups.size(); i++) {
-        OutFile.write((const char *)&groups[i].head, sizeof(COB_ChunkHeader));
+        OutFile.write((const char *)&groups[i].head, sizeof(chunk_header_t));
         OutFile.write((const char *)&groups[i].name.DupCount, sizeof(short));
         itemp = groups[i].name.name.length();
         OutFile.write((const char *)&itemp, sizeof(short));
         OutFile.write((const char *)groups[i].name.name.c_str(), itemp);
-        OutFile.write((const char *)&groups[i].local_axis, sizeof(COB_Axis));
-        OutFile.write((const char *)&groups[i].CurPos, sizeof(COB_Matrix));
+        OutFile.write((const char *)&groups[i].local_axis, sizeof(axis_t));
+        OutFile.write((const char *)&groups[i].CurPos, sizeof(matrix_t));
     }
 
     // Lights Second
     for (i = 0; i < lights.size(); i++) {
         lights[i].head.size =
-            4; // COB_Name DupCount and COB_Name::std::string length;
+            4; // name_t DupCount and name_t::std::string length;
         lights[i].head.size += lights[i].name.name.length();
-        lights[i].head.size += (sizeof(COB_Axis) + sizeof(COB_Matrix));
+        lights[i].head.size += (sizeof(axis_t) + sizeof(matrix_t));
         lights[i].head.size += 4; //type and shadows
         if (lights[i].shadows == 1) {
             lights[i].head.size += 2; // shad_type
@@ -115,15 +115,15 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
         }
         lights[i].head.size += 22; // RGB, angle, hotspot and falloff
 
-        OutFile.write((const char *)&lights[i].head, sizeof(COB_ChunkHeader));
+        OutFile.write((const char *)&lights[i].head, sizeof(chunk_header_t));
         OutFile.write((const char *)&lights[i].name.DupCount, sizeof(short));
 
         itemp = lights[i].name.name.length();
         OutFile.write((const char *)&itemp, sizeof(short));
         OutFile.write((const char *)lights[i].name.name.c_str(), itemp);
 
-        OutFile.write((const char *)&lights[i].local_axis, sizeof(COB_Axis));
-        OutFile.write((const char *)&lights[i].CurPos, sizeof(COB_Matrix));
+        OutFile.write((const char *)&lights[i].local_axis, sizeof(axis_t));
+        OutFile.write((const char *)&lights[i].CurPos, sizeof(matrix_t));
         OutFile.write((const char *)&lights[i].type, sizeof(short));
         OutFile.write((const char *)&lights[i].shadows, sizeof(short));
 
@@ -149,10 +149,10 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     // Polymodels Third
     for (i = 0; i < polymodels.size(); i++) {
         polymodels[i].head.size = 8 + polymodels[i].name.name.length() +
-                                  sizeof(COB_Axis) + sizeof(COB_Matrix);
+                                  sizeof(axis_t) + sizeof(matrix_t);
         polymodels[i].head.size += (4 + (sizeof(geom::vec3_t< float >) *
                                          polymodels[i].verts.size()));
-        polymodels[i].head.size += (4 + (sizeof(UV_Vert) *
+        polymodels[i].head.size += (4 + (sizeof(uv_vertex_t) *
                                          polymodels[i].uv_verts.size()));
 
         for (j = 0; j < polymodels[i].fhs.size(); j++) {
@@ -162,11 +162,11 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
                 polymodels[i].fhs[j].flags != (F_HOLE | F_BACKCULL)) {
                 polymodels[i].head.size += 2; //Material_index
             }
-            polymodels[i].head.size += (sizeof(Face_Vert) *
+            polymodels[i].head.size += (sizeof(face_vertex_t) *
                                         polymodels[i].fhs[j].verts.size());
         }
 
-        OutFile.write((const char *)&polymodels[i].head, sizeof(COB_ChunkHeader));
+        OutFile.write((const char *)&polymodels[i].head, sizeof(chunk_header_t));
 
         OutFile.write((const char *)&polymodels[i].name.DupCount, sizeof(short));
 
@@ -174,9 +174,9 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
         OutFile.write((const char *)&itemp, sizeof(short));
         OutFile.write((const char *)polymodels[i].name.name.c_str(), itemp);
 
-        OutFile.write((const char *)&polymodels[i].local_axis, sizeof(COB_Axis));
+        OutFile.write((const char *)&polymodels[i].local_axis, sizeof(axis_t));
 
-        OutFile.write((const char *)&polymodels[i].CurPos, sizeof(COB_Matrix));
+        OutFile.write((const char *)&polymodels[i].CurPos, sizeof(matrix_t));
 
         write_to_stream(OutFile, (int)polymodels[i].verts.size());
         OutFile.write((const char *)&polymodels[i].verts.front(),
@@ -184,7 +184,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
 
         write_to_stream(OutFile, (int)polymodels[i].uv_verts.size());
         OutFile.write((const char *)&polymodels[i].uv_verts.front(),
-                      sizeof(UV_Vert) * polymodels[i].uv_verts.size());
+                      sizeof(uv_vertex_t) * polymodels[i].uv_verts.size());
 
         write_to_stream(OutFile, (int)polymodels[i].fhs.size());
 
@@ -199,7 +199,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
                               sizeof(short));
             }
             OutFile.write((const char *)&polymodels[i].fhs[j].verts.front(),
-                          sizeof(Face_Vert) * polymodels[i].fhs[j].verts.size());
+                          sizeof(face_vertex_t) * polymodels[i].fhs[j].verts.size());
         }
 
         //Unit For this
@@ -207,12 +207,12 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
         UChunkID++;
         Unit.head.ParentID = polymodels[i].head.ChunkID;
 
-        //OutFile.write((const char *) &Unit, 22); //22 is 20=sizeof(COB_ChunkHeader) + short
+        //OutFile.write((const char *) &Unit, 22); //22 is 20=sizeof(chunk_header_t) + short
     }
     // Textures last
 
     for (i = 0; i < materials.size(); i++) {
-        OutFile.write((const char *)&materials[i].head, sizeof(COB_ChunkHeader));
+        OutFile.write((const char *)&materials[i].head, sizeof(chunk_header_t));
         OutFile.write((const char *)&materials[i].Mat_num, sizeof(short));
         OutFile.write((const char *)&materials[i].shader_type, sizeof(char));
         OutFile.write((const char *)&materials[i].facet_type, sizeof(char));
@@ -239,14 +239,14 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
         OutFile.write((const char *)&materials[i].V_reps, sizeof(float));
     }
 
-    OutFile.write((const char *)&end, sizeof(COB_ChunkHeader));
+    OutFile.write((const char *)&end, sizeof(chunk_header_t));
 
     return 0;
 }
 
 
 int
-COB::LoadCOB(std::string filename)
+handler_t::LoadCOB(std::string filename)
 {
     std::streamoff FileSize;
     std::vector< char > Membuffer;
@@ -276,11 +276,11 @@ COB::LoadCOB(std::string filename)
     InFile.read(Membuffer.data(), FileSize);
     InFile.close();
 
-    COB_ChunkHeader CHead;
-    COB_Mat1 temp_mat;
+    chunk_header_t CHead;
+    material_t temp_mat;
 
-    memcpy(&header, MemWalker, sizeof(COB_Header));
-    MemWalker += sizeof(COB_Header);
+    memcpy(&header, MemWalker, sizeof(header_t));
+    MemWalker += sizeof(header_t);
 
     if (strncasecmp(header.signature, "Caligari ", 9))
         return -1; // Signature Fail
@@ -298,8 +298,8 @@ COB::LoadCOB(std::string filename)
         if (MemWalker - Membuffer.data() >= FileSize)
             break; //hit filesize end
 
-        memcpy(&CHead, MemWalker, sizeof(COB_ChunkHeader));
-        MemWalker += sizeof(COB_ChunkHeader);
+        memcpy(&CHead, MemWalker, sizeof(chunk_header_t));
+        MemWalker += sizeof(chunk_header_t);
 
         //cout << CHead.type[0] << CHead.type[1] << CHead.type[2] << CHead.type[3]; //being safe - no null terminator
         //cout << " | " << CHead.MajVer << " | " << CHead.MinVer << " | " << CHead.size << " | ";
@@ -364,10 +364,10 @@ Parse_COBBString(char *&localptr)
 }
 
 
-COB_Lght
-COB::BinParse_Light(COB_ChunkHeader Head, char *buffer)
+light_t
+handler_t::BinParse_Light(chunk_header_t Head, char *buffer)
 {
-    COB_Lght MyLight;
+    light_t MyLight;
     MyLight.head = Head;
     char *localptr = buffer;
 
@@ -376,11 +376,11 @@ COB::BinParse_Light(COB_ChunkHeader Head, char *buffer)
 
     MyLight.name.name = Parse_COBBString(localptr);
 
-    memcpy(&MyLight.local_axis, localptr, sizeof(COB_Axis));
-    localptr += sizeof(COB_Axis);
+    memcpy(&MyLight.local_axis, localptr, sizeof(axis_t));
+    localptr += sizeof(axis_t);
 
-    memcpy(&MyLight.CurPos, localptr, sizeof(COB_Matrix));
-    localptr += sizeof(COB_Matrix);
+    memcpy(&MyLight.CurPos, localptr, sizeof(matrix_t));
+    localptr += sizeof(matrix_t);
 
     memcpy(&MyLight.type, localptr, sizeof(short));
     localptr += sizeof(short);
@@ -429,7 +429,7 @@ COB::BinParse_Light(COB_ChunkHeader Head, char *buffer)
 
 
 bool
-COB::BinParse_Material(COB_ChunkHeader Head, char *buffer, COB_Mat1 *mat)
+handler_t::BinParse_Material(chunk_header_t Head, char *buffer, material_t *mat)
 {
     mat->head = Head;
 
@@ -498,10 +498,10 @@ COB::BinParse_Material(COB_ChunkHeader Head, char *buffer, COB_Mat1 *mat)
 }
 
 
-COB_PolH
-COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
+polygon_t
+handler_t::BinParse_Polys(chunk_header_t Head, char *buffer)
 {
-    COB_PolH polh;
+    polygon_t polh;
     char *localptr = buffer;
 
     polh.head = Head;
@@ -512,13 +512,13 @@ COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
     polh.name.name = Parse_COBBString(localptr);
 
     memcpy(&polh.local_axis, localptr,
-           sizeof(COB_Axis)); // the center component is the absolute location
-    localptr += sizeof(COB_Axis);
+           sizeof(axis_t)); // the center component is the absolute location
+    localptr += sizeof(axis_t);
 
-    memcpy(&polh.CurPos, localptr, sizeof(COB_Matrix));
-    localptr += sizeof(COB_Matrix);
+    memcpy(&polh.CurPos, localptr, sizeof(matrix_t));
+    localptr += sizeof(matrix_t);
 
-    // Start ----------- Poly Verts
+    // Poly Verts
     unsigned int num_verticies;
     memcpy(&num_verticies, localptr, sizeof(int));
     localptr += sizeof(int);
@@ -529,9 +529,9 @@ COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
     memcpy(&polh.verts.front(), localptr,
            (sizeof(geom::vec3_t< float >) * num_verticies));
     localptr += (sizeof(geom::vec3_t< float >) * num_verticies);
-    // End ----------- Poly Verts
+    // end Poly Verts
 
-    // Start ----------- UV Verts
+    // UV Verts
     unsigned int num_uv_verts;
     memcpy(&num_uv_verts, localptr, sizeof(int));
     localptr += sizeof(int);
@@ -539,9 +539,9 @@ COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
     polh.uv_verts.resize(num_uv_verts);
 
     // woohoo blit the memory in one op :)
-    memcpy(&polh.uv_verts.front(), localptr, (sizeof(UV_Vert) * num_uv_verts));
-    localptr += (sizeof(UV_Vert) * num_uv_verts);
-    // End ----------- UV Verts
+    memcpy(&polh.uv_verts.front(), localptr, (sizeof(uv_vertex_t) * num_uv_verts));
+    localptr += (sizeof(uv_vertex_t) * num_uv_verts);
+    // end UV Verts
 
     unsigned int num_faces_or_holes;
     memcpy(&num_faces_or_holes, localptr, sizeof(int));
@@ -568,17 +568,17 @@ COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
         polh.fhs[i].verts.resize(num_verts);
 
         memcpy(&polh.fhs[i].verts.front(), localptr,
-               sizeof(Face_Vert) * num_verts);
-        localptr += (sizeof(Face_Vert) * num_verts);
+               sizeof(face_vertex_t) * num_verts);
+        localptr += (sizeof(face_vertex_t) * num_verts);
     }
     return polh;
 }
 
 
-COB_Grou
-COB::BinParse_Grous(COB_ChunkHeader Head, char *buffer)
+group_t
+handler_t::BinParse_Grous(chunk_header_t Head, char *buffer)
 {
-    COB_Grou group;
+    group_t group;
     char *localptr = buffer;
 
     group.head = Head;
@@ -592,25 +592,25 @@ COB::BinParse_Grous(COB_ChunkHeader Head, char *buffer)
     //Read The Local Axis
 
     memcpy(&group.local_axis, localptr,
-           sizeof(COB_Axis)); // the center component is the absolute location
-    localptr += sizeof(COB_Axis);
+           sizeof(axis_t)); // the center component is the absolute location
+    localptr += sizeof(axis_t);
 
     //Read the CurPos
 
-    memcpy(&group.CurPos, localptr, sizeof(COB_Matrix));
-    localptr += sizeof(COB_Matrix);
+    memcpy(&group.CurPos, localptr, sizeof(matrix_t));
+    localptr += sizeof(matrix_t);
 
     return group;
 }
 
 void
-COB::Add_Lght(COB_Lght Lght)
+handler_t::Add_Lght(light_t Lght)
 {
     lights.push_back(Lght);
 }
 
 bool
-COB::Del_Lght(unsigned int index)
+handler_t::Del_Lght(unsigned int index)
 {
     if (index >= lights.size())
         return false;
@@ -620,13 +620,13 @@ COB::Del_Lght(unsigned int index)
 
 
 void
-COB::Add_Mat1(COB_Mat1 mat)
+handler_t::Add_Mat1(material_t mat)
 {
     materials.push_back(mat);
 }
 
 bool
-COB::Del_Mat1(unsigned int index)
+handler_t::Del_Mat1(unsigned int index)
 {
     if (index >= materials.size())
         return false;
@@ -636,13 +636,13 @@ COB::Del_Mat1(unsigned int index)
 
 
 void
-COB::Add_PolH(COB_PolH pol)
+handler_t::Add_PolH(polygon_t pol)
 {
     polymodels.push_back(pol);
 }
 
 bool
-COB::Del_PolH(unsigned int index)
+handler_t::Del_PolH(unsigned int index)
 {
     if (index >= polymodels.size())
         return false;
@@ -651,13 +651,13 @@ COB::Del_PolH(unsigned int index)
 }
 
 void
-COB::Add_Grou(COB_Grou gru)
+handler_t::Add_Grou(group_t gru)
 {
     groups.push_back(gru);
 }
 
 bool
-COB::Del_Grou(unsigned int index)
+handler_t::Del_Grou(unsigned int index)
 {
     if (index >= groups.size())
         return false;
@@ -666,7 +666,7 @@ COB::Del_Grou(unsigned int index)
 }
 
 void
-FindParent_Grou(COB_Grou *groups, int num, int &index, int &type, int SearchId)
+FindParent_Grou(group_t *groups, int num, int &index, int &type, int SearchId)
 {
     index = type = -1;
 
@@ -680,7 +680,7 @@ FindParent_Grou(COB_Grou *groups, int num, int &index, int &type, int SearchId)
 }
 
 void
-FindParent_Lght(COB_Lght *Lights, int num, int &index, int &type, int SearchId)
+FindParent_Lght(light_t *Lights, int num, int &index, int &type, int SearchId)
 {
     index = type = -1;
 
@@ -694,7 +694,7 @@ FindParent_Lght(COB_Lght *Lights, int num, int &index, int &type, int SearchId)
 }
 
 void
-FindParent_PolH(COB_PolH *Polhs, int num, int &index, int &type, int SearchId)
+FindParent_PolH(polygon_t *Polhs, int num, int &index, int &type, int SearchId)
 {
     index = type = -1;
 
@@ -707,38 +707,16 @@ FindParent_PolH(COB_PolH *Polhs, int num, int &index, int &type, int SearchId)
     }
 }
 
-/*
-std::string APStoCOBString(std::string aps)
-{
-	std::string cstr;
-	cstr.length = aps.length();
-	cstr.str = new char[cstr.length];
-	strncpy(cstr.str, aps.c_str(), cstr.length);
-
-	return cstr;
-}
-
-std::string COBStringtoAPS(std::string cstr)
-{
-	std::string aps;
-	char *cstemp = new char[cstr.length + 1];
-	memset(cstemp, 0, cstr.length + 1);
-
-	strncpy(cstemp, cstr.str, cstr.length);
-	aps = cstemp;
-	return aps;
-}
-*/
 
 
 std::ostream &
-COB::WriteStats(std::ostream &os)
+handler_t::WriteStats(std::ostream &os)
 {
     unsigned int i;
 
     for (i = 0; i < materials.size(); i++) {
         os << "@Texture[" << i
-           << "]: " << COBStringtoAPS(materials[i].TexMap_Fname) << std::endl;
+           << "]: " << materials[i].TexMap_Fname << std::endl;
         os << "     +ParentID: " << materials[i].head.ParentID
            << ", ChunkID: " << materials[i].head.ChunkID << std::endl;
         os << "     +U_reps: " << materials[i].U_reps
@@ -746,7 +724,7 @@ COB::WriteStats(std::ostream &os)
     }
 
     for (i = 0; i < lights.size(); i++) {
-        os << "@Light[" << i << "]: " << COBStringtoAPS(lights[i].name.name)
+        os << "@Light[" << i << "]: " << lights[i].name.name
            << std::endl;
         os << "     +ParentID: " << lights[i].head.ParentID
            << ", ChunkID: " << lights[i].head.ChunkID << std::endl;
@@ -754,7 +732,7 @@ COB::WriteStats(std::ostream &os)
 
     for (i = 0; i < polymodels.size(); i++) {
         os << "@PolyModel[" << i
-           << "]: " << COBStringtoAPS(polymodels[i].name.name)
+           << "]: " << polymodels[i].name.name
            << " #Faces: " << polymodels[i].fhs.size() << std::endl;
         os << "     +ParentID: " << polymodels[i].head.ParentID
            << ", ChunkID: " << polymodels[i].head.ChunkID << std::endl;
@@ -772,7 +750,7 @@ COB::WriteStats(std::ostream &os)
     }
 
     for (i = 0; i < groups.size(); i++) {
-        os << "@Group[" << i << "]: " << COBStringtoAPS(groups[i].name.name)
+        os << "@Group[" << i << "]: " << groups[i].name.name
            << std::endl;
         os << "     +ParentID: " << groups[i].head.ParentID
            << ", ChunkID: " << groups[i].head.ChunkID << std::endl;
@@ -782,13 +760,13 @@ COB::WriteStats(std::ostream &os)
 }
 
 
-COB::~COB()
+handler_t::~handler_t()
 {
     Reset();
 }
 
 void
-COB::Reset()
+handler_t::Reset()
 {
     materials.clear();
     groups.clear();
@@ -797,7 +775,7 @@ COB::Reset()
 }
 
 int
-COB::FindParentGrou(int ParentID)
+handler_t::FindParentGrou(int ParentID)
 {
     for (unsigned int i = 0; i < groups.size(); i++) {
         if (ParentID == groups[i].head.ChunkID)
@@ -824,7 +802,7 @@ StripFileName(std::string_view fullname)
 
 
 int
-COB::FindMatchingMatl(int ParentID, int MatNum)
+handler_t::FindMatchingMatl(int ParentID, int MatNum)
 // finds the material index with the correct matnum and parent ID in the
 // COB::materials array
 {
@@ -837,7 +815,7 @@ COB::FindMatchingMatl(int ParentID, int MatNum)
 }
 
 geom::vec3_t< float >
-TranslateToWorld(geom::vec3_t< float > point, COB_Matrix &matrix, COB_Axis &axis,
+TranslateToWorld(geom::vec3_t< float > point, matrix_t &matrix, axis_t &axis,
                  float scaler)
 // PreCondition:	point contains a coordinate
 //					matrix contains the translation matrix
@@ -892,3 +870,5 @@ TranslateToWorld(geom::vec3_t< float > point, COB_Matrix &matrix, COB_Axis &axis
 
     return outvector;
 }
+
+} // namespace pof::cob

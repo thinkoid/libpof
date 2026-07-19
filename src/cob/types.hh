@@ -1,12 +1,17 @@
 // -*- mode: c++; -*-
-// Data Structures for reading/editing/writing COB files - my translations of Frank Krueger's example along with the official
-// documentation from Caligari
-
 #pragma once
-#include "geometry/vec3d.hh"
-#include <string>
 
-struct COB_Header
+// In-memory representations of the chunks in a Caligari trueSpace object
+// (COB) file, following Frank Krueger's example and the Caligari docs.
+
+#include "geometry/vec3d.hh"
+
+#include <string>
+#include <vector>
+
+namespace pof::cob {
+
+struct header_t
 {
     char signature[9]; //"Caligari "
     char version[6]; // V00.01
@@ -17,7 +22,7 @@ struct COB_Header
     char newline; //A New Line Char.. i presume with must be the structure terminator
 };
 
-struct COB_ChunkHeader
+struct chunk_header_t
 {
     char type[4]; // Chunk Signature
     short MajVer; // Major Version
@@ -27,21 +32,14 @@ struct COB_ChunkHeader
     int size; // Data size of chunk
 };
 
-// deprecated
-/*struct COB_String
-{
-	short length;
-	char *str; // no NULL .. just like a POF's string
 
-};*/
-
-struct COB_Name
+struct name_t
 {
     short DupCount; //Numeric ID of this duplicate ie the X part of "ObjectName,X"
     std::string name; //The ObjectName part of "ObjectName,X"
 };
 
-struct COB_Axis
+struct axis_t
 {
     geom::vec3_t< float > center{};
     geom::vec3_t< float > XAxisDirection{};
@@ -49,7 +47,7 @@ struct COB_Axis
     geom::vec3_t< float > ZAxisDirection{};
 };
 
-struct COB_Matrix
+struct matrix_t
 {
     float RowOne[4];
     float RowTwo[4];
@@ -66,12 +64,12 @@ struct COB_Matrix
 // Chunks to Handle:
 
 
-struct COB_Lght
+struct light_t
 {
-    COB_ChunkHeader head;
-    COB_Name name;
-    COB_Axis local_axis;
-    COB_Matrix CurPos;
+    chunk_header_t head;
+    name_t name;
+    axis_t local_axis;
+    matrix_t CurPos;
     // Light Data
     short type; //1 - infinite, 2 - local, 4 - spot light
     short shadows; //1 - shadows, 0 - no shadows
@@ -93,12 +91,10 @@ struct COB_Lght
 };
 
 
-#define TXTR_OVERLAY 0x01 // (bit 0)
-#define TXTR_USE 0x02 // (bit 1)
 
-struct COB_Mat1
+struct material_t
 {
-    COB_ChunkHeader head;
+    chunk_header_t head;
 
     // material data
 
@@ -130,13 +126,13 @@ struct COB_Mat1
     float V_reps; // 58 + length
 };
 
-struct UV_Vert
+struct uv_vertex_t
 {
     float u;
     float v;
 };
 
-struct Face_Vert
+struct face_vertex_t
 {
     int local_vert;
     int uv_vert;
@@ -145,7 +141,7 @@ struct Face_Vert
 #define F_HOLE 0x08 // (bit 3)
 #define F_BACKCULL 0x10 // (bit 4)
 
-struct PolH_Face_Hole
+struct face_t
 {
     char flags;
 
@@ -153,61 +149,63 @@ struct PolH_Face_Hole
     short Material_index; //Reference to a Material ('Mat1')
     // cont normal
 
-    std::vector< Face_Vert >
+    std::vector< face_vertex_t >
         verts; //Face vertices.  Each consists of a long index in
     //the local Vertex list followed by a long index into the UV Vertex list
 };
 
-struct COB_PolH
+struct polygon_t
 {
-    COB_ChunkHeader head;
-    COB_Name name;
-    COB_Axis local_axis;
-    COB_Matrix CurPos;
+    chunk_header_t head;
+    name_t name;
+    axis_t local_axis;
+    matrix_t CurPos;
 
     //Local Vertex list
     std::vector< geom::vec3_t< float > > verts; // guess what!
 
     //UV Vertex list
-    std::vector< UV_Vert > uv_verts;
+    std::vector< uv_vertex_t > uv_verts;
 
     //Face list
-    std::vector< PolH_Face_Hole > fhs;
+    std::vector< face_t > fhs;
 
     int GetSize();
 };
 
-struct COB_Grou
+struct group_t
 {
-    COB_ChunkHeader head;
-    COB_Name name;
-    COB_Axis local_axis;
-    COB_Matrix CurPos;
+    chunk_header_t head;
+    name_t name;
+    axis_t local_axis;
+    matrix_t CurPos;
 };
 
-struct COB_Unit
+struct unit_t
 {
-    COB_ChunkHeader head;
+    chunk_header_t head;
     short flag;
 };
 
 
-struct COB_Scen
+struct scene_t
 {
     // major 0, minor 1, type 'Scen' - think i can sneak by with a type 1 and save myself time
-    COB_ChunkHeader head;
-    COB_Name name;
-    COB_Name selobject;
+    chunk_header_t head;
+    name_t name;
+    name_t selobject;
 
     // ver = 2;
     /*
 	float background_RGBA[4];
-	COB_Name background_bitmap;
+	name_t background_bitmap;
 	float env_RGB[3];
-	COB_Name env_map;
+	name_t env_map;
 	short fog_enabled; //1=enable, 0=disabled
 	float fog_RGB[3];
 	float fog_near_clip;
 	float fog_far_Clip;*/
 };
 
+
+} // namespace pof::cob

@@ -36,7 +36,7 @@ pcs2_sources = files(
     'src/bsp/bsp_types.cc',
     'src/bsp/bsp_handler.cc',
     'src/bsp/pcs_pof_bspfuncs.cc',
-    'src/cob/cob_handler.cc',
+    'src/cob/handler.cc',
     'src/dae/dae_handler.cc',
     'src/geometry/geo_sphere.cc',
     'src/geometry/matrix.cc',
