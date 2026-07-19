@@ -137,7 +137,13 @@ public:
 
         cross_sections->set_value(data.cross_sections);
 
-        MOI->set_value(bobboau::matrix(data.MOI));
+        MOI->set_value(geom::mat3_from_rows(
+            geom::vec3_t< float >{ data.MOI[0][0], data.MOI[0][1],
+                                   data.MOI[0][2] },
+            geom::vec3_t< float >{ data.MOI[1][0], data.MOI[1][1],
+                                   data.MOI[1][2] },
+            geom::vec3_t< float >{ data.MOI[2][0], data.MOI[2][1],
+                                   data.MOI[2][2] }));
     }
     header_data get_value()
     {
@@ -160,10 +166,10 @@ public:
 
         data.cross_sections = cross_sections->get_value();
 
-        const bobboau::matrix matrix = MOI->get_value();
+        const geom::mat3_t< float > matrix = MOI->get_value();
         for (std::size_t row = 0; row < 3; ++row)
             for (std::size_t column = 0; column < 3; ++column)
-                data.MOI[row][column] = matrix.a2d[row][column];
+                data.MOI[row][column] = matrix.a[row][column];
 
         return data;
     };
@@ -177,13 +183,13 @@ public:
 
     void recalculate_dimensions(const PCS_Model &model)
     {
-        vec3_t< float > &min_box = data.min_bounding_overridden
-                                       ? data.min_bounding_override
-                                       : data.min_bounding;
-        vec3_t< float > &max_box = data.max_bounding_overridden
-                                       ? data.max_bounding_override
-                                       : data.max_bounding;
-        vec3_t< float > size = max_box - min_box;
+        geom::vec3_t< float > &min_box = data.min_bounding_overridden
+                                             ? data.min_bounding_override
+                                             : data.min_bounding;
+        geom::vec3_t< float > &max_box = data.max_bounding_overridden
+                                             ? data.max_bounding_override
+                                             : data.max_bounding;
+        geom::vec3_t< float > size = max_box - min_box;
         std::ostringstream info;
         info << std::fixed << std::setprecision(2) << "H: " << std::fabs(size[1])
              << ", W: " << std::fabs(size[0]) << ", D: " << std::fabs(size[2]);
@@ -212,7 +218,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    void transform(const matrix &transform, const vec3_t< float > &translation)
+    void transform(const matrix &transform,
+                   const geom::vec3_t< float > &translation)
     {
         get_main_window()->get_model().Transform(transform, translation);
         set_data(get_main_window()->get_model());

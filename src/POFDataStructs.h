@@ -90,7 +90,7 @@ struct cross_section
 
 struct muzzle_light
 {
-    vec3_t< float > location{};
+    geom::vec3_t< float > location{};
     int type; //type of light
 };
 
@@ -102,8 +102,8 @@ struct HDR2
     int obj_flags; // object flags. Bit 1 = Textures contain tiling
     unsigned int num_subobjects; // number of subobjects
 
-    vec3_t< float > min_bounding{}; // min bounding box point, "vector"
-    vec3_t< float > max_bounding{}; // max bounding box point, "vector"
+    geom::vec3_t< float > min_bounding{}; // min bounding box point, "vector"
+    geom::vec3_t< float > max_bounding{}; // max bounding box point, "vector"
 
     std::vector< int >
         sobj_detaillevels; // subobject number for detail level I, 0 being highest
@@ -112,7 +112,7 @@ struct HDR2
     // this is a OBJ2 segment it points to
 
     float mass; // see notes below
-    vec3_t< float > mass_center{}; // center of mass, "vector"
+    geom::vec3_t< float > mass_center{}; // center of mass, "vector"
     float moment_inertia[3][3]{}; // moment of inertia
 
     std::vector< cross_section >
@@ -158,7 +158,7 @@ struct PINF
 // Needed for PATH
 struct path_vert
 {
-    vec3_t< float > pos{};
+    geom::vec3_t< float > pos{};
     float radius;
     std::vector< int > sobj_number; //the SOBJ number for each turret
 };
@@ -182,7 +182,7 @@ struct special_point
 {
     std::string name;
     std::string properties;
-    vec3_t< float > point{};
+    geom::vec3_t< float > point{};
     float radius;
 };
 
@@ -196,7 +196,7 @@ struct SPCL
 
 struct shield_face
 {
-    vec3_t< float > face_normal{};
+    geom::vec3_t< float > face_normal{};
     int face_vertices[3]; // indecies into vertex list
     int neighbors[3]; // indecies into face list
 };
@@ -204,7 +204,7 @@ struct shield_face
 //'SHLD' - Data for the shield mesh
 struct SHLD
 {
-    std::vector< vec3_t< float > > vertecies; // the vertex locations
+    std::vector< geom::vec3_t< float > > vertecies; // the vertex locations
     std::vector< shield_face > shield_faces;
 };
 
@@ -220,8 +220,8 @@ struct SLDC_node_head //sz = 5
 struct SLDC_node_split // sz = 5 + 12*2 + 4*2 = 37
 {
     SLDC_node_head header; // 5/5
-    vec3_t< float > bound_min{}; // 12/17
-    vec3_t< float > bound_max{}; // 12/29
+    geom::vec3_t< float > bound_min{}; // 12/17
+    geom::vec3_t< float > bound_max{}; // 12/29
     unsigned int front_offset; // 4/33
     unsigned int back_offset; // 4/37
 };
@@ -229,8 +229,8 @@ struct SLDC_node_split // sz = 5 + 12*2 + 4*2 = 37
 struct SLDC_node_leaf // sz = 33 + num_polygons*4
 {
     SLDC_node_head header; // 5/5
-    vec3_t< float > bound_min{}; // 12/17
-    vec3_t< float > bound_max{}; // 12/29
+    geom::vec3_t< float > bound_min{}; // 12/17
+    geom::vec3_t< float > bound_max{}; // 12/29
     unsigned int num_polygons; // 4/33
     //unsigned int *shld_polys = (int*)(this+21) - length num_polygons*sizeof(int)
 };
@@ -246,8 +246,8 @@ struct SLDC
 struct eye_pos
 {
     int sobj_number; // subobject number this eye is attached to
-    vec3_t< float > sobj_offset{}; // offset from subobject
-    vec3_t< float > normal{};
+    geom::vec3_t< float > sobj_offset{}; // offset from subobject
+    geom::vec3_t< float > normal{};
 };
 //' EYE' - Data for eye points (Where pilot looks in 1st person views).
 // DNet: Note the space in front of EYE. -it is in the signature for a chunk
@@ -260,8 +260,8 @@ struct EYE
 
 struct gun
 {
-    vec3_t< float > point{};
-    vec3_t< float > norm{};
+    geom::vec3_t< float > point{};
+    geom::vec3_t< float > norm{};
 };
 
 struct slot
@@ -292,8 +292,8 @@ struct Turret_bank
     int sobj_parent; // parent subobject (the subobject with which this turret is associated) (*)
     int sobj_par_phys; // physical parent subobject (the subobject to which the turret rotates) (*)
 
-    vec3_t< float > turret_normal{};
-    std::vector< vec3_t< float > > position; // firing positions
+    geom::vec3_t< float > turret_normal{};
+    std::vector< geom::vec3_t< float > > position; // firing positions
 };
 
 // 'TGUN' and 'TMIS' - Turret Gun and Turret Missile firing points.
@@ -333,8 +333,8 @@ struct DOCK
 
 struct glow_point
 {
-    vec3_t< float > pos{};
-    vec3_t< float > norm{}; // used to tell if behind glow
+    geom::vec3_t< float > pos{};
+    geom::vec3_t< float > norm{}; // used to tell if behind glow
     float radius;
 };
 
@@ -367,11 +367,12 @@ struct OBJ2
 
     float radius; // radius of this subobject
     int submodel_parent; // What submodel is this model's parent. Equal to -1 if none.
-    vec3_t< float > offset{}; // Offset to from parent object <- Added 09/10/98
+    geom::vec3_t< float >
+        offset{}; // Offset to from parent object <- Added 09/10/98
 
-    vec3_t< float > geometric_center{};
-    vec3_t< float > bounding_box_min_point{};
-    vec3_t< float > bounding_box_max_point{};
+    geom::vec3_t< float > geometric_center{};
+    geom::vec3_t< float > bounding_box_min_point{};
+    geom::vec3_t< float > bounding_box_max_point{};
     // End Don't Touch data
 
     // Here is what we let users play with
@@ -416,9 +417,9 @@ struct insg_face
 struct insig
 {
     int detail_level; //ship detail level
-    std::vector< vec3_t< float > > vertex_pos; // the verticy array
+    std::vector< geom::vec3_t< float > > vertex_pos; // the verticy array
 
-    vec3_t< float > offset{}; //offset of the insignnia in model coords
+    geom::vec3_t< float > offset{}; //offset of the insignnia in model coords
 
     std::vector< insg_face > faces; //data for each face
 };
@@ -434,19 +435,19 @@ struct INSG
 //'ACEN' - Auto-Centering info (FreeSpace 2 only)
 struct ACEN
 {
-    vec3_t< float > point{};
+    geom::vec3_t< float > point{};
 };
 
 //****************************************************************************************************
 
-// Bobboau's GLOW chunk for defining hull running-lights
+// GLOW chunk for defining hull running lights.
 // This is NOT a canonical chunk and is NOT a version 2117 chunk
 // this is an fs2_open chunk
 
 struct HullLightPoint
 {
-    vec3_t< float > point{};
-    vec3_t< float > norm{};
+    geom::vec3_t< float > point{};
+    geom::vec3_t< float > norm{};
     float radius;
 };
 

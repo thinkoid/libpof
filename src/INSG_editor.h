@@ -10,7 +10,7 @@
 
 struct pcs_insig_face_vert
 {
-    vec3_t< float > vert{};
+    geom::vec3_t< float > vert{};
     float u, v;
     pcs_insig_face_vert()
         : u(0.0f)
@@ -261,7 +261,8 @@ public:
         return result;
     }
 
-    void transform(const matrix &transform, const vec3_t< float > &translation)
+    void transform(const matrix &transform,
+                   const geom::vec3_t< float > &translation)
     {
         pcs_insig insignia = get_value();
         insignia.Transform(transform, translation);
@@ -369,15 +370,15 @@ public:
                 o.point.reserve(1);
                 if (insig.faces.size() == 0) {
                     pcs_insig_generator &generator = insig.generator;
-                    if (generator.up != vec3_t< float >{} &&
-                        generator.forward != vec3_t< float >{} &&
+                    if (generator.up != geom::vec3_t< float >{} &&
+                        generator.forward != geom::vec3_t< float >{} &&
                         generator.radius > 0.0f) {
-                        vec3_t< float > forward = MakeUnitVector(
+                        geom::vec3_t< float > forward = geom::unit_from(
                             generator.forward);
-                        vec3_t< float > up = MakeUnitVector(
+                        geom::vec3_t< float > up = geom::unit_from(
                             generator.up -
-                            (dot(generator.up, forward) * forward));
-                        vec3_t< float > right = CrossProduct(forward, up);
+                            (geom::dot(generator.up, forward) * forward));
+                        geom::vec3_t< float > right = geom::cross(forward, up);
                         float radius = generator.radius / 2;
                         std::vector< omnipoint > points;
                         points.resize(1);
@@ -449,7 +450,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    void transform(const matrix &transform, const vec3_t< float > &translation)
+    void transform(const matrix &transform,
+                   const geom::vec3_t< float > &translation)
     {
         insignia->get_child_control()->transform(transform, translation);
     }

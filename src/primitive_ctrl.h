@@ -245,32 +245,32 @@ public:
 
 //class for vector interface
 template< class data_ctrl = text_ctrl >
-class _vector_ctrl : public primitive_ctrl< vec3_t< float >, data_ctrl >
+class _vector_ctrl : public primitive_ctrl< geom::vec3_t< float >, data_ctrl >
 {
 public:
     //the main accessors, gets/sets the value in the text box
-    virtual vec3_t< float > get_value()
+    virtual geom::vec3_t< float > get_value()
     {
         wxString s = get_wx_string(this->text_box);
         if (s.Length() < 1)
-            return vec3_t< float >{ 0, 0, 0 };
+            return geom::vec3_t< float >{ 0, 0, 0 };
 
         float x = (float)atof(s.mb_str());
         s.Remove(0, s.find_first_of(':'));
         if (s.Length() < 1)
-            return vec3_t< float >{ x, 0, 0 };
+            return geom::vec3_t< float >{ x, 0, 0 };
         s.Remove(0, 1);
 
         float y = (float)atof(s.mb_str());
         s.Remove(0, s.find_first_of(':'));
         if (s.Length() < 1)
-            return vec3_t< float >{ x, y, 0 };
+            return geom::vec3_t< float >{ x, y, 0 };
         s.Remove(0, 1);
 
         float z = (float)atof(s.mb_str());
-        return vec3_t< float >{ x, y, z };
+        return geom::vec3_t< float >{ x, y, z };
     }
-    virtual void set_value(const vec3_t< float > &v)
+    virtual void set_value(const geom::vec3_t< float > &v)
     {
         set_string(this->text_box,
                    wxString().Format(_("%f:%f:%f"), v[0], v[1], v[2]));
@@ -278,9 +278,9 @@ public:
 
     //just passes parameters to primitive, and makes sure the box is set to a proper default
     _vector_ctrl(wxWindow *parent, wxString Title)
-        : primitive_ctrl< vec3_t< float >, data_ctrl >(parent, Title)
+        : primitive_ctrl< geom::vec3_t< float >, data_ctrl >(parent, Title)
     {
-        set_value(vec3_t< float >{ 0, 0, 0 });
+        set_value(geom::vec3_t< float >{ 0, 0, 0 });
     }
 };
 
@@ -343,7 +343,7 @@ public:
 
 class default_value_vector_ctrl : public vector_button_ctrl
 {
-    vec3_t< float > default_value{};
+    geom::vec3_t< float > default_value{};
 
 public:
     default_value_vector_ctrl(wxWindow *parent, wxString Title)
@@ -357,12 +357,12 @@ public:
         DisableButton();
     }
 
-    virtual void set_value_with_default(const vec3_t< float > &v,
-                                        const vec3_t< float > &default_val)
+    virtual void set_value_with_default(const geom::vec3_t< float > &v,
+                                        const geom::vec3_t< float > &default_val)
     {
         this->default_value = default_val;
         set_value(v);
-        if (Distance(v, default_val) > 1e-5f) {
+        if (geom::dist(v, default_val) > 1e-5f) {
             EnableButton();
         }
         else {
@@ -370,12 +370,12 @@ public:
         }
     }
 
-    vec3_t< float > get_default_value() { return default_value; }
+    geom::vec3_t< float > get_default_value() { return default_value; }
 
     bool is_overridden()
     {
-        vec3_t< float > value = get_value();
-        bool overridden = Distance(value, default_value) > 1e-5f;
+        geom::vec3_t< float > value = get_value();
+        bool overridden = geom::dist(value, default_value) > 1e-5f;
         if (overridden) {
             EnableButton();
         }
@@ -470,59 +470,59 @@ public:
 
     virtual void handle_click_event()
     {
-        this->set_value(MakeUnitVector(this->get_value()));
+        this->set_value(geom::unit_from(this->get_value()));
     }
 };
 
 //class for matrix interface
 //this might be too complex to be called a primitive control
-class matrix_ctrl : public primitive_ctrl< bobboau::matrix >
+class matrix_ctrl : public primitive_ctrl< geom::mat3_t< float > >
 {
     text_ctrl *text_box2;
     text_ctrl *text_box3;
 
-    vec3_t< float > get_vector(text_ctrl *txt_box)
+    geom::vec3_t< float > get_vector(text_ctrl *txt_box)
     {
         wxString s = txt_box->GetValue();
         if (s.Length() < 1)
-            return vec3_t< float >{ 0, 0, 0 };
+            return geom::vec3_t< float >{ 0, 0, 0 };
 
         float x = (float)atof(s.mb_str());
         s.Remove(0, s.find_first_of(':'));
         if (s.Length() < 1)
-            return vec3_t< float >{ x, 0, 0 };
+            return geom::vec3_t< float >{ x, 0, 0 };
         s.Remove(0, 1);
 
         float y = (float)atof(s.mb_str());
         s.Remove(0, s.find_first_of(':'));
         if (s.Length() < 1)
-            return vec3_t< float >{ x, y, 0 };
+            return geom::vec3_t< float >{ x, y, 0 };
         s.Remove(0, 1);
 
         float z = (float)atof(s.mb_str());
-        return vec3_t< float >{ x, y, z };
+        return geom::vec3_t< float >{ x, y, z };
     }
 
 public:
     //the main accessors, gets/sets the value in the text box
-    virtual bobboau::matrix get_value()
+    virtual geom::mat3_t< float > get_value()
     {
-        return bobboau::matrix(get_vector(text_box), get_vector(text_box2),
-                               get_vector(text_box3));
+        return geom::mat3_from_rows(get_vector(text_box), get_vector(text_box2),
+                                    get_vector(text_box3));
     }
-    virtual void set_value(const bobboau::matrix &m)
+    virtual void set_value(const geom::mat3_t< float > &m)
     {
-        text_box->ChangeValue(wxString().Format(_("%e:%e:%e"), m.a2d[0][0],
-                                                m.a2d[0][1], m.a2d[0][2]));
-        text_box2->ChangeValue(wxString().Format(_("%e:%e:%e"), m.a2d[1][0],
-                                                 m.a2d[1][1], m.a2d[1][2]));
-        text_box3->ChangeValue(wxString().Format(_("%e:%e:%e"), m.a2d[2][0],
-                                                 m.a2d[2][1], m.a2d[2][2]));
+        text_box->ChangeValue(
+            wxString().Format(_("%e:%e:%e"), m.a[0][0], m.a[0][1], m.a[0][2]));
+        text_box2->ChangeValue(
+            wxString().Format(_("%e:%e:%e"), m.a[1][0], m.a[1][1], m.a[1][2]));
+        text_box3->ChangeValue(
+            wxString().Format(_("%e:%e:%e"), m.a[2][0], m.a[2][1], m.a[2][2]));
     }
 
     //just passes parameters to primitive, and makes sure the box is set to a proper default
     matrix_ctrl(wxWindow *parent, wxString Title)
-        : primitive_ctrl< bobboau::matrix >(parent, Title, wxVERTICAL)
+        : primitive_ctrl< geom::mat3_t< float > >(parent, Title, wxVERTICAL)
     {
         //make the text editor
         text_box2 = new text_ctrl(this, -1, _(""));
@@ -531,7 +531,7 @@ public:
         add_control(text_box2, 1, wxEXPAND, 1);
         add_control(text_box3, 1, wxEXPAND, 1);
 
-        set_value(bobboau::matrix());
+        set_value(geom::identity_mat3< float >());
     }
 };
 
@@ -811,7 +811,7 @@ public:
 };
 
 class vector3d_radio_button_ctrl
-    : public primitive_radio_button_ctrl< vec3_t< float > >
+    : public primitive_radio_button_ctrl< geom::vec3_t< float > >
 {
 protected:
     vector_ctrl *custom;
@@ -819,7 +819,7 @@ protected:
 public:
     void set_item(const int &i) { combo_box->Select(i); }
 
-    virtual vec3_t< float > get_value()
+    virtual geom::vec3_t< float > get_value()
     {
         int idx = combo_box->GetSelection();
 
@@ -830,10 +830,10 @@ public:
         else if (option.size() >= 1)
             return option[0];
         else
-            return vec3_t< float >{}; //emergency failure
+            return geom::vec3_t< float >{}; //emergency failure
     }
 
-    virtual void set_value(const vec3_t< float > &i)
+    virtual void set_value(const geom::vec3_t< float > &i)
     {
         for (unsigned int a = 0; a < option.size() - 1; a++) {
             if (option[a] == i) {
@@ -850,10 +850,10 @@ public:
     //constructor builds the text box and adds it to editor's static box sizer
     vector3d_radio_button_ctrl(
         wxWindow *parent,
-        const std::vector< primitive_list_item< vec3_t< float > > > &list,
+        const std::vector< primitive_list_item< geom::vec3_t< float > > > &list,
         wxString Title, int orient = wxVERTICAL, int Flags = 0)
-        : primitive_radio_button_ctrl< vec3_t< float > >(parent, list, Title,
-                                                         orient, Flags)
+        : primitive_radio_button_ctrl< geom::vec3_t< float > >(
+              parent, list, Title, orient, Flags)
     {
         add_control(custom = new vector_ctrl(this, _("")), 0, wxEXPAND);
         custom->Disable();

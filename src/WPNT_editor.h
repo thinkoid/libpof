@@ -23,7 +23,7 @@ class convergence_calculator : public wxDialog
     wxButton *cancel_btn;
 
     int mask;
-    vec3_t< float > point{};
+    geom::vec3_t< float > point{};
 
 public:
     convergence_calculator()
@@ -80,7 +80,7 @@ public:
 public:
     void on_cancel(wxCommandEvent &event) { EndModal(0); }
 
-    vec3_t< float > get_point() { return point; }
+    geom::vec3_t< float > get_point() { return point; }
     int get_mask() { return mask; }
 };
 
@@ -99,7 +99,7 @@ public:
 
     DECLARE_EVENT_TABLE();
 
-    void converge_to(int idx, vec3_t< float > pnt, int mask = 0xffffffff)
+    void converge_to(int idx, geom::vec3_t< float > pnt, int mask = 0xffffffff)
     {
         if (mask & (1 << 0))
             array[idx].norm[0] = pnt[0];
@@ -114,7 +114,7 @@ public:
         else
             array[idx].norm[2] = array[idx].point[2];
 
-        array[idx].norm = MakeUnitVector(array[idx].norm - array[idx].point);
+        array[idx].norm = geom::unit_from(array[idx].norm - array[idx].point);
     }
 
     void on_convergence(wxCommandEvent &event)
@@ -124,7 +124,7 @@ public:
             return;
 
         int mask = calc.get_mask();
-        vec3_t< float > pnt = calc.get_point();
+        geom::vec3_t< float > pnt = calc.get_point();
 
         if (mask & (1 << 3)) {
             converge_to(get_index(), pnt, mask);
@@ -321,7 +321,7 @@ public:
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
     virtual void transform(const matrix &transform,
-                           const vec3_t< float > &translation)
+                           const geom::vec3_t< float > &translation)
     {
         std::vector< int > items = get_item();
         if (items[0] != -1) {

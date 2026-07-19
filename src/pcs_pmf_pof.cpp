@@ -251,8 +251,8 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 
     // --------- shield_mesh ---------
     int fcs[3], nbs[3];
-    std::vector< vec3_t< float > > points(shield_mesh.size() * 3);
-    vec3_t< float > shldtvect{};
+    std::vector< geom::vec3_t< float > > points(shield_mesh.size() * 3);
+    geom::vec3_t< float > shldtvect{};
 
     // make points list
     l = 0;
@@ -327,7 +327,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
 
         // make the tree
-        vec3_t< float > smin{}, smax{};
+        geom::vec3_t< float > smin{}, smax{};
         std::unique_ptr< bsp_tree_node > shld_root = MakeTree(shldmesh, smax,
                                                               smin);
 
@@ -344,7 +344,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 
     // --------- insignia ---------
 
-    vec3_t< float > uv{}, vv{};
+    geom::vec3_t< float > uv{}, vv{};
     float *u = (float *)&uv, *v = (float *)&vv;
     for (i = 0; i < insignia.size(); i++) {
         // Update Progress
@@ -402,21 +402,21 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     // --------- HDR2 ---------
 
     // let's make new BBoxes based on the subobjects
-    vec3_t< float > minbox{}, maxbox{}, tmpmin{}, tmpmax{};
+    geom::vec3_t< float > minbox{}, maxbox{}, tmpmin{}, tmpmax{};
     poffile.OBJ2_Get_BoundingMax(0, maxbox);
     poffile.OBJ2_Get_BoundingMin(0, minbox);
 
     for (i = 1; i < poffile.OBJ2_Count(); i++) {
-        vec3_t< float > sobj_offset(POFTranslate(OffsetFromParent(i)));
+        geom::vec3_t< float > sobj_offset(POFTranslate(OffsetFromParent(i)));
         poffile.OBJ2_Get_BoundingMax(i, tmpmax);
         poffile.OBJ2_Get_BoundingMin(i, tmpmin);
-        ExpandBoundingBoxes(maxbox, minbox, tmpmax + sobj_offset);
-        ExpandBoundingBoxes(maxbox, minbox, tmpmin + sobj_offset);
+        geom::expand_bounds(minbox, maxbox, tmpmax + sobj_offset);
+        geom::expand_bounds(minbox, maxbox, tmpmin + sobj_offset);
     }
 
     for (i = 0; i < poffile.SHLD_Count_Vertices(); i++) {
         poffile.SHLD_Get_Vertex(i, tmpmax);
-        ExpandBoundingBoxes(maxbox, minbox, tmpmax);
+        geom::expand_bounds(minbox, maxbox, tmpmax);
     }
 
     // update our bounding boxes
@@ -695,7 +695,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     // --------- insignia ---------
     insignia.resize(poffile.INSG_Count_Insignia());
 
-    vec3_t< float > uv{}, vv{};
+    geom::vec3_t< float > uv{}, vv{};
     float *u = (float *)&uv, *v = (float *)&vv;
 
     for (i = 0; i < poffile.INSG_Count_Insignia(); i++) {
@@ -840,7 +840,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         //	delete[] bspdata;
         //bspdata = NULL;
     }
-    Transform(matrix(), vec3_t< float >{});
+    Transform(matrix(), geom::vec3_t< float >{});
     header.max_radius_overridden = std::fabs(header.max_radius -
                                              header.max_radius_override) >
                                    0.0001f;
@@ -941,11 +941,13 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
         // BSP Compilation!
         // assemble points list
         std::vector< bsp_vert > points_list;
-        std::vector< vec3_t< float > > pnts;
-        std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) >
-            point_to_index(0, hash_of< float >);
-        std::unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) >
-            normal_to_index(0, hash_of< float >);
+        std::vector< geom::vec3_t< float > > pnts;
+        std::unordered_map< geom::vec3_t< float >, int,
+                            decltype(&geom::hash_of< float >) >
+            point_to_index(0, geom::hash_of< float >);
+        std::unordered_map< geom::vec3_t< float >, int,
+                            decltype(&geom::hash_of< float >) >
+            normal_to_index(0, geom::hash_of< float >);
         for (size_t i = 0; i < pnts.size(); i++) {
             point_to_index.insert(std::make_pair(pnts[i], i));
         }
@@ -974,7 +976,7 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
         // create our defpoints
         BSP_DefPoints points;
         MakeDefPoints(points, points_list);
-        vec3_t< float > AvgNormal{};
+        geom::vec3_t< float > AvgNormal{};
 
         // create tree
         std::unique_ptr< bsp_tree_node > root = MakeTree(
@@ -1013,20 +1015,22 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
         dst.bsp_data = bsp_cache[src_num].bsp_data;
     }
     dst.radius = 0.0f;
-    dst.bounding_box_max_point = vec3_t< float >{ FLT_MIN, FLT_MIN, FLT_MIN };
-    dst.bounding_box_min_point = vec3_t< float >{ FLT_MAX, FLT_MAX, FLT_MAX };
+    dst.bounding_box_max_point = geom::vec3_t< float >{ -FLT_MAX, -FLT_MAX,
+                                                        -FLT_MAX };
+    dst.bounding_box_min_point = geom::vec3_t< float >{ FLT_MAX, FLT_MAX,
+                                                        FLT_MAX };
 
-    vec3_t< float > global_offset(OffsetFromParent(src_num));
+    geom::vec3_t< float > global_offset(OffsetFromParent(src_num));
     for (unsigned int i = 0; i < src.polygons.size(); i++) {
         for (unsigned int j = 0; j < src.polygons[i].verts.size(); j++) {
-            ExpandBoundingBoxes(dst.bounding_box_max_point,
-                                dst.bounding_box_min_point,
+            geom::expand_bounds(dst.bounding_box_min_point,
+                                dst.bounding_box_max_point,
                                 src.polygons[i].verts[j].point);
-            float norm = Magnitude(src.polygons[i].verts[j].point);
+            float norm = geom::mag(src.polygons[i].verts[j].point);
             if (norm > dst.radius) {
                 dst.radius = norm;
             }
-            float global_norm = Magnitude(src.polygons[i].verts[j].point +
+            float global_norm = geom::mag(src.polygons[i].verts[j].point +
                                           global_offset);
             if (global_norm > model_radius) {
                 model_radius = global_norm;
@@ -1034,8 +1038,8 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
         }
     }
     if (dst.radius == 0.0f) {
-        dst.bounding_box_max_point = vec3_t< float >{};
-        dst.bounding_box_min_point = vec3_t< float >{};
+        dst.bounding_box_max_point = geom::vec3_t< float >{};
+        dst.bounding_box_min_point = geom::vec3_t< float >{};
     }
     if (src.radius_overridden) {
         dst.radius = src.radius_override;

@@ -6,7 +6,8 @@
 #include <string>
 #include <vector>
 
-std::string write_vector3d(vec3_t< float > vec, vec3_t< float > scale);
+std::string write_vector3d(geom::vec3_t< float > vec,
+                           geom::vec3_t< float > scale);
 
 struct matrix
 {
@@ -15,7 +16,7 @@ struct matrix
     matrix();
 
     // Construct a change of basis from e1,e2,e3 to the given vector
-    explicit matrix(vec3_t< float > basis);
+    explicit matrix(geom::vec3_t< float > basis);
 
     // Construct a rotation matrix from a given rotation angle
     explicit matrix(float angle);
@@ -28,8 +29,8 @@ struct matrix
 
     explicit matrix(const float (&values)[3][3]);
 
-    matrix(const vec3_t< float > &right, const vec3_t< float > &up,
-           const vec3_t< float > &forward);
+    matrix(const geom::vec3_t< float > &right, const geom::vec3_t< float > &up,
+           const geom::vec3_t< float > &forward);
 
     matrix operator*(float factor) const;
 
@@ -40,7 +41,8 @@ struct matrix
     float determinant() const;
 };
 
-vec3_t< float > operator*(const matrix &transform, const vec3_t< float > &vector);
+geom::vec3_t< float > operator*(const matrix &transform,
+                                const geom::vec3_t< float > &vector);
 matrix operator%(const matrix &one, const matrix &two);
 
 #endif /* _MATRIX3D_H_ */

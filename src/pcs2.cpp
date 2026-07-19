@@ -972,34 +972,34 @@ PCS2_MainWindow::menu_set_view(wxCommandEvent &event)
 {
     switch (event.GetId()) {
     case PCS2_MVIEW_TOP:
-        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 90, 0, 0 });
+        mypanel->glcanvas->set_eye_angles(geom::vec3_t< float >{ 90, 0, 0 });
         mypanel->glcanvas->set_eye_position(
-            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
+            geom::vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_BOTTOM:
-        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ -90, 0, 0 });
+        mypanel->glcanvas->set_eye_angles(geom::vec3_t< float >{ -90, 0, 0 });
         mypanel->glcanvas->set_eye_position(
-            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
+            geom::vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_LEFT:
-        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 0, -90, 0 });
+        mypanel->glcanvas->set_eye_angles(geom::vec3_t< float >{ 0, -90, 0 });
         mypanel->glcanvas->set_eye_position(
-            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
+            geom::vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_RIGHT:
-        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 0, 90, 0 });
+        mypanel->glcanvas->set_eye_angles(geom::vec3_t< float >{ 0, 90, 0 });
         mypanel->glcanvas->set_eye_position(
-            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
+            geom::vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_FRONT:
-        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 0, 0, 0 });
+        mypanel->glcanvas->set_eye_angles(geom::vec3_t< float >{ 0, 0, 0 });
         mypanel->glcanvas->set_eye_position(
-            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
+            geom::vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_BACK:
-        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 0, 180, 0 });
+        mypanel->glcanvas->set_eye_angles(geom::vec3_t< float >{ 0, 180, 0 });
         mypanel->glcanvas->set_eye_position(
-            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
+            geom::vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_RESET:
         mypanel->glcanvas->reset_view();

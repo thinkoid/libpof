@@ -105,7 +105,7 @@ wxGL_PMFCanvas::OnSize(wxSizeEvent &event)
 	glLoadIdentity();
 	// Calculate aspect ratio
 	if(event.GetSize().GetHeight()){
-		//more division by zero-Bobboau
+		// Avoid division by zero when the canvas has no height.
 		float asp = (float)event.GetSize().GetWidth()/(float)event.GetSize().GetHeight();
 
 		if(proj_mode == PROJ_ORTHO){
@@ -216,8 +216,8 @@ wxGL_PMFCanvas::reload_textures()
 void
 wxGL_PMFCanvas::reset_view()
 {
-    position = vec3_t< float >{ 0, 0, -(model.GetMaxRadius() * 1.5f) };
-    rotation = vec3_t< float >{ -33, 66, 0 };
+    position = geom::vec3_t< float >{ 0, 0, -(model.GetMaxRadius() * 1.5f) };
+    rotation = geom::vec3_t< float >{ -33, 66, 0 };
     glViewport(0, 0, (GLsizei)GetSize().GetWidth(),
                (GLsizei)GetSize().GetHeight());
 }
@@ -277,7 +277,7 @@ wxGL_PMFCanvas::Render()
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     if (GetSize().GetHeight()) {
-        //more division by zero-Bobboau
+        // Avoid division by zero when the canvas has no height.
         float asp = (float)GetSize().GetWidth() / (float)GetSize().GetHeight();
 
         if (proj_mode == PROJ_ORTHO) {
@@ -295,14 +295,14 @@ wxGL_PMFCanvas::Render()
     glLoadIdentity();
     float radius;
 
-    //position = vec3_t<float>{0,0,-(model.SOBJ(0).radius * 2.0)};
-    //rotation = vec3_t<float>{33,-66,0};
+    //position = geom::vec3_t<float>{0,0,-(model.SOBJ(0).radius * 2.0)};
+    //rotation = geom::vec3_t<float>{33,-66,0};
     if (model.GetSOBJCount()) {
         radius = model.GetMaxRadius();
         // --------------------------------------------------------
         glTranslatef(position[0], position[1], position[2]);
         // translate by autocentering point
-        vec3_t< float > acen = model.GetAutoCenter();
+        geom::vec3_t< float > acen = model.GetAutoCenter();
         //glRotatef(GlobalRotation[2], 0, 0, 1);
         glTranslatef(acen[0], acen[1], acen[2]);
 
@@ -363,7 +363,7 @@ wxGL_PMFCanvas::Render()
         glDisable(GL_LIGHTING);
 
         if (draw_the_grid) {
-            vec3_t< float > grid_point = acen;
+            geom::vec3_t< float > grid_point = acen;
             if (omni_selected_list > -1 &&
                 omni_selected_item >
                     -1) //active_chunk == GPNT || active_chunk == MPNT || active_chunk == DOCK || active_chunk == FUEL || active_chunk == GLOW || active_chunk == SPCL || active_chunk == TGUN || active_chunk == EYE || active_chunk == ACEN)
@@ -371,20 +371,20 @@ wxGL_PMFCanvas::Render()
                     omni.point[omni_selected_list][omni_selected_item].pos +
                     model.get_model_offset(
                         omni.point[omni_selected_list][omni_selected_item].model);
-            vec3_t< float > POFTranslate(vec3_t< float >);
+            geom::vec3_t< float > POFTranslate(geom::vec3_t< float >);
             draw_grid(POFTranslate(model.GetMinBounding()) + acen,
                       POFTranslate(model.GetMaxBounding()) + acen, grid_point);
         }
     }
 
     /*
-	vec3_t<float> V = get_eye_pos();
-	vec3_t<float> U = get_eye_uvec();
-	vec3_t<float> R = get_eye_rvec();
-	vec3_t<float> F = get_eye_fvec();
+	geom::vec3_t<float> V = get_eye_pos();
+	geom::vec3_t<float> U = get_eye_uvec();
+	geom::vec3_t<float> R = get_eye_rvec();
+	geom::vec3_t<float> F = get_eye_fvec();
 
 	wxPoint pt = ScreenToClient(wxGetMousePosition());
-	vec3_t<float> r = ray_cast(pt[0], pt[1]);
+	geom::vec3_t<float> r = ray_cast(pt[0], pt[1]);
 */
     //	gr_debug->set_text(wxString::Format("Camera Position:%0.2f, %0.2f, %0.2f\nCamera Rvec:    %0.2f, %0.2f, %0.2f\nCamera Uvec:    %0.2f, %0.2f, %0.2f\nCamera Fvec:    %0.2f, %0.2f, %0.2f\n\n\nMouse Point Ray: %0.2f, %0.2f, %0.2f",V[0],V[1],V[2] ,R[0],R[1],R[2] ,U[0],U[1],U[2] ,F[0],F[1],F[2] ,r[0],r[1],r[2]));
 
@@ -430,7 +430,7 @@ wxGL_PMFCanvas::draw_omnipoints()
         glEnableClientState(GL_VERTEX_ARRAY);
         glVertexPointer(3, GL_FLOAT, omni_point_buffer.vertex_size, (void *)NULL);
         glNormalPointer(GL_FLOAT, omni_point_buffer.vertex_size,
-                        (void *)((vec3_t< float > *)NULL + 1));
+                        (void *)((geom::vec3_t< float > *)NULL + 1));
     }
 
     for (i = 0; i < omni.point.size(); i++) {
@@ -451,9 +451,9 @@ wxGL_PMFCanvas::draw_omnipoints()
             if (gl_supports_vertex_buffer_objects()) {
                 glPushMatrix();
 
-                vec3_t< float > pnt = omni.point[i][j].pos +
-                                      model.get_model_offset(
-                                          omni.point[i][j].model);
+                geom::vec3_t< float > pnt = omni.point[i][j].pos +
+                                            model.get_model_offset(
+                                                omni.point[i][j].model);
                 glTranslatef(pnt[0], pnt[1], pnt[2]);
 
                 if (omni.flags & OMNIPOINT_ANY_PATH) {
@@ -513,8 +513,9 @@ wxGL_PMFCanvas::draw_omnipoints()
                 }
                 col = col * 4.0f;
                 glColor4ubv((GLubyte *)col.col);
-                vec3_t< float > v(omni.point[i][j].pos +
-                                  model.get_model_offset(omni.point[i][j].model));
+                geom::vec3_t< float > v(
+                    omni.point[i][j].pos +
+                    model.get_model_offset(omni.point[i][j].model));
                 glVertex3fv((GLfloat *)&(v));
             }
             if (omni.flags & OMNIPOINT_CLOSED_PATH) {
@@ -524,8 +525,9 @@ wxGL_PMFCanvas::draw_omnipoints()
                 }
                 col = col * 4.0f;
                 glColor4ubv((GLubyte *)col.col);
-                vec3_t< float > v(omni.point[i][0].pos +
-                                  model.get_model_offset(omni.point[i][0].model));
+                geom::vec3_t< float > v(
+                    omni.point[i][0].pos +
+                    model.get_model_offset(omni.point[i][0].model));
                 glVertex3fv((GLfloat *)&(v));
             }
             glEnd();
@@ -545,20 +547,21 @@ wxGL_PMFCanvas::draw_omnipoints()
                 }
                 glColor4ubv((GLubyte *)col.col);
 
-                vec3_t< float > v(omni.point[i][j].pos +
-                                  model.get_model_offset(omni.point[i][j].model));
+                geom::vec3_t< float > v(
+                    omni.point[i][j].pos +
+                    model.get_model_offset(omni.point[i][j].model));
                 glVertex3fv((GLfloat *)&(v));
                 if (omni.flags & OMNIPOINT_COMMON_NORMAL) {
-                    vec3_t< float > vec(omni.point[i][0].norm *
-                                        omni.point[i][0].rad);
+                    geom::vec3_t< float > vec(omni.point[i][0].norm *
+                                              omni.point[i][0].rad);
                     vec = omni.point[i][j].pos +
                           model.get_model_offset(omni.point[i][j].model) +
                           vec * 2.5f;
                     glVertex3fv((GLfloat *)&(vec));
                 }
                 else {
-                    vec3_t< float > vec(omni.point[i][j].norm *
-                                        omni.point[i][0].rad);
+                    geom::vec3_t< float > vec(omni.point[i][j].norm *
+                                              omni.point[i][0].rad);
                     vec = omni.point[i][j].pos +
                           model.get_model_offset(omni.point[i][j].model) +
                           vec * 2.5f;
@@ -579,8 +582,8 @@ wxGL_PMFCanvas::draw_omnipoints()
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 void
-wxGL_PMFCanvas::draw_grid(vec3_t< float > min, vec3_t< float > max,
-                          vec3_t< float > point)
+wxGL_PMFCanvas::draw_grid(geom::vec3_t< float > min, geom::vec3_t< float > max,
+                          geom::vec3_t< float > point)
 {
     ERROR_CHECK;
     int u, v, w;
@@ -606,12 +609,12 @@ wxGL_PMFCanvas::draw_grid(vec3_t< float > min, vec3_t< float > max,
         w = 1;
     }
 
-    vec3_t< float > pnt{};
+    geom::vec3_t< float > pnt{};
     pnt[w] = point[w];
 
     glColor4ubv((GLubyte *)color(255, 255, 255, 255).col);
 
-    //	float rad = Distance(get_eye_pos(), point);
+    //	float rad = geom::dist(get_eye_pos(), point);
     float rad = (max[0] - min[0] + max[1] - min[1] + max[2] - min[2]) / 3.0f;
 
     glLineWidth(1.1f);
@@ -710,14 +713,14 @@ wxGL_PMFCanvas::draw_grid(vec3_t< float > min, vec3_t< float > max,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 void
-wxGL_PMFCanvas::ray_pick(vec3_t< float > point, vec3_t< float > norm)
+wxGL_PMFCanvas::ray_pick(geom::vec3_t< float > point, geom::vec3_t< float > norm)
 {
     int idx1 = -1;
     int idx2 = -1;
     float max_dist = FLT_MAX;
     for (unsigned int i = 0; i < omni.point.size(); i++) {
         for (unsigned int j = 0; j < omni.point[i].size(); j++) {
-            float d = point_line_distance(
+            float d = geom::signed_dist_to_ray(
                 omni.point[i][j].pos +
                     model.get_model_offset(omni.point[i][j].model),
                 point, norm);
@@ -743,8 +746,8 @@ wxGL_PMFCanvas::ray_pick(vec3_t< float > point, vec3_t< float > norm)
 }
 
 void
-wxGL_PMFCanvas::ray_cast(int mx, int my, vec3_t< float > &start,
-                         vec3_t< float > &dir)
+wxGL_PMFCanvas::ray_cast(int mx, int my, geom::vec3_t< float > &start,
+                         geom::vec3_t< float > &dir)
 {
     wxSize size = GetClientSize();
 
@@ -767,7 +770,7 @@ wxGL_PMFCanvas::ray_cast(int mx, int my, vec3_t< float > &start,
     dir[1] = ret[1];
     dir[2] = ret[2];
 
-    dir = MakeUnitVector(dir - start);
+    dir = geom::unit_from(dir - start);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -775,7 +778,7 @@ wxGL_PMFCanvas::ray_cast(int mx, int my, vec3_t< float > &start,
 void
 wxGL_PMFCanvas::on_click(wxMouseEvent &event)
 {
-    vec3_t< float > ray_start{}, ray_dir{};
+    geom::vec3_t< float > ray_start{}, ray_dir{};
     ray_cast(event.GetX(), event.GetY(), ray_start, ray_dir);
     ray_pick(ray_start, ray_dir);
 }
@@ -830,41 +833,40 @@ wxGL_PMFCanvas::OnMouseEvt(wxMouseEvent &event)
                 glGetDoublev(GL_PROJECTION_MATRIX, P);
                 glGetIntegerv(GL_VIEWPORT, v);
 
-                vec3_t< float > start{};
-                vec3_t< float > start_dir{};
-                vec3_t< float > end{};
-                vec3_t< float > end_dir{};
+                geom::vec3_t< float > start{};
+                geom::vec3_t< float > start_dir{};
+                geom::vec3_t< float > end{};
+                geom::vec3_t< float > end_dir{};
 
                 ray_cast(event.GetX(), event.GetY(), end, end_dir);
                 ray_cast(mouse_start.x, mouse_start.y, start, start_dir);
 
-                vec3_t< float > global_point = point.pos + model.get_model_offset(
-                                                               point.model);
+                geom::vec3_t< float > global_point = point.pos +
+                                                     model.get_model_offset(
+                                                         point.model);
 
                 bool s = true, s2 = true;
 
-                vec3_t< float > delta{ 0, 0, 0 };
+                geom::vec3_t< float > delta{ 0, 0, 0 };
 
                 if (event.m_leftDown) {
                     delta = filter_movement_delta(
-                        plane_line_intersect(global_point,
-                                             get_movement_plane_norm(), end,
-                                             end_dir, &s) -
-                        plane_line_intersect(global_point,
-                                             get_movement_plane_norm(), start,
-                                             start_dir, &s2));
+                        geom::intersect(global_point, get_movement_plane_norm(),
+                                        end, end_dir, &s) -
+                        geom::intersect(global_point, get_movement_plane_norm(),
+                                        start, start_dir, &s2));
                     //if left button is down we move along x and y
                 }
                 else if (event.m_rightDown) {
                     //if right is down we move along y
-                    delta = closest_point_between_lines(global_point,
+                    delta = geom::closest_on_first_line(global_point,
                                                         get_movement_plane_norm(),
                                                         end, end_dir) -
-                            closest_point_between_lines(global_point,
+                            geom::closest_on_first_line(global_point,
                                                         get_movement_plane_norm(),
                                                         start, start_dir);
                 }
-                if (s && s2 && !null_vec(delta)) {
+                if (s && s2 && delta != geom::vec3_t< float >{}) {
                     point.pos = point.pos + delta;
                     update_omnipoints = true;
                 }
@@ -876,24 +878,24 @@ wxGL_PMFCanvas::OnMouseEvt(wxMouseEvent &event)
             if (event.m_leftDown) {
                 //if left button is down we move along x and y
                 bool s = true, s2 = true;
-                vec3_t< float > start{};
-                vec3_t< float > start_dir{};
-                vec3_t< float > end{};
-                vec3_t< float > end_dir{};
+                geom::vec3_t< float > start{};
+                geom::vec3_t< float > start_dir{};
+                geom::vec3_t< float > end{};
+                geom::vec3_t< float > end_dir{};
 
                 ray_cast(event.GetX(), event.GetY(), end, end_dir);
                 ray_cast(mouse_start.x, mouse_start.y, start, start_dir);
 
                 // XXX: Should this have a value?
-                vec3_t< float > global_point = vec3_t< float >{};
-                vec3_t< float > delta{};
+                geom::vec3_t< float > global_point = geom::vec3_t< float >{};
+                geom::vec3_t< float > delta{};
 
                 delta = filter_movement_delta(
-                    plane_line_intersect(global_point, get_movement_plane_norm(),
-                                         end, end_dir, &s) -
-                    plane_line_intersect(global_point, get_movement_plane_norm(),
-                                         start, start_dir, &s2));
-                if (s && s2 && !null_vec(delta)) {
+                    geom::intersect(global_point, get_movement_plane_norm(), end,
+                                    end_dir, &s) -
+                    geom::intersect(global_point, get_movement_plane_norm(),
+                                    start, start_dir, &s2));
+                if (s && s2 && delta != geom::vec3_t< float >{}) {
                     mainpanel->control_panel->transform(matrix(), delta);
                 }
             }
@@ -904,7 +906,7 @@ wxGL_PMFCanvas::OnMouseEvt(wxMouseEvent &event)
                 if (angle) {
                     mainpanel->control_panel->transform(
                         transform.invert() % matrix(angle) % transform,
-                        vec3_t< float >{});
+                        geom::vec3_t< float >{});
                 }
             }
             //------------------------end transform code------------------------//
@@ -991,7 +993,8 @@ wxGL_PMFCanvas::OnMouseEvt(wxMouseEvent &event)
                 transform.a2d[i][i] = scale;
             }
             if (scale != 1.0f) {
-                mainpanel->control_panel->transform(transform, vec3_t< float >{});
+                mainpanel->control_panel->transform(transform,
+                                                    geom::vec3_t< float >{});
             }
             //------------------------end transform code------------------------//
         }

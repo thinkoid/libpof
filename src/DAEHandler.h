@@ -21,8 +21,8 @@ private:
     AsyncProgress *progress;
 
     int up_axis;
-    vec3_t< float > front{};
-    vec3_t< float > up{};
+    geom::vec3_t< float > front{};
+    geom::vec3_t< float > up{};
     bool mirror_x;
     bool mirror_y;
     bool mirror_z;
@@ -31,7 +31,7 @@ private:
     // processes a position vector, updating:
     // - bounding box
     // - radius
-    void process_vector3d(vec3_t< float > vec, pcs_sobj *subobj = nullptr);
+    void process_vector3d(geom::vec3_t< float > vec, pcs_sobj *subobj = nullptr);
 
     int find_or_add_texture(std::string name);
     int find_texture_id(std::string name,
@@ -48,14 +48,14 @@ private:
                                  matrix rotation);
     void process_properties(pugi::xml_node element, std::string *properties);
     void process_thrusters(pugi::xml_node &element, std::string name,
-                           matrix rotation, vec3_t< float > offset);
+                           matrix rotation, geom::vec3_t< float > offset);
     void process_firepoints(pugi::xml_node &element, int parent, int arm,
                             matrix rotation);
     void process_glowpoints(pugi::xml_node &element, int parent, matrix rotation,
-                            vec3_t< float > offset);
+                            geom::vec3_t< float > offset);
     void process_glowpoints_properties(pcs_glow_array &glowbank);
     void process_path(pugi::xml_node &element, std::string parent,
-                      matrix rotation, vec3_t< float > offset,
+                      matrix rotation, geom::vec3_t< float > offset,
                       pcs_dock_point *dockpoint = nullptr);
     void process_insignia(pugi::xml_node &element);
     void process_dockpoint(pugi::xml_node &element);
@@ -69,10 +69,10 @@ private:
     pcs_slot process_gunbank(pugi::xml_node &helper, int type);
     void process_mass(pugi::xml_node element);
     void process_moment_of_inertia(pugi::xml_node element);
-    vec3_t< float > fix_axes(vec3_t< float > broken, matrix rotation);
-    vec3_t< float > get_translation(const pugi::xml_node &element,
-                                    matrix rotation = matrix());
-    //vec3_t<float> get_scale(pugi::xml_node& element, matrix rotation = matrix());
+    geom::vec3_t< float > fix_axes(geom::vec3_t< float > broken, matrix rotation);
+    geom::vec3_t< float > get_translation(const pugi::xml_node &element,
+                                          matrix rotation = matrix());
+    //geom::vec3_t<float> get_scale(pugi::xml_node& element, matrix rotation = matrix());
     matrix get_rotation(const pugi::xml_node &element, matrix old = matrix());
 
 public:
@@ -87,8 +87,8 @@ public:
 
     int populate(void);
 
-    vec3_t< float > min_bounding_box{};
-    vec3_t< float > max_bounding_box{};
+    geom::vec3_t< float > min_bounding_box{};
+    geom::vec3_t< float > max_bounding_box{};
     float radius;
 };
 
@@ -115,10 +115,10 @@ private:
     void add_refs(pugi::xml_node &mesh, std::string name, std::vector< int > refs,
                   std::vector< int > sizes, pugi::xml_node *node = NULL,
                   int texture = -1);
-    pugi::xml_node find_subsystem(std::string name, vec3_t< float > &offset,
-                                  vec3_t< float > &scale);
+    pugi::xml_node find_subsystem(std::string name, geom::vec3_t< float > &offset,
+                                  geom::vec3_t< float > &scale);
     pugi::xml_node find_helper(pugi::xml_node &element);
-    pugi::xml_node find_dockpoint(int idx, vec3_t< float > &offset);
+    pugi::xml_node find_dockpoint(int idx, geom::vec3_t< float > &offset);
     void add_property(pugi::xml_node &props, const char *prop);
     void add_header();
     void add_textures();
@@ -145,15 +145,15 @@ private:
     void add_mass();
     void add_moment_of_inertia();
     static void write_transform(pugi::xml_node &element,
-                                const vec3_t< float > &offset,
-                                const vec3_t< float > &norm,
-                                const vec3_t< float > &base, float scale = 1.0f,
-                                float external_scale = 1.0f);
+                                const geom::vec3_t< float > &offset,
+                                const geom::vec3_t< float > &norm,
+                                const geom::vec3_t< float > &base,
+                                float scale = 1.0f, float external_scale = 1.0f);
     static void write_transform_binormal(pugi::xml_node &element,
-                                         const vec3_t< float > &offset,
-                                         const vec3_t< float > &norm,
-                                         const vec3_t< float > &binorm,
-                                         const vec3_t< float > &base,
+                                         const geom::vec3_t< float > &offset,
+                                         const geom::vec3_t< float > &norm,
+                                         const geom::vec3_t< float > &binorm,
+                                         const geom::vec3_t< float > &base,
                                          float scale = 1.0f,
                                          float external_scale = 1.0f);
 

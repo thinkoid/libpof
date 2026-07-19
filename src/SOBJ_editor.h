@@ -150,10 +150,10 @@ public:
         data.properties = properties->get_value();
         return data;
     }
-    void set_pos(vec3_t< float > p) { offset->set_value(data.offset = p); }
+    void set_pos(geom::vec3_t< float > p) { offset->set_value(data.offset = p); }
 
     virtual void transform(const matrix &transform,
-                           const vec3_t< float > &translation, int sobj_num)
+                           const geom::vec3_t< float > &translation, int sobj_num)
     {
         pcs_sobj sobj = get_value();
         sobj.Transform(get_main_window()->get_model(), sobj_num, transform,
@@ -239,13 +239,13 @@ public:
 
     void update_info(PCS_Model &model)
     {
-        vec3_t< float > &min_box = data.bounding_box_min_point_overridden
-                                       ? data.bounding_box_min_point_override
-                                       : data.bounding_box_min_point;
-        vec3_t< float > &max_box = data.bounding_box_max_point_overridden
-                                       ? data.bounding_box_max_point_override
-                                       : data.bounding_box_max_point;
-        vec3_t< float > size = max_box - min_box;
+        geom::vec3_t< float > &min_box = data.bounding_box_min_point_overridden
+                                             ? data.bounding_box_min_point_override
+                                             : data.bounding_box_min_point;
+        geom::vec3_t< float > &max_box = data.bounding_box_max_point_overridden
+                                             ? data.bounding_box_max_point_override
+                                             : data.bounding_box_max_point;
+        geom::vec3_t< float > size = max_box - min_box;
         const auto child_polygons = model.get_child_subobj_poly_count(sobj_num);
         std::ostringstream stream;
         stream << "Poly Count:       " << data.polygons.size()
@@ -321,7 +321,7 @@ public:
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
     virtual void transform(const matrix &transform,
-                           const vec3_t< float > &translation)
+                           const geom::vec3_t< float > &translation)
     {
         sobj->transform(transform, translation, sobj_num);
         set_data(get_main_window()->get_model());
@@ -330,8 +330,9 @@ public:
 private:
     size_t count_vertices()
     {
-        std::unordered_set< vec3_t< float >, decltype(&hash_of< float >) > points(
-            0, hash_of< float >);
+        std::unordered_set< geom::vec3_t< float >,
+                            decltype(&geom::hash_of< float >) >
+            points(0, geom::hash_of< float >);
         for (size_t i = 0; i < data.polygons.size(); i++) {
             for (size_t j = 0; j < data.polygons[i].verts.size(); j++) {
                 points.insert(data.polygons[i].verts[j].point);
@@ -342,8 +343,9 @@ private:
 
     size_t count_normals()
     {
-        std::unordered_set< vec3_t< float >, decltype(&hash_of< float >) >
-            vertices(0, hash_of< float >);
+        std::unordered_set< geom::vec3_t< float >,
+                            decltype(&geom::hash_of< float >) >
+            vertices(0, geom::hash_of< float >);
         for (size_t i = 0; i < data.polygons.size(); i++) {
             for (size_t j = 0; j < data.polygons[i].verts.size(); j++) {
                 vertices.insert(data.polygons[i].verts[j].norm);

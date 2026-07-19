@@ -22,7 +22,7 @@ MOI::invert()
 }
 
 MOI
-calc_cuboid_MOI(vec3_t< float > center, double xd, double yd, double zd)
+calc_cuboid_MOI(geom::vec3_t< float > center, double xd, double yd, double zd)
 {
     MOI ret;
     double m = 8.0 * xd * yd * zd;
@@ -46,7 +46,7 @@ calc_cuboid_MOI(vec3_t< float > center, double xd, double yd, double zd)
 }
 
 double
-minmax(vec3_t< float > tri[3], int coord, bool min)
+minmax(geom::vec3_t< float > tri[3], int coord, bool min)
 {
     double ret = tri[0][coord];
     if (ret > tri[1][coord] && min)
@@ -57,10 +57,10 @@ minmax(vec3_t< float > tri[3], int coord, bool min)
 }
 
 MOI
-calc_under_tri(vec3_t< float > tri[3], int res)
+calc_under_tri(geom::vec3_t< float > tri[3], int res)
 {
-    vec3_t< float > norm = CrossProduct(tri[0] - tri[1], tri[2] - tri[1]);
-    vec3_t< float > pcenter = AverageVectors(std::span(tri, 3));
+    geom::vec3_t< float > norm = geom::cross(tri[0] - tri[1], tri[2] - tri[1]);
+    geom::vec3_t< float > pcenter = geom::avg(std::span(tri, 3));
 
     MOI ret;
     if (norm[1] == 0.0)
@@ -75,17 +75,17 @@ calc_under_tri(vec3_t< float > tri[3], int res)
 
     int i;
 
-    vec3_t< float > *top = &tri[0];
+    geom::vec3_t< float > *top = &tri[0];
     for (i = 1; i < 3; i++) {
         if (tri[i][2] > (*top)[2])
             top = &tri[i];
     }
-    vec3_t< float > *bottom = &tri[0];
+    geom::vec3_t< float > *bottom = &tri[0];
     for (i = 1; i < 3; i++) {
         if (tri[i][2] < (*bottom)[2])
             bottom = &tri[i];
     }
-    vec3_t< float > *mid = NULL; //not all triangles will have a mid point
+    geom::vec3_t< float > *mid = NULL; //not all triangles will have a mid point
     for (i = 0; i < 3; i++) {
         if (tri[i][2] > (*bottom)[2] && tri[i][2] < (*top)[2])
             mid = &tri[i];
@@ -118,7 +118,7 @@ calc_under_tri(vec3_t< float > tri[3], int res)
     for (int z = 0; z < res; z++) {
         double pz = zmin + (double(z + 1) / double(res + 1)) * (zmax - zmin);
 
-        vec3_t< float > *l, *r, *c; //left and right verts
+        geom::vec3_t< float > *l, *r, *c; //left and right verts
         bool lower = true; //lower half of the triangle
 
         //if this triangle had a midpoint
@@ -175,16 +175,16 @@ calc_under_tri(vec3_t< float > tri[3], int res)
         L = ml * pz + cl;
         R = mr * pz + cr;
 
-        vec3_t< float > vol_cent{}; //center of the test volume
+        geom::vec3_t< float > vol_cent{}; //center of the test volume
 
         vol_cent[0] = float((L + R) / 2.0);
 
         vol_cent[2] = float(pz);
 
         bool s; //if the intersect fails, we will be  in a world of hurt
-        vol_cent[1] = plane_line_intersect(pcenter, norm, vol_cent,
-                                           vec3_t< float >{ 0.0f, 1.0f, 0.0f },
-                                           &s)[1] /
+        vol_cent[1] = geom::intersect(pcenter, norm, vol_cent,
+                                      geom::vec3_t< float >{ 0.0f, 1.0f, 0.0f },
+                                      &s)[1] /
                       2.0f;
 
         if (s) {
@@ -200,7 +200,7 @@ calc_under_tri(vec3_t< float > tri[3], int res)
 MOI
 calc_geometry_MOI(PCS_Model &model)
 {
-    return calc_cuboid_MOI(vec3_t< float >{ 0, 0, 0 }, 1, 1, 1);
+    return calc_cuboid_MOI(geom::vec3_t< float >{ 0, 0, 0 }, 1, 1, 1);
 
     if (model.GetSOBJCount() < 1)
         return MOI();
@@ -215,7 +215,7 @@ calc_geometry_MOI(PCS_Model &model)
 
     MOI ret;
     for (unsigned int i = 0; i < geometry.size(); i++) {
-        vec3_t< float > tri[3]{};
+        geom::vec3_t< float > tri[3]{};
         tri[0] = geometry[i].verts[0].point;
         for (unsigned int j = 1; j < geometry[i].verts.size() - 1; j++) {
             tri[1] = geometry[i].verts[j].point;

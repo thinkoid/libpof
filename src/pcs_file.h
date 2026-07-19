@@ -95,7 +95,7 @@ private:
 
     header_data header;
 
-    vec3_t< float > autocentering{}; //ACEN
+    geom::vec3_t< float > autocentering{}; //ACEN
 
     // ---- -------------------- ----
     std::vector< std::string > textures; //TXTR
@@ -142,23 +142,25 @@ private:
     bool PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
                            float &model_radius);
 
-    inline void POFTranslateBoundingBoxes(vec3_t< float > &min,
-                                          vec3_t< float > &max)
+    inline void POFTranslateBoundingBoxes(geom::vec3_t< float > &min,
+                                          geom::vec3_t< float > &max)
     {
         float temp = -min[0];
         min[0] = -max[0];
         max[0] = temp;
     }
 
-    bobboau::matrix moi_recalculate(float X, float Z, float xw, float zw);
-    bobboau::matrix moi_recalculate(float X, float Z, float xw, float zw, float Y,
-                                    float dy);
-    bool moi_colide(std::vector< vec3_t< float > > &cpoints, float x, float z);
+    geom::mat3_t< float > moi_recalculate(float X, float Z, float xw, float zw);
+    geom::mat3_t< float > moi_recalculate(float X, float Z, float xw, float zw,
+                                          float Y, float dy);
+    bool moi_colide(std::vector< geom::vec3_t< float > > &cpoints, float x,
+                    float z);
 
 public:
-    bobboau::matrix moi_recalculate(int Xres, int Yres);
-    vec3_t< float > OffsetFromParent(int ObjNum);
-    void Transform(const matrix &transform, const vec3_t< float > &translation);
+    geom::mat3_t< float > moi_recalculate(int Xres, int Yres);
+    geom::vec3_t< float > OffsetFromParent(int ObjNum);
+    void Transform(const matrix &transform,
+                   const geom::vec3_t< float > &translation);
 
     PCS_Model()
         : header()
@@ -252,10 +254,10 @@ public:
     float GetMass();
     void GetMOI(std::vector< float > &tensor);
 
-    vec3_t< float > GetMinBounding();
-    vec3_t< float > GetMaxBounding();
-    vec3_t< float > GetCenterOfMass();
-    vec3_t< float > GetAutoCenter();
+    geom::vec3_t< float > GetMinBounding();
+    geom::vec3_t< float > GetMaxBounding();
+    geom::vec3_t< float > GetCenterOfMass();
+    geom::vec3_t< float > GetAutoCenter();
 
     size_t GetModelInfoCount() { return model_info.size(); }
     int GetLODCount();
@@ -298,10 +300,10 @@ public:
     void SetMass(float mass);
     void SetMOI(float tensor[3][3]); // float[3][3]
 
-    void SetMinBounding(const vec3_t< float > &bnd);
-    void SetMaxBounding(const vec3_t< float > &bnd);
-    void SetCenterOfMass(const vec3_t< float > &cnt);
-    void SetAutoCenter(const vec3_t< float > &cnt);
+    void SetMinBounding(const geom::vec3_t< float > &bnd);
+    void SetMaxBounding(const geom::vec3_t< float > &bnd);
+    void SetCenterOfMass(const geom::vec3_t< float > &cnt);
+    void SetAutoCenter(const geom::vec3_t< float > &cnt);
 
     void AddModelInfo(std::string info = "");
     void SetModelInfo(unsigned int idx, std::string info);
@@ -445,10 +447,10 @@ public:
         return false;
     }
 
-    vec3_t< float > get_model_offset(int i)
+    geom::vec3_t< float > get_model_offset(int i)
     {
         if (i >= (int)subobjects.size())
-            return vec3_t< float >{ 0, 0, 0 };
+            return geom::vec3_t< float >{ 0, 0, 0 };
         if (i < 0)
             return autocentering;
         return get_model_offset(subobjects[i].parent_sobj) + subobjects[i].offset;

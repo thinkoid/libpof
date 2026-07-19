@@ -43,8 +43,8 @@ BF_WriteString(std::ostream &out, std::string &str)
 void
 pcs_vertex::Read(std::istream &in, int ver)
 {
-    BFRead(point, vec3_t< float >) BFRead(norm, vec3_t< float >) BFRead(u, float)
-        BFRead(v, float) if (ver >= 101)
+    BFRead(point, geom::vec3_t< float >) BFRead(norm, geom::vec3_t< float >)
+        BFRead(u, float) BFRead(v, float) if (ver >= 101)
     {
         BFRead(facet_angle, float)
     }
@@ -57,7 +57,7 @@ pcs_vertex::Read(std::istream &in, int ver)
 void
 pcs_vertex::Write(std::ostream &out)
 {
-    BFWrite(point, vec3_t< float >) BFWrite(norm, vec3_t< float >)
+    BFWrite(point, geom::vec3_t< float >) BFWrite(norm, geom::vec3_t< float >)
         BFWrite(u, float) BFWrite(v, float) BFWrite(facet_angle, float)
 }
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -67,14 +67,14 @@ pcs_polygon::Read(std::istream &in, int ver)
 {
     if (ver >= 101)
         BFReadAdvVector(verts) else BFReadVector(verts) BFRead(texture_id, int)
-            BFRead(norm, vec3_t< float >)
+            BFRead(norm, geom::vec3_t< float >)
 }
 
 void
 pcs_polygon::Write(std::ostream &out)
 {
     BFWriteAdvVector(verts) BFWrite(texture_id, int)
-        BFWrite(norm, vec3_t< float >)
+        BFWrite(norm, geom::vec3_t< float >)
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -85,16 +85,16 @@ pcs_sobj::Write(std::ostream &out)
     //BF_WriteString
     BFWrite(parent_sobj, int)
         BFWrite(radius_overridden ? radius_override : radius, float)
-            BFWrite(offset, vec3_t< float >)
-                BFWrite(geometric_center, vec3_t< float >)
+            BFWrite(offset, geom::vec3_t< float >)
+                BFWrite(geometric_center, geom::vec3_t< float >)
                     BFWrite(bounding_box_min_point_overridden
                                 ? bounding_box_min_point_override
                                 : bounding_box_min_point,
-                            vec3_t< float >)
+                            geom::vec3_t< float >)
                         BFWrite(bounding_box_max_point_overridden
                                     ? bounding_box_max_point_override
                                     : bounding_box_max_point,
-                                vec3_t< float >) BFWriteString(name);
+                                geom::vec3_t< float >) BFWriteString(name);
     BFWriteString(properties);
     BFWrite(movement_type, int) BFWrite(movement_axis, int)
 
@@ -106,10 +106,11 @@ void
 pcs_sobj::Read(std::istream &in, int ver)
 {
     BFRead(parent_sobj, int) BFRead(radius, float) radius_override = radius;
-    BFRead(offset, vec3_t< float >) BFRead(geometric_center, vec3_t< float >)
-        BFRead(bounding_box_min_point, vec3_t< float >)
-            bounding_box_min_point_override = bounding_box_min_point;
-    BFRead(bounding_box_max_point, vec3_t< float >)
+    BFRead(offset, geom::vec3_t< float >)
+        BFRead(geometric_center, geom::vec3_t< float >)
+            BFRead(bounding_box_min_point, geom::vec3_t< float >)
+                bounding_box_min_point_override = bounding_box_min_point;
+    BFRead(bounding_box_max_point, geom::vec3_t< float >)
         bounding_box_max_point_override = bounding_box_max_point;
     BFReadString(name);
     BFReadString(properties);
@@ -126,15 +127,15 @@ pcs_sobj::Read(std::istream &in, int ver)
 void
 pcs_special::Read(std::istream &in, int ver)
 {
-    BFReadString(name) BFReadString(properties) BFRead(point, vec3_t< float >)
-        BFRead(radius, float)
+    BFReadString(name) BFReadString(properties)
+        BFRead(point, geom::vec3_t< float >) BFRead(radius, float)
 }
 
 void
 pcs_special::Write(std::ostream &out)
 {
-    BFWriteString(name) BFWriteString(properties) BFWrite(point, vec3_t< float >)
-        BFWrite(radius, float)
+    BFWriteString(name) BFWriteString(properties)
+        BFWrite(point, geom::vec3_t< float >) BFWrite(radius, float)
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -157,14 +158,14 @@ void
 pcs_turret::Read(std::istream &in, int ver)
 {
     BFRead(type, int) BFRead(sobj_parent, int) BFRead(sobj_par_phys, int)
-        BFRead(turret_normal, vec3_t< float >) BFReadVector(fire_points)
+        BFRead(turret_normal, geom::vec3_t< float >) BFReadVector(fire_points)
 }
 
 void
 pcs_turret::Write(std::ostream &out)
 {
     BFWrite(type, int) BFWrite(sobj_parent, int) BFWrite(sobj_par_phys, int)
-        BFWrite(turret_normal, vec3_t< float >) BFWriteVector(fire_points)
+        BFWrite(turret_normal, geom::vec3_t< float >) BFWriteVector(fire_points)
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
@@ -200,38 +201,38 @@ pcs_thruster::Write(std::ostream &out)
 void
 pcs_insig::Read(std::istream &in, int ver)
 {
-    BFRead(lod, int) BFRead(offset, vec3_t< float >) BFReadVector(faces)
+    BFRead(lod, int) BFRead(offset, geom::vec3_t< float >) BFReadVector(faces)
 }
 
 void
 pcs_insig::Write(std::ostream &out)
 {
-    BFWrite(lod, int) BFWrite(offset, vec3_t< float >) BFWriteVector(faces)
+    BFWrite(lod, int) BFWrite(offset, geom::vec3_t< float >) BFWriteVector(faces)
 }
 
 bool
 pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
                     const float epsilon)
 {
-    if (!(generator.up != vec3_t< float >{} &&
-          generator.forward != vec3_t< float >{} && generator.radius > 0.0f &&
-          generator.subdivision > 0)) {
+    if (!(generator.up != geom::vec3_t< float >{} &&
+          generator.forward != geom::vec3_t< float >{} &&
+          generator.radius > 0.0f && generator.subdivision > 0)) {
         return false;
     }
-    vec3_t< float > forward = MakeUnitVector(generator.forward);
-    vec3_t< float > up = MakeUnitVector(generator.up -
-                                        (dot(generator.up, forward) * forward));
-    vec3_t< float > right = CrossProduct(forward, up);
+    geom::vec3_t< float > forward = geom::unit_from(generator.forward);
+    geom::vec3_t< float > up = geom::unit_from(
+        generator.up - (geom::dot(generator.up, forward) * forward));
+    geom::vec3_t< float > right = geom::cross(forward, up);
     matrix transform(up, right, forward);
     transform = transform * (2.0f / generator.radius);
 
-    std::vector< std::vector< vec3_t< float > > > polys;
+    std::vector< std::vector< geom::vec3_t< float > > > polys;
     for (std::vector< pcs_polygon >::const_iterator it = polygons.begin();
          it != polygons.end(); ++it) {
-        if (dot(it->norm, forward) >= 0) {
+        if (geom::dot(it->norm, forward) >= 0) {
             continue;
         }
-        std::vector< vec3_t< float > > transformed;
+        std::vector< geom::vec3_t< float > > transformed;
         for (std::vector< pcs_vertex >::const_iterator jt = it->verts.begin();
              jt != it->verts.end(); ++jt) {
             transformed.push_back(transform * (jt->point - generator.pos));
@@ -247,8 +248,9 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
     for (unsigned int j = 0; j < polys.size(); j++) {
         for (int i = 0; i < generator.subdivision; i++) {
             for (int k = 0; k < generator.subdivision; k++) {
-                vec3_t< float > point{ i * 2.0f / generator.subdivision - 1,
-                                       k * 2.0f / generator.subdivision - 1, 0 };
+                geom::vec3_t< float > point{ i * 2.0f / generator.subdivision - 1,
+                                             k * 2.0f / generator.subdivision - 1,
+                                             0 };
                 if (inside_polygon(point, polys[j])) {
                     float result = interpolate_z(point, polys[j]);
                     if (result < zbuffer[i * generator.subdivision + k]) {
@@ -267,7 +269,7 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
     }
     transform = transform.invert();
     pcs_insig_face face;
-    vec3_t< float > min_bounding_box{}, max_bounding_box{};
+    geom::vec3_t< float > min_bounding_box{}, max_bounding_box{};
     bool merged = true;
     while (merged) {
         merged = false;
@@ -276,12 +278,12 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
             std::set< unsigned int >::const_iterator jt = it;
             ++jt;
             for (; jt != included_polys.end(); ++jt) {
-                if (dot(MakeUnitVector(
-                            CrossProduct(polys[*it][1] - polys[*it][0],
-                                         polys[*it][2] - polys[*it][0])),
-                        MakeUnitVector(CrossProduct(
-                            polys[*jt][1] - polys[*jt][0],
-                            polys[*jt][2] - polys[*jt][0]))) > epsilon) {
+                if (geom::dot(geom::unit_from(
+                                  geom::cross(polys[*it][1] - polys[*it][0],
+                                              polys[*it][2] - polys[*it][0])),
+                              geom::unit_from(geom::cross(
+                                  polys[*jt][1] - polys[*jt][0],
+                                  polys[*jt][2] - polys[*jt][0]))) > epsilon) {
                     for (size_t k = 0; k < polys[*it].size() && !merged; k++) {
                         for (size_t l = 0; l < polys[*jt].size() && !merged;
                              l++) {
@@ -316,7 +318,7 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
     }
     for (std::set< unsigned int >::const_iterator it = included_polys.begin();
          it != included_polys.end(); ++it) {
-        std::vector< vec3_t< float > > clipped_poly(clip(polys[*it]));
+        std::vector< geom::vec3_t< float > > clipped_poly(clip(polys[*it]));
         for (unsigned int i = 0; i < clipped_poly.size() - 2; i++) {
             face.verts[0] = generator.pos + (transform * clipped_poly[i]);
             face.u[0] = (1.0f + clipped_poly[i][1]) / 2.0f;
@@ -341,8 +343,8 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
             }
         }
     }
-    vec3_t< float > center = min_bounding_box +
-                             ((max_bounding_box - min_bounding_box) / 2.0f);
+    geom::vec3_t< float > center = min_bounding_box +
+                                   ((max_bounding_box - min_bounding_box) / 2.0f);
     offset = center - forward * (generator.distance);
     for (unsigned int i = 0; i < faces.size(); i++) {
         for (int j = 0; j < 3; j++) {
@@ -364,25 +366,26 @@ public:
         , c(c_in)
     { }
 
-    bool inside(const vec3_t< float > &v) const
+    bool inside(const geom::vec3_t< float > &v) const
     {
         return a * v[0] + b * v[1] + c >= 0;
     }
 
-    vec3_t< float > intersection(const vec3_t< float > &u,
-                                 const vec3_t< float > &v) const
+    geom::vec3_t< float > intersection(const geom::vec3_t< float > &u,
+                                       const geom::vec3_t< float > &v) const
     {
-        vec3_t< float > direction = v - u;
+        geom::vec3_t< float > direction = v - u;
         float t = (a * u[0] + b * u[1] + c) /
                   (a * (u[0] - v[0]) + b * (u[1] - v[1]));
         return u + (t * direction);
     }
 };
 
-std::vector< vec3_t< float > >
-clip_edge(const std::vector< vec3_t< float > > verts, const edge &current_edge)
+std::vector< geom::vec3_t< float > >
+clip_edge(const std::vector< geom::vec3_t< float > > verts,
+          const edge &current_edge)
 {
-    std::vector< vec3_t< float > > result;
+    std::vector< geom::vec3_t< float > > result;
     unsigned int i;
     int j;
     for (i = 0, j = verts.size() - 1; i < verts.size(); j = i++) {
@@ -401,8 +404,8 @@ clip_edge(const std::vector< vec3_t< float > > verts, const edge &current_edge)
 
 }
 
-std::vector< vec3_t< float > >
-pcs_insig::clip(const std::vector< vec3_t< float > > &verts)
+std::vector< geom::vec3_t< float > >
+pcs_insig::clip(const std::vector< geom::vec3_t< float > > &verts)
 {
     return clip_edge(
         clip_edge(clip_edge(clip_edge(verts, edge(1, 0, 1)), edge(-1, 0, 1)),
@@ -411,8 +414,8 @@ pcs_insig::clip(const std::vector< vec3_t< float > > &verts)
 }
 
 float
-pcs_insig::interpolate_z(const vec3_t< float > &v,
-                         const std::vector< vec3_t< float > > &verts)
+pcs_insig::interpolate_z(const geom::vec3_t< float > &v,
+                         const std::vector< geom::vec3_t< float > > &verts)
 {
     if (verts.size() < 3) {
         return FLT_MAX;
@@ -422,13 +425,13 @@ pcs_insig::interpolate_z(const vec3_t< float > &v,
         transform.a2d[i][2] = 1.0f;
     }
     transform = transform.invert();
-    vec3_t< float > z{ verts[0][2], verts[1][2], verts[2][2] };
-    return dot(transform * z, vec3_t< float >{ v[0], v[1], 1 });
+    geom::vec3_t< float > z{ verts[0][2], verts[1][2], verts[2][2] };
+    return geom::dot(transform * z, geom::vec3_t< float >{ v[0], v[1], 1 });
 }
 
 bool
-pcs_insig::inside_polygon(const vec3_t< float > &v,
-                          const std::vector< vec3_t< float > > &verts)
+pcs_insig::inside_polygon(const geom::vec3_t< float > &v,
+                          const std::vector< geom::vec3_t< float > > &verts)
 {
     bool result = false;
     unsigned int i;
@@ -445,10 +448,10 @@ pcs_insig::inside_polygon(const vec3_t< float > &v,
 }
 
 bool
-pcs_insig::outside_viewport(const std::vector< vec3_t< float > > &verts)
+pcs_insig::outside_viewport(const std::vector< geom::vec3_t< float > > &verts)
 {
     bool abovex(true), abovey(true), belowx(true), belowy(true), belowz(true);
-    for (std::vector< vec3_t< float > >::const_iterator it = verts.begin();
+    for (std::vector< geom::vec3_t< float > >::const_iterator it = verts.begin();
          it != verts.end(); ++it) {
         if ((*it)[0] >= -1.0f) {
             belowx = false;
@@ -537,8 +540,8 @@ pmf_bsp_cache::Write(std::ostream &out)
 
 void
 pcs_sobj::Transform(PCS_Model &model, int idx, const matrix &transform,
-                    const vec3_t< float > &translation, bool transform_pivot,
-                    bool fixed_pivot)
+                    const geom::vec3_t< float > &translation,
+                    bool transform_pivot, bool fixed_pivot)
 {
     if (parent_sobj == -1) {
         fixed_pivot = true;
@@ -551,7 +554,7 @@ pcs_sobj::Transform(PCS_Model &model, int idx, const matrix &transform,
 void
 pcs_sobj::TransformBefore(PCS_Model &model, int idx)
 {
-    vec3_t< float > global_offset(-1.0f * model.OffsetFromParent(idx));
+    geom::vec3_t< float > global_offset(-1.0f * model.OffsetFromParent(idx));
     matrix transform;
     // Child subobjects:
     for (int i = 0; i < model.GetSOBJCount(); i++) {
@@ -582,49 +585,51 @@ pcs_sobj::TransformBefore(PCS_Model &model, int idx)
 
 void
 pcs_sobj::TransformAfter(PCS_Model &model, int idx, const matrix &transform,
-                         const vec3_t< float > &translation, bool transform_pivot,
-                         bool fixed_pivot)
+                         const geom::vec3_t< float > &translation,
+                         bool transform_pivot, bool fixed_pivot)
 {
     // TODO: uvec, fvec
     // TODO: rotation axis...
-    vec3_t< float > subtranslation = translation;
+    geom::vec3_t< float > subtranslation = translation;
     if (transform_pivot) {
         offset = transform * offset;
     }
     if (!fixed_pivot) {
         offset += subtranslation;
-        subtranslation = vec3_t< float >{};
+        subtranslation = geom::vec3_t< float >{};
     }
-    vec3_t< float > global_offset(model.OffsetFromParent(idx));
+    geom::vec3_t< float > global_offset(model.OffsetFromParent(idx));
     bool should_reverse = transform.determinant() < 0.0f;
     header_data header = model.get_header();
 
     if (!polygons.empty()) {
-        bounding_box_min_point = vec3_t< float >{ FLT_MAX, FLT_MAX, FLT_MAX };
-        bounding_box_max_point = vec3_t< float >{ FLT_MIN, FLT_MIN, FLT_MIN };
+        bounding_box_min_point = geom::vec3_t< float >{ FLT_MAX, FLT_MAX,
+                                                        FLT_MAX };
+        bounding_box_max_point = geom::vec3_t< float >{ -FLT_MAX, -FLT_MAX,
+                                                        -FLT_MAX };
         radius = 0.0f;
     }
     for (std::vector< pcs_polygon >::iterator it = polygons.begin();
          it < polygons.end(); ++it) {
-        it->norm = SafeMakeUnitVector(transform * it->norm);
+        it->norm = geom::safe_unit_from(transform * it->norm);
         it->centeroid = transform * it->centeroid + subtranslation;
         for (std::vector< pcs_vertex >::iterator jt = it->verts.begin();
              jt < it->verts.end(); ++jt) {
             jt->point = transform * jt->point + subtranslation;
-            ExpandBoundingBoxes(bounding_box_max_point, bounding_box_min_point,
+            geom::expand_bounds(bounding_box_min_point, bounding_box_max_point,
                                 jt->point);
-            float point_radius = Magnitude(jt->point);
+            float point_radius = geom::mag(jt->point);
             if (point_radius > radius) {
                 radius = point_radius;
             }
             // N.B.: Only expands global bounding boxes and radius.
-            float point_global_radius = Magnitude(jt->point + global_offset);
+            float point_global_radius = geom::mag(jt->point + global_offset);
             if (point_global_radius > header.max_radius) {
                 header.max_radius = point_global_radius;
             }
-            ExpandBoundingBoxes(header.max_bounding, header.min_bounding,
+            geom::expand_bounds(header.min_bounding, header.max_bounding,
                                 jt->point + global_offset);
-            jt->norm = SafeMakeUnitVector(transform * jt->norm);
+            jt->norm = geom::safe_unit_from(transform * jt->norm);
         }
         if (should_reverse) {
             std::reverse(it->verts.begin(), it->verts.end());
@@ -677,10 +682,11 @@ pcs_sobj::TransformAfter(PCS_Model &model, int idx, const matrix &transform,
 }
 
 void
-pcs_turret::Transform(const matrix &transform, const vec3_t< float > &translation)
+pcs_turret::Transform(const matrix &transform,
+                      const geom::vec3_t< float > &translation)
 {
-    turret_normal = SafeMakeUnitVector(transform * turret_normal);
-    for (std::vector< vec3_t< float > >::iterator it = fire_points.begin();
+    turret_normal = geom::safe_unit_from(transform * turret_normal);
+    for (std::vector< geom::vec3_t< float > >::iterator it = fire_points.begin();
          it < fire_points.end(); ++it) {
         *it = transform * *it + translation;
     }
@@ -688,15 +694,15 @@ pcs_turret::Transform(const matrix &transform, const vec3_t< float > &translatio
 
 void
 pcs_eye_pos::Transform(const matrix &transform,
-                       const vec3_t< float > &translation)
+                       const geom::vec3_t< float > &translation)
 {
     sobj_offset = transform * sobj_offset + translation;
-    normal = SafeMakeUnitVector(transform * normal);
+    normal = geom::safe_unit_from(transform * normal);
 }
 
 void
 pcs_glow_array::Transform(const matrix &transform,
-                          const vec3_t< float > &translation)
+                          const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_thrust_glow >::iterator it = lights.begin();
          it < lights.end(); ++it) {
@@ -706,7 +712,7 @@ pcs_glow_array::Transform(const matrix &transform,
 
 void
 pcs_thruster::Transform(const matrix &transform,
-                        const vec3_t< float > &translation)
+                        const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_thrust_glow >::iterator it = points.begin();
          it < points.end(); ++it) {
@@ -716,14 +722,14 @@ pcs_thruster::Transform(const matrix &transform,
 
 void
 pcs_thrust_glow::Transform(const matrix &transform,
-                           const vec3_t< float > &translation)
+                           const geom::vec3_t< float > &translation)
 {
     float norm_before, norm_after;
     pos = transform * pos + translation;
-    norm_before = Magnitude(norm);
+    norm_before = geom::mag(norm);
     norm = transform * norm;
-    norm_after = Magnitude(norm);
-    norm = SafeMakeUnitVector(norm);
+    norm_after = geom::mag(norm);
+    norm = geom::safe_unit_from(norm);
     if (norm_after > 1e-5) {
         radius *= sqrt(
             std::fabs(transform.determinant() / norm_after * norm_before));
@@ -734,28 +740,29 @@ pcs_thrust_glow::Transform(const matrix &transform,
 }
 
 void
-pcs_insig::Transform(const matrix &transform, const vec3_t< float > &translation)
+pcs_insig::Transform(const matrix &transform,
+                     const geom::vec3_t< float > &translation)
 {
     offset = transform * offset + translation;
     for (std::vector< pcs_insig_face >::iterator it = faces.begin();
          it < faces.end(); ++it) {
-        it->Transform(transform, vec3_t< float >{});
+        it->Transform(transform, geom::vec3_t< float >{});
     }
     generator.Transform(transform, translation);
 }
 
 void
 pcs_insig_generator::Transform(const matrix &transform,
-                               const vec3_t< float > &translation)
+                               const geom::vec3_t< float > &translation)
 {
     pos = transform * pos + translation;
-    forward = SafeMakeUnitVector(transform * forward);
-    up = SafeMakeUnitVector(transform * up);
+    forward = geom::safe_unit_from(transform * forward);
+    up = geom::safe_unit_from(transform * up);
 }
 
 void
 pcs_insig_face::Transform(const matrix &transform,
-                          const vec3_t< float > &translation)
+                          const geom::vec3_t< float > &translation)
 {
     for (int i = 0; i < 3; i++) {
         verts[i] = transform * verts[i] + translation;
@@ -766,7 +773,8 @@ pcs_insig_face::Transform(const matrix &transform,
 }
 
 void
-pcs_path::Transform(const matrix &transform, const vec3_t< float > &translation)
+pcs_path::Transform(const matrix &transform,
+                    const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_pvert >::iterator it = verts.begin(); it < verts.end();
          ++it) {
@@ -775,7 +783,8 @@ pcs_path::Transform(const matrix &transform, const vec3_t< float > &translation)
 }
 
 void
-pcs_pvert::Transform(const matrix &transform, const vec3_t< float > &translation)
+pcs_pvert::Transform(const matrix &transform,
+                     const geom::vec3_t< float > &translation)
 {
     pos = transform * pos + translation;
     radius *= pow(std::fabs(transform.determinant()), 1.0f / 3);
@@ -783,7 +792,7 @@ pcs_pvert::Transform(const matrix &transform, const vec3_t< float > &translation
 
 void
 pcs_dock_point::Transform(PCS_Model &model, const matrix &transform,
-                          const vec3_t< float > &translation)
+                          const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_hardpoint >::iterator it = dockpoints.begin();
          it < dockpoints.end(); ++it) {
@@ -799,13 +808,13 @@ pcs_dock_point::Transform(PCS_Model &model, const matrix &transform,
 
 void
 pcs_shield_triangle::Transform(PCS_Model &model, const matrix &transform,
-                               const vec3_t< float > &translation)
+                               const geom::vec3_t< float > &translation)
 {
-    face_normal = SafeMakeUnitVector(transform * face_normal);
+    face_normal = geom::safe_unit_from(transform * face_normal);
     header_data header = model.get_header();
     for (int i = 0; i < 3; i++) {
         corners[i] = transform * corners[i] + translation;
-        ExpandBoundingBoxes(header.max_bounding, header.min_bounding, corners[i]);
+        geom::expand_bounds(header.min_bounding, header.max_bounding, corners[i]);
     }
     if (transform.determinant() < 0.0f) {
         std::reverse(corners, corners + 3);
@@ -815,14 +824,15 @@ pcs_shield_triangle::Transform(PCS_Model &model, const matrix &transform,
 
 void
 pcs_hardpoint::Transform(const matrix &transform,
-                         const vec3_t< float > &translation)
+                         const geom::vec3_t< float > &translation)
 {
-    norm = SafeMakeUnitVector(transform * norm);
+    norm = geom::safe_unit_from(transform * norm);
     point = transform * point + translation;
 }
 
 void
-pcs_slot::Transform(const matrix &transform, const vec3_t< float > &translation)
+pcs_slot::Transform(const matrix &transform,
+                    const geom::vec3_t< float > &translation)
 {
     for (std::vector< pcs_hardpoint >::iterator it = muzzles.begin();
          it < muzzles.end(); ++it) {
@@ -832,7 +842,7 @@ pcs_slot::Transform(const matrix &transform, const vec3_t< float > &translation)
 
 void
 pcs_special::Transform(PCS_Model &model, const matrix &transform,
-                       const vec3_t< float > &translation)
+                       const geom::vec3_t< float > &translation)
 {
     point = transform * point + translation;
     radius *= pow(std::fabs(transform.determinant()), 1.0f / 3);

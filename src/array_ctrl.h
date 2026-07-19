@@ -556,18 +556,19 @@ public:
 };
 
 //array of vectors
-class vector_array_ctrl : public type_array_ctrl< vec3_t< float >, vector_ctrl >
+class vector_array_ctrl
+    : public type_array_ctrl< geom::vec3_t< float >, vector_ctrl >
 {
 public:
     vector_array_ctrl(wxWindow *parent, wxString Title, wxString subTitle,
                       int orient = wxHORIZONTAL, int flags = 0, int ID = -1)
-        : type_array_ctrl< vec3_t< float >, vector_ctrl >(parent, Title, subTitle,
-                                                          orient, flags, ID)
+        : type_array_ctrl< geom::vec3_t< float >, vector_ctrl >(
+              parent, Title, subTitle, orient, flags, ID)
     { }
 
     virtual void on_new_clicked(wxCommandEvent &e)
     {
-        resizeable_array_ctrl< vec3_t< float > >::on_new_clicked(e);
-        set_curent_value(vec3_t< float >{ 0, 0, 0 });
+        resizeable_array_ctrl< geom::vec3_t< float > >::on_new_clicked(e);
+        set_curent_value(geom::vec3_t< float >{ 0, 0, 0 });
     }
 };

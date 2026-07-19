@@ -10,6 +10,7 @@ project(
 )
 
 cpp = meson.get_compiler('cpp')
+boost_dep = dependency('boost')
 
 if host_machine.system() != 'linux'
     error('PCS2 supports Linux only')
@@ -63,6 +64,7 @@ pcs2_sources = files(
 )
 
 pcs2_dependencies = [
+    boost_dep,
     dependency('epoxy'),
     dependency('gl'),
     dependency('glu'),
@@ -114,6 +116,7 @@ vec3d_test = executable(
         'src/vec3d.cpp',
     ),
     include_directories: include_directories('src'),
+    dependencies: boost_dep,
 )
 
 test('vec3d', vec3d_test)

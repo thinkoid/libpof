@@ -9,6 +9,8 @@
 #include <cmath>
 #include <iostream>
 
+namespace pof::geometry {
+
 //****************************************************************************************************************
 
 std::ostream &
@@ -29,128 +31,84 @@ operator>>(std::istream &in, vec3_t< float > &vec)
 }
 
 void
-ExpandBoundingBoxes(vec3_t< float > &max, vec3_t< float > &min,
-                    const vec3_t< float > &cur)
+expand_bounds(vec3_t< float > &min, vec3_t< float > &max,
+              const vec3_t< float > &point)
 {
-    if (cur[0] > max[0])
-        max[0] = cur[0];
-    if (cur[1] > max[1])
-        max[1] = cur[1];
-    if (cur[2] > max[2])
-        max[2] = cur[2];
-
-    if (cur[0] < min[0])
-        min[0] = cur[0];
-    if (cur[1] < min[1])
-        min[1] = cur[1];
-    if (cur[2] < min[2])
-        min[2] = cur[2];
+    for (std::size_t i = 0; i < point.size(); ++i) {
+        min[i] = std::min(min[i], point[i]);
+        max[i] = std::max(max[i], point[i]);
+    }
 }
 
 float
-FindObjectRadius(const vec3_t< float > &max, const vec3_t< float > &min,
-                 const vec3_t< float > &center)
+bounding_radius(const vec3_t< float > &min, const vec3_t< float > &max,
+                const vec3_t< float > &center)
 {
-    vec3_t< float > temp_vector{};
-    // Set Radius
-    if (std::fabs(max[0] - center[0]) > std::fabs(center[0] - min[0]))
-        temp_vector[0] = std::fabs(max[0] - center[0]);
-    else
-        temp_vector[0] = std::fabs(center[0] - min[0]);
-
-    if (std::fabs(max[1] - center[1]) > std::fabs(center[1] - min[1]))
-        temp_vector[1] = std::fabs(max[1] - center[1]);
-    else
-        temp_vector[1] = std::fabs(center[1] - min[1]);
-
-    if (std::fabs(max[2] - center[2]) > std::fabs(center[2] - min[2]))
-        temp_vector[2] = std::fabs(max[2] - center[2]);
-    else
-        temp_vector[2] = std::fabs(center[2] - min[2]);
-    return Magnitude(temp_vector);
+    vec3_t< float > extent{};
+    for (std::size_t i = 0; i < extent.size(); ++i)
+        extent[i] = std::max(std::fabs(max[i] - center[i]),
+                             std::fabs(center[i] - min[i]));
+    return mag(extent);
 }
 
-//returns distance of p from the line defined as starting at lp and
-//going in the direction of ln, is negitive if the point is behind
-//the start of the line
 float
-point_line_distance(const vec3_t< float > &p, const vec3_t< float > &lp,
-                    const vec3_t< float > &ln)
+signed_dist_to_ray(const vec3_t< float > &point,
+                   const vec3_t< float > &ray_origin,
+                   const vec3_t< float > &ray_direction)
 {
-    const vec3_t< float > direction = MakeUnitVector(ln);
+    const vec3_t< float > direction = unit_from(ray_direction);
 
-    vec3_t< float > nearest{};
-    float comp;
+    const float projection = dot(point - ray_origin, direction);
+    const vec3_t< float > nearest = ray_origin + direction * projection;
 
-    comp = dot(p - lp, direction);
-    nearest = lp + direction * comp;
-
-    if (comp < 0.0f)
-        return -1.0f * Distance(nearest, p);
-    else
-        return Distance(nearest, p);
+    const float distance = dist(nearest, point);
+    return projection < 0.0f ? -distance : distance;
 }
 
 vec3_t< float >
-plane_line_intersect(vec3_t< float > plane_pt, vec3_t< float > plane_norm,
-                     vec3_t< float > line_pt, vec3_t< float > line_norm,
-                     bool *success)
+intersect(vec3_t< float > plane_point, vec3_t< float > plane_normal,
+          vec3_t< float > line_point, vec3_t< float > line_direction,
+          bool *success)
 {
-    vec3_t< float > w = line_pt - plane_pt;
+    const vec3_t< float > offset = line_point - plane_point;
 
-    float d = -dot(plane_norm, line_norm);
+    const float denominator = -dot(plane_normal, line_direction);
 
-    if (d == 0.0f) {
+    if (denominator == 0.0f) {
         if (success)
             *success = false;
         return vec3_t< float >{ 0, 0, 0 };
     }
     if (success)
         *success = true;
-    vec3_t< float > temp(line_norm);
-    return line_pt + temp * (dot(plane_norm, w) / d);
-}
-
-//returns the closest point on the given line
-vec3_t< float >
-closest_point_on_line(vec3_t< float > p, vec3_t< float > lp, vec3_t< float > ln)
-{
-    ln = MakeUnitVector(ln);
-
-    return lp + ln * dot(p - lp, ln);
-}
-
-float
-matrix_determinant_from_vectors(vec3_t< float > v1, vec3_t< float > v2,
-                                vec3_t< float > v3)
-{
-    float ans;
-    ans = v1[0] * v2[1] * v3[2];
-    ans += v2[0] * v3[1] * v1[2];
-    ans += v3[0] * v1[1] * v2[2];
-    ans -= v1[2] * v2[1] * v3[0];
-    ans -= v2[2] * v3[1] * v1[0];
-    ans -= v3[2] * v1[1] * v2[0];
-
-    return ans;
+    return line_point +
+           line_direction * (dot(plane_normal, offset) / denominator);
 }
 
 vec3_t< float >
-closest_point_between_lines(vec3_t< float > p1, vec3_t< float > v1,
-                            vec3_t< float > p2, vec3_t< float > v2)
+project_onto_line(vec3_t< float > point, vec3_t< float > line_point,
+                  vec3_t< float > line_direction)
 {
-    vec3_t< float > cross{}, delta{};
-    cross = CrossProduct(v1, v2);
-    delta = p2 - p1;
+    line_direction = unit_from(line_direction);
 
-    float denominator = Magnitude(cross);
-    denominator *= denominator;
-    float num_s, s;
+    return line_point + line_direction * dot(point - line_point, line_direction);
+}
+
+vec3_t< float >
+closest_on_first_line(vec3_t< float > first_point,
+                      vec3_t< float > first_direction,
+                      vec3_t< float > second_point,
+                      vec3_t< float > second_direction)
+{
+    const vec3_t< float > line_cross = cross(first_direction, second_direction);
+    const vec3_t< float > delta = second_point - first_point;
+
+    const float denominator = dot(line_cross, line_cross);
 
     if (denominator > 1e-10) {
-        num_s = matrix_determinant_from_vectors(delta, v2, cross);
-        s = num_s / denominator;
-        return p1 + v1 * s;
+        const float numerator = dot(cross(delta, second_direction), line_cross);
+        const float s = numerator / denominator;
+        return first_point + first_direction * s;
     }
     else {
         return vec3_t< float >{ 0, 0, 0 };
@@ -235,3 +193,5 @@ point_face(const vec3_t< float > &point, std::span< const vec3_t< float > > vert
 
     return inter != 0;
 }
+
+} // namespace pof::geometry

@@ -22,15 +22,15 @@ lowercase(std::string value)
 
 using namespace std;
 
-vec3_t< float >
-COBtoStandard(const vec3_t< float > &cobvec)
+geom::vec3_t< float >
+COBtoStandard(const geom::vec3_t< float > &cobvec)
 {
     //B,C,A->A,B,C
     return { cobvec[1], cobvec[2], cobvec[0] };
 }
 
-vec3_t< float >
-StandardToCOB(const vec3_t< float > &stdvec)
+geom::vec3_t< float >
+StandardToCOB(const geom::vec3_t< float > &stdvec)
 {
     //A,B,C->B,C,A
     return { stdvec[2], stdvec[0], stdvec[1] };
@@ -38,13 +38,14 @@ StandardToCOB(const vec3_t< float > &stdvec)
 
 struct index_list_cache
 {
-    vec3_t< float > point{};
+    geom::vec3_t< float > point{};
     std::vector< unsigned int > list;
 };
 
 bool
-CheckListcache(std::vector< index_list_cache > &cache, vec3_t< float > point,
-               std::vector< unsigned int > &list, int size)
+CheckListcache(std::vector< index_list_cache > &cache,
+               geom::vec3_t< float > point, std::vector< unsigned int > &list,
+               int size)
 {
     for (unsigned int i = 0; i < (unsigned)size; i++) {
         if (cache[i].point == point) {
@@ -57,7 +58,7 @@ CheckListcache(std::vector< index_list_cache > &cache, vec3_t< float > point,
 }
 
 void
-AddCache(std::vector< index_list_cache > &cache, vec3_t< float > point,
+AddCache(std::vector< index_list_cache > &cache, geom::vec3_t< float > point,
          std::vector< unsigned int > &list, int &size)
 {
     if (unsigned(size) >= cache.size()) {
@@ -94,7 +95,7 @@ GroupPolymodels(COB &cob, int groupID)
 }
 
 std::vector< unsigned int >
-FindContainingPolygons(pcs_sobj &obj, vec3_t< float > &point, int exclude)
+FindContainingPolygons(pcs_sobj &obj, geom::vec3_t< float > &point, int exclude)
 {
     std::vector< unsigned int > containers;
     for (unsigned int i = 0; i < obj.polygons.size(); i++) {
@@ -150,7 +151,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     progress->Notify();
     pcs_shield_triangle shldtri;
     int ShldIndex = -1;
-    vec3_t< float > temp_vertex{};
+    geom::vec3_t< float > temp_vertex{};
     COB_PolH *pmtemp;
 
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
@@ -190,9 +191,9 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                     shldtri.corners[2] = TranslateToWorld(
                         temp_vertex, pmtemp->CurPos, pmtemp->local_axis, scaler);
 
-                    shldtri.face_normal = MakeUnitVector(
-                        FigureNormal(shldtri.corners[0], shldtri.corners[1],
-                                     shldtri.corners[2]));
+                    shldtri.face_normal = geom::unit_from(
+                        geom::normal_to(shldtri.corners[0], shldtri.corners[1],
+                                        shldtri.corners[2]));
                     this->AddShldTri(&shldtri);
                 }
             }
@@ -322,7 +323,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
     COB_Grou *temp_group;
     float u, v;
-    std::vector< vec3_t< float > > avgnorms;
+    std::vector< geom::vec3_t< float > > avgnorms;
 
     int LodCount = -1;
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
@@ -484,10 +485,11 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                             tempobj.polygons[offset + k].verts[l].facet_angle = -1;
                         }
                     }
-                    tempobj.polygons[offset + k].norm = MakeUnitVector(
-                        FigureNormal(tempobj.polygons[offset + k].verts[0].point,
-                                     tempobj.polygons[offset + k].verts[1].point,
-                                     tempobj.polygons[offset + k].verts[2].point));
+                    tempobj.polygons[offset + k].norm = geom::unit_from(
+                        geom::normal_to(
+                            tempobj.polygons[offset + k].verts[0].point,
+                            tempobj.polygons[offset + k].verts[1].point,
+                            tempobj.polygons[offset + k].verts[2].point));
 
                     for (l = 0; (unsigned)l <
                                     tempobj.polygons[offset + k].verts.size() &&
@@ -540,8 +542,9 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                     m = 0;
                     for (l = 0; l < temp_index_list.size(); l++) {
                         if (temp_index_list[l] != j) {
-                            u = Angle(tempobj.polygons[j].norm,
-                                      tempobj.polygons[temp_index_list[l]].norm);
+                            u = geom::angle(
+                                tempobj.polygons[j].norm,
+                                tempobj.polygons[temp_index_list[l]].norm);
                             u /= float(3.1415);
                             u *= 180;
                             if (u <= tempobj.polygons[j].verts[k].facet_angle) {
@@ -562,8 +565,8 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                                                               1);
                 }
 
-                ExpandBoundingBoxes(tempobj.bounding_box_max_point,
-                                    tempobj.bounding_box_min_point,
+                geom::expand_bounds(tempobj.bounding_box_min_point,
+                                    tempobj.bounding_box_max_point,
                                     tempobj.polygons[j].verts[k].point);
 
             } // tempobj.polygons[j].verts - k
@@ -571,9 +574,9 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         } // tempobj.polygons - j
 
         // Set Object Radius
-        tempobj.radius = FindObjectRadius(tempobj.bounding_box_max_point,
-                                          tempobj.bounding_box_min_point,
-                                          vec3_t< float >{ 0, 0, 0 });
+        tempobj.radius = geom::bounding_radius(tempobj.bounding_box_min_point,
+                                               tempobj.bounding_box_max_point,
+                                               geom::vec3_t< float >{ 0, 0, 0 });
 
         sprintf(CStringTemp, "Processing Objects (%d/%d) [Adding]", i,
                 InputFile.Group_Count());
@@ -596,13 +599,13 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     header.min_bounding = header.max_bounding = {};
 
     for (i = 0; i < (unsigned)GetSOBJCount(); i++) {
-        ExpandBoundingBoxes(header.max_bounding, header.min_bounding,
+        geom::expand_bounds(header.min_bounding, header.max_bounding,
                             SOBJ(0).bounding_box_max_point + header.mass_center);
-        ExpandBoundingBoxes(header.max_bounding, header.min_bounding,
+        geom::expand_bounds(header.min_bounding, header.max_bounding,
                             SOBJ(0).bounding_box_min_point + header.mass_center);
     }
-    header.max_radius = FindObjectRadius(header.max_bounding, header.min_bounding,
-                                         header.mass_center);
+    header.max_radius = geom::bounding_radius(
+        header.min_bounding, header.max_bounding, header.mass_center);
 
     //simple volume mass
     temp_vertex = header.max_bounding - header.min_bounding;
@@ -718,7 +721,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
             for (j = 0; j < turrets[i].fire_points.size(); j++) {
                 temp_vertex += turrets[i].fire_points[j];
             }
-            turrets[i].turret_normal = MakeUnitVector(
+            turrets[i].turret_normal = geom::unit_from(
                 temp_vertex / float(turrets[i].fire_points.size()));
         }
     }
@@ -769,7 +772,8 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                 // default Radius of 20.0 and unit vector in the rear direction default asignments
                 thrusters[i].points[thrusters[i].points.size() - 1] =
                     pcs_thrust_glow(temp_vertex,
-                                    vec3_t< float >{ 0.0f, 0.0f, -1.0f }, 20.0);
+                                    geom::vec3_t< float >{ 0.0f, 0.0f, -1.0f },
+                                    20.0);
             }
         }
     }
@@ -916,7 +920,7 @@ MakeStandardAxis(COB_Axis &local_Axis)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 COB_PolH
-MakePoly(std::string name, int ParId, int ChunkID, vec3_t< float > Center,
+MakePoly(std::string name, int ParId, int ChunkID, geom::vec3_t< float > Center,
          COB_Matrix CurPos)
 // this doesn't complete make it - just sets it up
 {
@@ -947,8 +951,8 @@ MakePoly(std::string name, int ParId, int ChunkID, vec3_t< float > Center,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 COB_Grou
-MakeGrou(std::string name, vec3_t< float > center, COB_Matrix CurPos, int ParId,
-         int ChunkID)
+MakeGrou(std::string name, geom::vec3_t< float > center, COB_Matrix CurPos,
+         int ParId, int ChunkID)
 {
     COB_Grou NewGrou;
 
@@ -978,7 +982,7 @@ MakeGrou(std::string name, vec3_t< float > center, COB_Matrix CurPos, int ParId,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 COB_Lght
-MakeLight(std::string name, int ParId, int ChunkID, vec3_t< float > pos,
+MakeLight(std::string name, int ParId, int ChunkID, geom::vec3_t< float > pos,
           COB_Matrix CurPos)
 {
     COB_Lght light;
@@ -1094,7 +1098,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     char CStringTemp[256];
     std::string strtmp, strtmp2, strtmp3;
     std::vector< unsigned int > temp_index_list;
-    std::vector< vec3_t< float > > points;
+    std::vector< geom::vec3_t< float > > points;
 
     std::vector< int > object_grou_chunkids;
     std::vector< int > object_pol_chunkids;
@@ -1125,7 +1129,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     progress->incrementWithMessage("Processing Shields");
 
     pcs_shield_triangle shldtri;
-    vec3_t< float > temp_vertex{};
+    geom::vec3_t< float > temp_vertex{};
 
     i = this->LOD(0);
     grou_temp = MakeGrou(this->subobjects[i].name,
@@ -1135,19 +1139,21 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     RootChunk = 999;
 
     if (this->shield_mesh.size() > 0) {
-        grou_temp = MakeGrou("shield", vec3_t< float >{ 0.0f, 0.0f, 0.0f },
+        grou_temp = MakeGrou("shield", geom::vec3_t< float >{ 0.0f, 0.0f, 0.0f },
                              def_matrix, RootChunk, ChunkID++);
         pol_temp = MakePoly("shieldmesh", grou_temp.head.ChunkID, ChunkID++,
-                            vec3_t< float >{ 0.0f, 0.0f, 0.0f }, def_matrix);
+                            geom::vec3_t< float >{ 0.0f, 0.0f, 0.0f },
+                            def_matrix);
         lght_temp = MakeLight("shieldmesh_light", grou_temp.head.ChunkID,
-                              ChunkID++, vec3_t< float >{ 0.0f, 0.0f, 0.0f },
+                              ChunkID++,
+                              geom::vec3_t< float >{ 0.0f, 0.0f, 0.0f },
                               def_matrix);
         mat_temp = MakeMat1("shield", pol_temp.head.ChunkID, ChunkID++, 0);
 
         // build a unique points list for the shield mesh
 
         points.resize(this->shield_mesh.size() * 3);
-        vec3_t< float > shldtvect{};
+        geom::vec3_t< float > shldtvect{};
 
         // make points list
         l = 0;
@@ -1430,7 +1436,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     for (i = 0; i < this->turrets.size(); i++) {
         for (j = 0; j < this->turrets[i].fire_points.size(); j++) {
             sprintf(CStringTemp, "Turret%02d-Fp%02d", (i + 1), j);
-            vec3_t< float > tmp_vector(
+            geom::vec3_t< float > tmp_vector(
                 this->get_model_offset(this->turrets[i].sobj_par_phys) +
                 this->turrets[i].fire_points[j]);
             lght_temp = MakeLight(

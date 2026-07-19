@@ -14,24 +14,24 @@ matrix::matrix()
 }
 
 // Construct a change of basis from e1,e2,e3 to the given vector
-matrix::matrix(vec3_t< float > basis)
+matrix::matrix(geom::vec3_t< float > basis)
 {
-    basis = MakeUnitVector(basis);
+    basis = geom::unit_from(basis);
     for (std::size_t j = 0; j < 3; ++j) {
         a2d[0][j] = basis[j];
     }
-    vec3_t< float > temp{ 1, 0, 0 };
-    temp = temp - dot(temp, basis) / dot(basis, basis) * basis;
-    if (temp == vec3_t< float >{ 0, 0, 0 }) {
-        temp = vec3_t< float >{ 0, 1, 0 };
+    geom::vec3_t< float > temp{ 1, 0, 0 };
+    temp = temp - geom::dot(temp, basis) / geom::dot(basis, basis) * basis;
+    if (temp == geom::vec3_t< float >{ 0, 0, 0 }) {
+        temp = geom::vec3_t< float >{ 0, 1, 0 };
         // shouldn't be necessary...
-        temp = temp - dot(temp, basis) / dot(basis, basis) * basis;
+        temp = temp - geom::dot(temp, basis) / geom::dot(basis, basis) * basis;
     }
-    temp = MakeUnitVector(temp);
+    temp = geom::unit_from(temp);
     for (std::size_t j = 0; j < 3; ++j) {
         a2d[1][j] = temp[j];
     }
-    temp = MakeUnitVector(CrossProduct(basis, temp));
+    temp = geom::unit_from(geom::cross(basis, temp));
     for (std::size_t j = 0; j < 3; ++j) {
         a2d[2][j] = temp[j];
     }
@@ -93,10 +93,10 @@ matrix::tostring() const
     return logger.str();
 }
 
-vec3_t< float >
-operator*(const matrix &transform, const vec3_t< float > &vec)
+geom::vec3_t< float >
+operator*(const matrix &transform, const geom::vec3_t< float > &vec)
 {
-    vec3_t< float > result{};
+    geom::vec3_t< float > result{};
     for (std::size_t i = 0; i < 3; ++i) {
         for (std::size_t j = 0; j < 3; ++j) {
             result[i] += transform.a2d[i][j] * vec[j];
@@ -124,16 +124,16 @@ float
 matrix::scale() const
 {
     float sum = 0;
-    vec3_t< float > zero{};
-    vec3_t< float > vec{ 1, 0, 0 };
+    geom::vec3_t< float > zero{};
+    geom::vec3_t< float > vec{ 1, 0, 0 };
     vec = *this * vec;
-    sum += Distance(zero, vec);
-    vec = vec3_t< float >{ 0, 1, 0 };
+    sum += geom::dist(zero, vec);
+    vec = geom::vec3_t< float >{ 0, 1, 0 };
     vec = *this * vec;
-    sum += Distance(zero, vec);
-    vec = vec3_t< float >{ 0, 0, 1 };
+    sum += geom::dist(zero, vec);
+    vec = geom::vec3_t< float >{ 0, 0, 1 };
     vec = *this * vec;
-    sum += Distance(zero, vec);
+    sum += geom::dist(zero, vec);
     return sum / 3;
 }
 
@@ -143,8 +143,9 @@ matrix::matrix(const float (&values)[3][3])
         for (std::size_t column = 0; column < 3; ++column)
             a2d[row][column] = values[row][column];
 }
-matrix::matrix(const vec3_t< float > &right, const vec3_t< float > &up,
-               const vec3_t< float > &forward)
+matrix::matrix(const geom::vec3_t< float > &right,
+               const geom::vec3_t< float > &up,
+               const geom::vec3_t< float > &forward)
     : a2d{ { right[0], right[1], right[2] },
            { up[0], up[1], up[2] },
            { forward[0], forward[1], forward[2] } }
@@ -153,21 +154,22 @@ matrix::matrix(const vec3_t< float > &right, const vec3_t< float > &up,
 matrix
 matrix::operator*(float f) const
 {
-    return matrix(vec3_t< float >{ a2d[0][0] * f, a2d[0][1] * f, a2d[0][2] * f },
-                  vec3_t< float >{ a2d[1][0] * f, a2d[1][1] * f, a2d[1][2] * f },
-                  vec3_t< float >{ a2d[2][0] * f, a2d[2][1] * f, a2d[2][2] * f });
+    return matrix(
+        geom::vec3_t< float >{ a2d[0][0] * f, a2d[0][1] * f, a2d[0][2] * f },
+        geom::vec3_t< float >{ a2d[1][0] * f, a2d[1][1] * f, a2d[1][2] * f },
+        geom::vec3_t< float >{ a2d[2][0] * f, a2d[2][1] * f, a2d[2][2] * f });
 }
 
 matrix
 matrix::operator+(const matrix &m) const
 {
     return matrix(
-        vec3_t< float >{ a2d[0][0] + m.a2d[0][0], a2d[0][1] + m.a2d[0][1],
-                         a2d[0][2] + m.a2d[0][2] },
-        vec3_t< float >{ a2d[1][0] + m.a2d[1][0], a2d[1][1] + m.a2d[1][1],
-                         a2d[1][2] + m.a2d[1][2] },
-        vec3_t< float >{ a2d[2][0] + m.a2d[2][0], a2d[2][1] + m.a2d[2][1],
-                         a2d[2][2] + m.a2d[2][2] });
+        geom::vec3_t< float >{ a2d[0][0] + m.a2d[0][0], a2d[0][1] + m.a2d[0][1],
+                               a2d[0][2] + m.a2d[0][2] },
+        geom::vec3_t< float >{ a2d[1][0] + m.a2d[1][0], a2d[1][1] + m.a2d[1][1],
+                               a2d[1][2] + m.a2d[1][2] },
+        geom::vec3_t< float >{ a2d[2][0] + m.a2d[2][0], a2d[2][1] + m.a2d[2][1],
+                               a2d[2][2] + m.a2d[2][2] });
 }
 matrix
 matrix::invert() const

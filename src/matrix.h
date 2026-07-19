@@ -54,8 +54,8 @@ public:
         myMatrix.vals[2][2] = myMatrix.vals[3][3] = 1;
     }
     // vector and matrix arithmetic
-    vec3_t< float > operator*(const vec3_t< float > &point) const;
-    vec3_t< float > multiply_rot(const vec3_t< float > &point) const;
+    geom::vec3_t< float > operator*(const geom::vec3_t< float > &point) const;
+    geom::vec3_t< float > multiply_rot(const geom::vec3_t< float > &point) const;
     //same as above exept it has the fourth element as 0 rather than 1
     //thus only takes rotation into account
 
@@ -74,10 +74,10 @@ public:
     void RotateX(float xr);
     void RotateY(float yr);
     void RotateZ(float zr);
-    void Rotate(vec3_t< float > rotation);
+    void Rotate(geom::vec3_t< float > rotation);
     void Scale(float sz);
-    void Scale(vec3_t< float > scale);
-    void Translate(vec3_t< float > trans);
+    void Scale(geom::vec3_t< float > scale);
+    void Translate(geom::vec3_t< float > trans);
 
     // matrix stack
     void PushMatrix() { matrixStack.push(myMatrix); }
@@ -88,10 +88,10 @@ public:
         matrixStack.pop();
     }
 
-    void set_right(const vec3_t< float > &value);
-    void set_up(const vec3_t< float > &value);
-    void set_forward(const vec3_t< float > &value);
-    void set_position(const vec3_t< float > &value);
+    void set_right(const geom::vec3_t< float > &value);
+    void set_up(const geom::vec3_t< float > &value);
+    void set_forward(const geom::vec3_t< float > &value);
+    void set_position(const geom::vec3_t< float > &value);
 
     void Invert();
 };

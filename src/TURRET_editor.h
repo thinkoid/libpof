@@ -63,7 +63,8 @@ public:
     int get_index() { return points->get_index(); }
     void set_index(int idx) { points->set_index(idx); }
 
-    void transform(const matrix &transform, const vec3_t< float > &translation)
+    void transform(const matrix &transform,
+                   const geom::vec3_t< float > &translation)
     {
         pcs_turret turret = get_value();
         turret.Transform(transform, translation);
@@ -191,7 +192,7 @@ public:
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
     virtual void transform(const matrix &transform,
-                           const vec3_t< float > &translation)
+                           const geom::vec3_t< float > &translation)
     {
         turrets->get_child_control()->transform(transform, translation);
     }

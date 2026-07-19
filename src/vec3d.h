@@ -18,6 +18,11 @@
 #include <span>
 #include <type_traits>
 
+#include <boost/qvm/mat.hpp>
+#include <boost/qvm/mat_operations.hpp>
+
+namespace pof::geometry {
+
 // Three-component storage shared by the supported model formats.
 template< typename T >
 using vec3_t = std::array< T, 3 >;
@@ -126,13 +131,13 @@ dot(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
 }
 
 inline float
-Magnitude(const vec3_t< float > &value)
+mag(const vec3_t< float > &value)
 {
     return std::sqrt(dot(value, value));
 }
 
 inline vec3_t< float >
-CrossProduct(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
+cross(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
 {
     return { static_cast< float >(static_cast< double >(lhs[1]) * rhs[2] -
                                   static_cast< double >(rhs[1]) * lhs[2]),
@@ -143,34 +148,34 @@ CrossProduct(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
 }
 
 inline vec3_t< float >
-FigureNormal(const vec3_t< float > &one, const vec3_t< float > &two,
-             const vec3_t< float > &three)
+normal_to(const vec3_t< float > &one, const vec3_t< float > &two,
+          const vec3_t< float > &three)
 {
-    return CrossProduct(one - two, three - two);
+    return cross(one - two, three - two);
 }
 
 inline float
-Angle(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
+angle(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
 {
-    const float magnitude_product = Magnitude(lhs) * Magnitude(rhs);
+    const float magnitude_product = mag(lhs) * mag(rhs);
     return std::acos(std::clamp(dot(lhs, rhs) / magnitude_product, -1.0f, 1.0f));
 }
 
 inline vec3_t< float >
-MakeUnitVector(const vec3_t< float > &value)
+unit_from(const vec3_t< float > &value)
 {
-    return value / Magnitude(value);
+    return value / mag(value);
 }
 
 inline vec3_t< float >
-SafeMakeUnitVector(const vec3_t< float > &value)
+safe_unit_from(const vec3_t< float > &value)
 {
-    const float magnitude = Magnitude(value);
+    const float magnitude = mag(value);
     return magnitude < 1e-5f ? vec3_t< float >{} : value / magnitude;
 }
 
 inline vec3_t< float >
-AverageVectors(std::span< const vec3_t< float > > vectors)
+avg(std::span< const vec3_t< float > > vectors)
 {
     assert(!vectors.empty());
     vec3_t< float > result{};
@@ -180,136 +185,85 @@ AverageVectors(std::span< const vec3_t< float > > vectors)
 }
 
 inline float
-Distance(const vec3_t< float > &one, const vec3_t< float > &two)
+dist(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    return Magnitude(one - two);
+    return mag(one - two);
 }
 
-inline bool
-null_vec(const vec3_t< float > &a)
-{
-    return a[0] == 0.0f && a[1] == 0.0f && a[2] == 0.0f;
-}
+float bounding_radius(const vec3_t< float > &min, const vec3_t< float > &max,
+                      const vec3_t< float > &center);
+void expand_bounds(vec3_t< float > &min, vec3_t< float > &max,
+                   const vec3_t< float > &point);
 
-float FindObjectRadius(const vec3_t< float > &max, const vec3_t< float > &min,
-                       const vec3_t< float > &center);
-void ExpandBoundingBoxes(vec3_t< float > &max, vec3_t< float > &min,
-                         const vec3_t< float > &cur);
+// Perpendicular distance to the ray's supporting line, negated when the
+// point's projection lies behind the ray origin.
+float signed_dist_to_ray(const vec3_t< float > &point,
+                         const vec3_t< float > &ray_origin,
+                         const vec3_t< float > &ray_direction);
 
-//returns distance of p from the line defined as starting at lp and
-//going in the direction of ln, is negitive if the point is behind
-//the start of the line
-float point_line_distance(const vec3_t< float > &p, const vec3_t< float > &lp,
-                          const vec3_t< float > &ln);
+// Returns zero and clears success when the line is parallel to the plane.
+vec3_t< float > intersect(vec3_t< float > plane_point,
+                          vec3_t< float > plane_normal,
+                          vec3_t< float > line_point,
+                          vec3_t< float > line_direction,
+                          bool *success = nullptr);
 
-//gives the point were the
-//success is true unless the line is paralel to the plane,
-//in this case the return value is {0,0,0}
-vec3_t< float > plane_line_intersect(vec3_t< float > plane_pt,
-                                     vec3_t< float > plane_norm,
-                                     vec3_t< float > line_pt,
-                                     vec3_t< float > line_norm,
-                                     bool *success = NULL);
+// Returns the point on the first infinite line nearest the second. Parallel
+// lines produce zero; callers cannot distinguish that failure from the origin.
+vec3_t< float > closest_on_first_line(vec3_t< float > first_point,
+                                      vec3_t< float > first_direction,
+                                      vec3_t< float > second_point,
+                                      vec3_t< float > second_direction);
 
-//returns the closest point on line 2 to line 1
-vec3_t< float > closest_point_between_lines(vec3_t< float > p1,
-                                            vec3_t< float > v1,
-                                            vec3_t< float > p2,
-                                            vec3_t< float > v2);
+// Orthogonally projects point onto the infinite line.
+vec3_t< float > project_onto_line(vec3_t< float > point,
+                                  vec3_t< float > line_point,
+                                  vec3_t< float > line_direction);
 
-//returns the closes point on he line tp p
-vec3_t< float > closest_point_on_line(vec3_t< float > p, vec3_t< float > lp,
-                                      vec3_t< float > ln);
-
-//given a point on the poly plane, find if it is in the poly
-//stolen from FS2 source, which was in turn stolen from
-//From Graphics Gems I, "An efficient Ray-Polygon intersection", p390
-//returns non zero on sucsess
+// Tests whether a coplanar point lies inside a polygon. Based on Graphics
+// Gems I, "An Efficient Ray-Polygon Intersection", p. 390.
 bool point_face(const vec3_t< float > &point,
                 std::span< const vec3_t< float > > vertices,
                 const vec3_t< float > &normal);
 
-//there is probly a better place for this, but as of now it's only used in the header
-namespace bobboau {
+template< typename T >
+using mat3_t = boost::qvm::mat< T, 3, 3 >;
 
-struct matrix
+template< typename T >
+constexpr mat3_t< T >
+mat3_from_rows(const vec3_t< T > &first, const vec3_t< T > &second,
+               const vec3_t< T > &third)
 {
-    matrix()
-        : a2d{}
-    {
-        a2d[0][0] = 1;
-        a2d[1][1] = 1;
-        a2d[2][2] = 1;
-    }
-    explicit matrix(const float (&values)[3][3])
-        : a2d{}
-    {
-        for (std::size_t row = 0; row < 3; ++row)
-            for (std::size_t column = 0; column < 3; ++column)
-                a2d[row][column] = values[row][column];
-    }
-    matrix(const vec3_t< float > &right, const vec3_t< float > &up,
-           const vec3_t< float > &forward)
-        : a2d{ { right[0], right[1], right[2] },
-               { up[0], up[1], up[2] },
-               { forward[0], forward[1], forward[2] } }
-    { }
+    return { { { first[0], first[1], first[2] },
+               { second[0], second[1], second[2] },
+               { third[0], third[1], third[2] } } };
+}
 
-    float a2d[3][3];
+template< typename T >
+mat3_t< T >
+identity_mat3()
+{
+    mat3_t< T > result{};
+    boost::qvm::set_identity(result);
+    return result;
+}
 
-    matrix operator*(float f) const
-    {
-        return matrix(
-            vec3_t< float >{ a2d[0][0] * f, a2d[0][1] * f, a2d[0][2] * f },
-            vec3_t< float >{ a2d[1][0] * f, a2d[1][1] * f, a2d[1][2] * f },
-            vec3_t< float >{ a2d[2][0] * f, a2d[2][1] * f, a2d[2][2] * f });
-    }
+} // namespace pof::geometry
 
-    matrix operator+(const matrix &m) const
-    {
-        return matrix(
-            vec3_t< float >{ a2d[0][0] + m.a2d[0][0], a2d[0][1] + m.a2d[0][1],
-                             a2d[0][2] + m.a2d[0][2] },
-            vec3_t< float >{ a2d[1][0] + m.a2d[1][0], a2d[1][1] + m.a2d[1][1],
-                             a2d[1][2] + m.a2d[1][2] },
-            vec3_t< float >{ a2d[2][0] + m.a2d[2][0], a2d[2][1] + m.a2d[2][1],
-                             a2d[2][2] + m.a2d[2][2] });
-    }
-    matrix invert() const
-    {
-        matrix ret;
-        double d = -a2d[0][2] * a2d[1][1] * a2d[2][0] +
-                   a2d[0][1] * a2d[1][2] * a2d[2][0] +
-                   a2d[0][2] * a2d[1][0] * a2d[2][1] -
-                   a2d[0][0] * a2d[1][2] * a2d[2][1] -
-                   a2d[0][1] * a2d[1][0] * a2d[2][2] +
-                   a2d[0][0] * a2d[1][1] * a2d[2][2];
+namespace geom = pof::geometry;
 
-        ret.a2d[0][0] = float(
-            double(-a2d[1][2] * a2d[2][1] + a2d[1][1] * a2d[2][2]) / d);
-        ret.a2d[0][1] = float(
-            double(a2d[0][2] * a2d[2][1] - a2d[0][1] * a2d[2][2]) / d);
-        ret.a2d[0][2] = float(
-            double(-a2d[0][2] * a2d[1][1] + a2d[0][1] * a2d[1][2]) / d);
-
-        ret.a2d[1][0] = float(
-            double(a2d[1][2] * a2d[2][0] - a2d[1][0] * a2d[2][2]) / d);
-        ret.a2d[1][1] = float(
-            double(-a2d[0][2] * a2d[2][0] + a2d[0][0] * a2d[2][2]) / d);
-        ret.a2d[1][2] = float(
-            double(a2d[0][2] * a2d[1][0] - a2d[0][0] * a2d[1][2]) / d);
-
-        ret.a2d[2][0] = float(
-            double(-a2d[1][1] * a2d[2][0] + a2d[1][0] * a2d[2][1]) / d);
-        ret.a2d[2][1] = float(
-            double(a2d[0][1] * a2d[2][0] - a2d[0][0] * a2d[2][1]) / d);
-        ret.a2d[2][2] = float(
-            double(-a2d[0][1] * a2d[1][0] + a2d[0][0] * a2d[1][1]) / d);
-
-        return ret;
-    }
-};
-
-} //namespace bobboau
+// vec3_t aliases std::array, so argument-dependent lookup cannot find the
+// arithmetic operators in pof::geometry. Import only those operators as a
+// compatibility bridge while model code moves into namespace pof.
+using geom::operator*;
+using geom::operator*=;
+using geom::operator+;
+using geom::operator+=;
+using geom::operator-;
+using geom::operator-=;
+using geom::operator/;
+using geom::operator/=;
+using geom::operator<<;
+using geom::operator>>;
 
 #endif

@@ -26,7 +26,7 @@ int
 COB_PolH::GetSize()
 {
     int size = sizeof(COB_Matrix) + sizeof(COB_Axis) + 4 + name.name.length();
-    size += (verts.size() * sizeof(vec3_t< float >)) +
+    size += (verts.size() * sizeof(geom::vec3_t< float >)) +
             (uv_verts.size() * sizeof(UV_Vert));
     for (unsigned int i = 0; i < fhs.size(); i++) {
         size += 5 + (fhs[i].verts.size() * sizeof(Face_Vert));
@@ -143,7 +143,8 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
             }
         }
 
-        OutFile.write((const char *)&lights[i].RGB, sizeof(vec3_t< float >)); //12
+        OutFile.write((const char *)&lights[i].RGB,
+                      sizeof(geom::vec3_t< float >)); //12
         OutFile.write((const char *)&lights[i].angle, sizeof(float)); //4
         OutFile.write((const char *)&lights[i].hotspot, sizeof(float)); //4
         OutFile.write((const char *)&lights[i].falloff, sizeof(short)); //2
@@ -153,7 +154,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     for (i = 0; i < polymodels.size(); i++) {
         polymodels[i].head.size = 8 + polymodels[i].name.name.length() +
                                   sizeof(COB_Axis) + sizeof(COB_Matrix);
-        polymodels[i].head.size += (4 + (sizeof(vec3_t< float >) *
+        polymodels[i].head.size += (4 + (sizeof(geom::vec3_t< float >) *
                                          polymodels[i].verts.size()));
         polymodels[i].head.size += (4 + (sizeof(UV_Vert) *
                                          polymodels[i].uv_verts.size()));
@@ -183,7 +184,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
 
         write_to_stream(OutFile, (int)polymodels[i].verts.size());
         OutFile.write((const char *)&polymodels[i].verts.front(),
-                      sizeof(vec3_t< float >) * polymodels[i].verts.size());
+                      sizeof(geom::vec3_t< float >) * polymodels[i].verts.size());
 
         write_to_stream(OutFile, (int)polymodels[i].uv_verts.size());
         OutFile.write((const char *)&polymodels[i].uv_verts.front(),
@@ -418,8 +419,8 @@ COB::BinParse_Light(COB_ChunkHeader Head, char *buffer)
         MyLight.shad_type = 0;
     }
 
-    memcpy(&MyLight.RGB, localptr, sizeof(vec3_t< float >));
-    localptr += sizeof(vec3_t< float >);
+    memcpy(&MyLight.RGB, localptr, sizeof(geom::vec3_t< float >));
+    localptr += sizeof(geom::vec3_t< float >);
 
     memcpy(&MyLight.angle, localptr, sizeof(float));
     localptr += sizeof(float);
@@ -535,8 +536,8 @@ COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
 
     // woohoo blit the memory in one op :)
     memcpy(&polh.verts.front(), localptr,
-           (sizeof(vec3_t< float >) * num_verticies));
-    localptr += (sizeof(vec3_t< float >) * num_verticies);
+           (sizeof(geom::vec3_t< float >) * num_verticies));
+    localptr += (sizeof(geom::vec3_t< float >) * num_verticies);
     // End ----------- Poly Verts
 
     // Start ----------- UV Verts
@@ -857,15 +858,15 @@ COB::FindMatchingMatl(int ParentID, int MatNum)
 }
 
 //****************************************************************************************************************
-vec3_t< float >
-TranslateToWorld(vec3_t< float > point, COB_Matrix &matrix, COB_Axis &axis,
+geom::vec3_t< float >
+TranslateToWorld(geom::vec3_t< float > point, COB_Matrix &matrix, COB_Axis &axis,
                  float scaler)
 // PreCondition:	point contains a coordinate
 //					matrix contains the translation matrix
 //					scaler contains the scaling factor for COB to POF conversion
 // PostCondition:	returns the Standard OGL world coordinate [translation applied and axis switched]
 {
-    vec3_t< float > outvector, tempvec = point;
+    geom::vec3_t< float > outvector, tempvec = point;
     std::ofstream Points;
     double x, y, z;
 

@@ -99,8 +99,8 @@ find_by_id(const char *type, const char *id, const pugi::xml_document &doc)
     return doc.select_node(xpath.c_str()).node();
 }
 
-vec3_t< float >
-relative_to_absolute(vec3_t< float > vec, const pcs_sobj *subobj,
+geom::vec3_t< float >
+relative_to_absolute(geom::vec3_t< float > vec, const pcs_sobj *subobj,
                      const std::vector< pcs_sobj * > &subobjs)
 {
     while (subobj->parent_sobj != -1) {
@@ -111,8 +111,8 @@ relative_to_absolute(vec3_t< float > vec, const pcs_sobj *subobj,
     return vec;
 }
 
-vec3_t< float >
-relative_to_absolute(vec3_t< float > vec, const pcs_sobj *subobj,
+geom::vec3_t< float >
+relative_to_absolute(geom::vec3_t< float > vec, const pcs_sobj *subobj,
                      PCS_Model *model)
 {
     while (subobj->parent_sobj != -1) {
@@ -471,9 +471,9 @@ DAEHandler::process_poly_group(pugi::xml_node &element, pcs_sobj *subobj,
             vertex.facet_angle = 180;
             position++;
         }
-        polygon.norm = MakeUnitVector(FigureNormal(polygon.verts[0].point,
-                                                   polygon.verts[1].point,
-                                                   polygon.verts[2].point));
+        polygon.norm = geom::unit_from(geom::normal_to(polygon.verts[0].point,
+                                                       polygon.verts[1].point,
+                                                       polygon.verts[2].point));
         polygon.centeroid = polygon.centeroid / polygon.verts.size();
         polygon.texture_id = texture_id;
     }
@@ -483,7 +483,7 @@ void
 DAEHandler::process_sobj_helpers(pugi::xml_node &element, int current_sobj_id,
                                  int parent_sobj_id, matrix rotation_matrix)
 {
-    vec3_t< float > offset = relative_to_absolute(
+    geom::vec3_t< float > offset = relative_to_absolute(
         {}, &model->SOBJ(current_sobj_id), model);
     for (auto helper : element.children("node")) {
         // better check for custom properties first
@@ -552,7 +552,7 @@ DAEHandler::process_special_helpers(pugi::xml_node &element, pcs_special *specia
         return;
     }
 
-    vec3_t< float > offset = special->point;
+    geom::vec3_t< float > offset = special->point;
     for (auto helper : helper_parent.children("node")) {
         // better check for custom properties first
         if (ascii_istarts_with(get_name(helper), "properties")) {
@@ -585,7 +585,7 @@ DAEHandler::process_dock_helpers(pugi::xml_node &element,
     if (!helper_parent) {
         return;
     }
-    vec3_t< float > offset = {};
+    geom::vec3_t< float > offset = {};
     for (auto helper : helper_parent.children("node")) {
         // better check for custom properties first
         if (ascii_istarts_with(get_name(helper), "properties")) {
@@ -624,8 +624,8 @@ DAEHandler::process_sobj_vec(pugi::xml_node &element, matrix rotation,
                              std::string *properties)
 {
     rotation = get_rotation(element, rotation);
-    vec3_t< float > uvec = MakeUnitVector(fix_axes(up, rotation));
-    vec3_t< float > fvec = MakeUnitVector(fix_axes(front, rotation));
+    geom::vec3_t< float > uvec = geom::unit_from(fix_axes(up, rotation));
+    geom::vec3_t< float > fvec = geom::unit_from(fix_axes(front, rotation));
     if (properties->find("uvec") == string::npos) {
         properties->append("\n$uvec:");
         stringstream output;
@@ -645,11 +645,11 @@ DAEHandler::process_sobj_rotate(pugi::xml_node &element, matrix rotation,
                                 pcs_sobj *sobj, bool speed)
 {
     rotation = get_rotation(element, rotation);
-    vec3_t< float > rotate = fix_axes(up, rotation);
+    geom::vec3_t< float > rotate = fix_axes(up, rotation);
     float x, y, z, x_abs, y_abs, z_abs;
-    x = dot(rotate, { 1, 0, 0 });
-    y = dot(rotate, { 0, 1, 0 });
-    z = dot(rotate, { 0, 0, 1 });
+    x = geom::dot(rotate, { 1, 0, 0 });
+    y = geom::dot(rotate, { 0, 1, 0 });
+    z = geom::dot(rotate, { 0, 0, 1 });
     x_abs = std::fabs(x);
     y_abs = std::fabs(y);
     z_abs = std::fabs(z);
@@ -685,7 +685,8 @@ DAEHandler::process_sobj_rotate(pugi::xml_node &element, matrix rotation,
 
 void
 DAEHandler::process_thrusters(pugi::xml_node &element, string name,
-                              matrix rotation_matrix, vec3_t< float > offset)
+                              matrix rotation_matrix,
+                              geom::vec3_t< float > offset)
 {
     offset = get_translation(element, rotation_matrix) + offset;
     rotation_matrix = get_rotation(element, rotation_matrix);
@@ -701,7 +702,7 @@ DAEHandler::process_thrusters(pugi::xml_node &element, string name,
     }
     for (auto thruster_node : element.children("node")) {
         glow.pos = get_translation(thruster_node, rotation_matrix) + offset;
-        glow.norm = MakeUnitVector(
+        glow.norm = geom::unit_from(
             fix_axes(front, get_rotation(thruster_node, rotation_matrix)));
         glow.radius = get_rotation(thruster_node, rotation_matrix).scale();
         thruster.points.push_back(glow);
@@ -736,13 +737,13 @@ DAEHandler::process_firepoints(pugi::xml_node &element, int parent, int arm,
             model->SOBJ(parent).properties += "$fov=180\n";
         }
     }
-    turret.turret_normal = MakeUnitVector(turret.turret_normal);
+    turret.turret_normal = geom::unit_from(turret.turret_normal);
     model->AddTurret(&turret);
 }
 
 void
 DAEHandler::process_path(pugi::xml_node &element, string parent,
-                         matrix rotation_matrix, vec3_t< float > offset,
+                         matrix rotation_matrix, geom::vec3_t< float > offset,
                          pcs_dock_point *dockpoint)
 {
     pcs_path path;
@@ -770,7 +771,8 @@ DAEHandler::process_path(pugi::xml_node &element, string parent,
 
 void
 DAEHandler::process_glowpoints(pugi::xml_node &element, int parent,
-                               matrix rotation_matrix, vec3_t< float > offset)
+                               matrix rotation_matrix,
+                               geom::vec3_t< float > offset)
 {
     pcs_glow_array glowbank;
     glowbank.obj_parent = parent;
@@ -945,17 +947,17 @@ DAEHandler::shield_handler(pugi::xml_node &helper)
     // add each polygon
     pcs_shield_triangle shield_bit;
     for (int j = 0; j < num_polies; j++) {
-        vec3_t< float > common_vertex = fix_axes(inputs.position(position),
-                                                 rotation);
+        geom::vec3_t< float > common_vertex = fix_axes(inputs.position(position),
+                                                       rotation);
         position++;
         for (int i = 0; i < (use_triangles ? 1 : (vcount[j] - 2)); i++) {
             shield_bit.corners[2] = common_vertex;
             shield_bit.corners[1] = fix_axes(inputs.position(position), rotation);
             shield_bit.corners[0] = fix_axes(inputs.position(position + 1),
                                              rotation);
-            shield_bit.face_normal = MakeUnitVector(
-                FigureNormal(shield_bit.corners[0], shield_bit.corners[1],
-                             shield_bit.corners[2]));
+            shield_bit.face_normal = geom::unit_from(
+                geom::normal_to(shield_bit.corners[0], shield_bit.corners[1],
+                                shield_bit.corners[2]));
             model->AddShldTri(&shield_bit);
             position++;
         }
@@ -1003,8 +1005,8 @@ DAEHandler::process_insignia(pugi::xml_node &element)
 
     // add each polygon
     for (int j = 0; j < num_polies; j++) {
-        vec3_t< float > common_vertex = fix_axes(inputs.position(position),
-                                                 rotation);
+        geom::vec3_t< float > common_vertex = fix_axes(inputs.position(position),
+                                                       rotation);
         std::pair< float, float > common_uv = inputs.uv(position);
         position++;
         for (int i = 0; i < (use_triangles ? 1 : (vcount[j] - 2)); i++) {
@@ -1110,7 +1112,7 @@ write_float_array(const vector< float > &vec)
     return result;
 }
 
-vec3_t< float >
+geom::vec3_t< float >
 DAEHandler::get_translation(const pugi::xml_node &element, matrix rotation)
 {
     const pugi::xml_node &position = element.child("translate");
@@ -1127,7 +1129,7 @@ DAEHandler::get_translation(const pugi::xml_node &element, matrix rotation)
 }
 
 void
-DAEHandler::process_vector3d(vec3_t< float > vec, pcs_sobj *subobj)
+DAEHandler::process_vector3d(geom::vec3_t< float > vec, pcs_sobj *subobj)
 {
     if (subobj != NULL) {
         if (vec[0] > subobj->bounding_box_max_point[0]) {
@@ -1148,8 +1150,8 @@ DAEHandler::process_vector3d(vec3_t< float > vec, pcs_sobj *subobj)
         if (vec[2] < subobj->bounding_box_min_point[2]) {
             subobj->bounding_box_min_point[2] = vec[2];
         }
-        if (Magnitude(vec) > subobj->radius) {
-            subobj->radius = Magnitude(vec);
+        if (geom::mag(vec) > subobj->radius) {
+            subobj->radius = geom::mag(vec);
         }
         vec = relative_to_absolute(vec, subobj, model);
     }
@@ -1171,13 +1173,13 @@ DAEHandler::process_vector3d(vec3_t< float > vec, pcs_sobj *subobj)
     if (vec[2] < min_bounding_box[2]) {
         min_bounding_box[2] = vec[2];
     }
-    if (Magnitude(vec) > radius) {
-        radius = Magnitude(vec);
+    if (geom::mag(vec) > radius) {
+        radius = geom::mag(vec);
     }
 }
 
-vec3_t< float >
-absolute_to_relative(vec3_t< float > vec, pcs_sobj *subobj,
+geom::vec3_t< float >
+absolute_to_relative(geom::vec3_t< float > vec, pcs_sobj *subobj,
                      vector< pcs_sobj * > *subobjs)
 {
     while (subobj->parent_sobj != -1) {
@@ -1272,7 +1274,7 @@ DAEVectorInput::is_valid() const
     return valid;
 }
 
-vec3_t< float >
+geom::vec3_t< float >
 DAEVectorInput::operator[](size_t index) const
 {
     size_t index_offset = strides * index;
@@ -1423,13 +1425,13 @@ DAEInputs::DAEInputs(pugi::xml_node &element)
     }
 }
 
-vec3_t< float >
+geom::vec3_t< float >
 DAEInputs::position(size_t index) const
 {
     size_t index_offset = max_offset * index;
     return pos[refs[index_offset + pos_offset]];
 }
-vec3_t< float >
+geom::vec3_t< float >
 DAEInputs::normal(size_t index) const
 {
     if (!norm.is_valid()) {
@@ -1449,8 +1451,8 @@ DAEInputs::uv(size_t index) const
     return uvs[refs[index_offset + uv_offset]];
 }
 
-vec3_t< float >
-DAEHandler::fix_axes(vec3_t< float > broken, matrix rotation)
+geom::vec3_t< float >
+DAEHandler::fix_axes(geom::vec3_t< float > broken, matrix rotation)
 {
     broken = rotation * broken;
 
@@ -1481,7 +1483,7 @@ DAEHandler::get_rotation(const pugi::xml_node &element, matrix old)
         if (text_equals(child.name(), "rotate")) {
             auto temp = parse_float_array(child.child_value(), 4);
             rot = matrix(temp[3]);
-            base = matrix(vec3_t< float >{ temp[0], temp[1], temp[2] });
+            base = matrix(geom::vec3_t< float >{ temp[0], temp[1], temp[2] });
             old = old % base.invert() % rot % base;
         }
         else if (text_equals(child.name(), "scale")) {
@@ -1508,7 +1510,7 @@ DAEHandler::process_gunbank(pugi::xml_node &element, int type)
     bank.type = type;
     pcs_hardpoint temp;
     matrix rot = get_rotation(element);
-    vec3_t< float > translation = get_translation(element);
+    geom::vec3_t< float > translation = get_translation(element);
     std::multimap< std::string, pcs_hardpoint > ordered_gunpoints;
 
     for (auto helper : element.children("node")) {
@@ -1791,7 +1793,7 @@ DAESaver::add_sobj_helpers(int idx)
     pugi::xml_node subobj = subobjs[idx];
     pugi::xml_node helper = add_helper(subobj, sobj.properties);
     if (sobj.movement_type == 1 && sobj.movement_axis != ANONE) {
-        vec3_t< float > direction{};
+        geom::vec3_t< float > direction{};
         double length = 1;
         size_t rotate_offset = sobj.properties.find("$rotate=");
         if (rotate_offset != string::npos) {
@@ -1827,7 +1829,7 @@ DAESaver::add_sobj_helpers(int idx)
         float x = 0;
         float y = 0;
         float z = 0;
-        vec3_t< float > fvec{}, uvec{};
+        geom::vec3_t< float > fvec{}, uvec{};
         sscanf(sobj.properties.c_str() + fvec_offset, "$fvec:%f,%f,%f", &x, &y,
                &z);
         fvec = { -x, y, z };
@@ -1856,10 +1858,10 @@ DAESaver::get_polygroups(vector< vector< pcs_polygon * > > polies, string name,
     pugi::xml_node mesh = result.append_child("mesh");
     vector< float > vert, norm, uv;
     vector< int > ref, sizes;
-    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > vert_map(
-        0, hash_of< float >);
-    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > norm_map(
-        0, hash_of< float >);
+    unordered_map< geom::vec3_t< float >, int, decltype(&geom::hash_of< float >) >
+        vert_map(0, geom::hash_of< float >);
+    unordered_map< geom::vec3_t< float >, int, decltype(&geom::hash_of< float >) >
+        norm_map(0, geom::hash_of< float >);
     unordered_map< pair< float, float >, int > uv_map;
     unsigned int vert_idx = 0, norm_idx = 0, uv_idx = 0;
 
@@ -2085,7 +2087,7 @@ DAESaver::add_thrusters()
     pcs_thruster *thruster;
     pugi::xml_node helper;
     string engine_name;
-    vec3_t< float > offset{}, scale_vec{};
+    geom::vec3_t< float > offset{}, scale_vec{};
     for (int i = 0; i < model->GetThrusterCount(); i++) {
         helper = pugi::xml_node();
         thruster = &model->Thruster(i);
@@ -2108,8 +2110,9 @@ DAESaver::add_thrusters()
             element.append_attribute("id") = "thruster";
             element.append_attribute("name") = "thruster";
             write_transform(element, thruster->points[j].pos - offset,
-                            MakeUnitVector(thruster->points[j].norm), { 0, 0, 1 },
-                            thruster->points[j].radius, scale_vec[0]);
+                            geom::unit_from(thruster->points[j].norm),
+                            { 0, 0, 1 }, thruster->points[j].radius,
+                            scale_vec[0]);
         }
     }
 }
@@ -2187,7 +2190,7 @@ DAESaver::add_subsystems()
     pugi::xml_node translate;
     stringstream name;
     pcs_special *subsys;
-    vec3_t< float > scale_vec{};
+    geom::vec3_t< float > scale_vec{};
     for (int i = 0; i < model->GetSpecialCount(); i++) {
         subsys = &model->Special(i);
         name.str("");
@@ -2216,10 +2219,10 @@ DAESaver::add_shield()
     if (model->GetShldTriCount() == 0) {
         return;
     }
-    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > vert_map(
-        0, hash_of< float >);
-    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > norm_map(
-        0, hash_of< float >);
+    unordered_map< geom::vec3_t< float >, int, decltype(&geom::hash_of< float >) >
+        vert_map(0, geom::hash_of< float >);
+    unordered_map< geom::vec3_t< float >, int, decltype(&geom::hash_of< float >) >
+        norm_map(0, geom::hash_of< float >);
     int vert_idx = 0, norm_idx = 0;
     pugi::xml_node element = scene.append_child("node");
     element.append_attribute("id") = "shield";
@@ -2290,8 +2293,8 @@ DAESaver::add_paths()
     pugi::xml_node translate;
     pugi::xml_node helper;
     stringstream name;
-    vec3_t< float > offset{ 0, 0, 0 };
-    vec3_t< float > scale_vec{};
+    geom::vec3_t< float > offset{ 0, 0, 0 };
+    geom::vec3_t< float > scale_vec{};
     for (int i = 0; i < model->GetPathCount(); i++) {
         path = &model->Path(i);
         helper = find_subsystem(path->parent, offset, scale_vec);
@@ -2361,8 +2364,8 @@ DAESaver::add_glows()
 void
 DAESaver::add_insignia()
 {
-    unordered_map< vec3_t< float >, int, decltype(&hash_of< float >) > vert_map(
-        0, hash_of< float >);
+    unordered_map< geom::vec3_t< float >, int, decltype(&geom::hash_of< float >) >
+        vert_map(0, geom::hash_of< float >);
     unordered_map< pair< float, float >, int > uv_map;
     int vert_idx = 0, uv_idx = 0;
     vector< int > counts(model->GetLODCount(), 1);
@@ -2455,8 +2458,8 @@ DAESaver::add_insignia()
 void
 DAESaver::add_center_of_mass()
 {
-    const vec3_t< float > &com = model->GetCenterOfMass();
-    if (com == vec3_t< float >{})
+    const geom::vec3_t< float > &com = model->GetCenterOfMass();
+    if (com == geom::vec3_t< float >{})
         return;
     pugi::xml_node center_of_mass = scene.append_child("node");
     if (center_of_mass) {
@@ -2473,8 +2476,8 @@ DAESaver::add_center_of_mass()
 void
 DAESaver::add_autocentering()
 {
-    const vec3_t< float > &acen = model->GetAutoCenter();
-    if (acen == vec3_t< float >{})
+    const geom::vec3_t< float > &acen = model->GetAutoCenter();
+    if (acen == geom::vec3_t< float >{})
         return;
     pugi::xml_node autocentering = scene.append_child("node");
     if (autocentering) {
@@ -2623,8 +2626,8 @@ DAESaver::add_property(pugi::xml_node &props, const char *prop)
 }
 
 pugi::xml_node
-DAESaver::find_subsystem(string name, vec3_t< float > &offset,
-                         vec3_t< float > &scale)
+DAESaver::find_subsystem(string name, geom::vec3_t< float > &offset,
+                         geom::vec3_t< float > &scale)
 {
     pugi::xml_node answer;
     offset = { 0, 0, 0 };
@@ -2693,7 +2696,7 @@ DAESaver::find_helper(pugi::xml_node &element)
 }
 
 pugi::xml_node
-DAESaver::find_dockpoint(int idx, vec3_t< float > &offset)
+DAESaver::find_dockpoint(int idx, geom::vec3_t< float > &offset)
 {
     offset = { 0, 0, 0 };
     for (unsigned int i = 0; i < docks.size(); i++) {
@@ -2738,7 +2741,7 @@ add_param(pugi::xml_node accessor, string name)
 }
 
 string
-write_vector3d(vec3_t< float > vec, vec3_t< float > scale)
+write_vector3d(geom::vec3_t< float > vec, geom::vec3_t< float > scale)
 {
     stringstream output;
     output << -vec[0] / scale[0] << " " << vec[2] / scale[2] << " "
@@ -2747,9 +2750,10 @@ write_vector3d(vec3_t< float > vec, vec3_t< float > scale)
 }
 
 void
-DAESaver::write_transform(pugi::xml_node &element, const vec3_t< float > &offset,
-                          const vec3_t< float > &norm,
-                          const vec3_t< float > &base, float scale,
+DAESaver::write_transform(pugi::xml_node &element,
+                          const geom::vec3_t< float > &offset,
+                          const geom::vec3_t< float > &norm,
+                          const geom::vec3_t< float > &base, float scale,
                           float external_scale)
 {
     write_transform_binormal(element, offset, norm, { 1, 0, 0 }, base, scale,
@@ -2758,23 +2762,23 @@ DAESaver::write_transform(pugi::xml_node &element, const vec3_t< float > &offset
 
 void
 DAESaver::write_transform_binormal(pugi::xml_node &element,
-                                   const vec3_t< float > &offset,
-                                   const vec3_t< float > &norm,
-                                   const vec3_t< float > &binorm,
-                                   const vec3_t< float > &base, float scale,
+                                   const geom::vec3_t< float > &offset,
+                                   const geom::vec3_t< float > &norm,
+                                   const geom::vec3_t< float > &binorm,
+                                   const geom::vec3_t< float > &base, float scale,
                                    float external_scale)
 {
     element = element.append_child("matrix");
     element.append_attribute("sid") = "matrix";
     int order[3] = { 0, 2, 1 };
-    vec3_t< float > one(MakeUnitVector(norm)), two(MakeUnitVector(binorm)),
-        three{};
-    if (std::fabs(dot(one, two)) > 0.9) {
+    geom::vec3_t< float > one(geom::unit_from(norm)),
+        two(geom::unit_from(binorm)), three{};
+    if (std::fabs(geom::dot(one, two)) > 0.9) {
         two = { 0, 1, 0 };
     }
-    two = MakeUnitVector(two - dot(one, two) * one);
-    three = CrossProduct(one, two);
-    const vec3_t< float > *columns[3];
+    two = geom::unit_from(two - geom::dot(one, two) * one);
+    three = geom::cross(one, two);
+    const geom::vec3_t< float > *columns[3];
     if (base[0]) {
         columns[0] = &one;
         columns[1] = &two;
@@ -2815,15 +2819,15 @@ DAESaver::write_transform_binormal(pugi::xml_node &element,
     element.text().set(output.str().c_str());
 }
 
-vec3_t< float >
+geom::vec3_t< float >
 radius_to_scale(float radius)
 {
     return { radius, radius, radius };
 }
 
 void
-add_scale(pugi::xml_node element, vec3_t< float > scale,
-          vec3_t< float > parent_scale)
+add_scale(pugi::xml_node element, geom::vec3_t< float > scale,
+          geom::vec3_t< float > parent_scale)
 {
     element = element.append_child("scale");
     element.append_attribute("sid") = "scale";

@@ -11,20 +11,20 @@ geo_sphere::make_isohedron()
     int i = 0;
 
     //points
-    gspoints[i++] = vec3_t< float >{ 0, GS1, GSP }; //0
-    gspoints[i++] = vec3_t< float >{ 0, -GS1, GSP };
-    gspoints[i++] = vec3_t< float >{ 0, GS1, -GSP };
-    gspoints[i++] = vec3_t< float >{ 0, -GS1, -GSP };
+    gspoints[i++] = geom::vec3_t< float >{ 0, GS1, GSP }; //0
+    gspoints[i++] = geom::vec3_t< float >{ 0, -GS1, GSP };
+    gspoints[i++] = geom::vec3_t< float >{ 0, GS1, -GSP };
+    gspoints[i++] = geom::vec3_t< float >{ 0, -GS1, -GSP };
 
-    gspoints[i++] = vec3_t< float >{ GS1, GSP, 0 }; //4
-    gspoints[i++] = vec3_t< float >{ -GS1, GSP, 0 };
-    gspoints[i++] = vec3_t< float >{ GS1, -GSP, 0 };
-    gspoints[i++] = vec3_t< float >{ -GS1, -GSP, 0 };
+    gspoints[i++] = geom::vec3_t< float >{ GS1, GSP, 0 }; //4
+    gspoints[i++] = geom::vec3_t< float >{ -GS1, GSP, 0 };
+    gspoints[i++] = geom::vec3_t< float >{ GS1, -GSP, 0 };
+    gspoints[i++] = geom::vec3_t< float >{ -GS1, -GSP, 0 };
 
-    gspoints[i++] = vec3_t< float >{ GSP, 0, GS1 }; //8
-    gspoints[i++] = vec3_t< float >{ GSP, 0, -GS1 };
-    gspoints[i++] = vec3_t< float >{ -GSP, 0, GS1 };
-    gspoints[i++] = vec3_t< float >{ -GSP, 0, -GS1 };
+    gspoints[i++] = geom::vec3_t< float >{ GSP, 0, GS1 }; //8
+    gspoints[i++] = geom::vec3_t< float >{ GSP, 0, -GS1 };
+    gspoints[i++] = geom::vec3_t< float >{ -GSP, 0, GS1 };
+    gspoints[i++] = geom::vec3_t< float >{ -GSP, 0, -GS1 };
     //points done
 
     i = 0;
@@ -61,7 +61,7 @@ geo_sphere::make_isohedron()
 //adds the vector to the gspoints if it isn't there,
 //returns the location were it was added or found
 size_t
-geo_sphere::add_if_not_present(vec3_t< float > &vec)
+geo_sphere::add_if_not_present(geom::vec3_t< float > &vec)
 {
     for (unsigned int i = 0; i < gspoints.size(); i++) {
         if (gspoints[i] == vec)
@@ -72,7 +72,7 @@ geo_sphere::add_if_not_present(vec3_t< float > &vec)
 }
 
 size_t
-geo_sphere::add_if_not_present(vec3_t< float > vec)
+geo_sphere::add_if_not_present(geom::vec3_t< float > vec)
 {
     for (unsigned int i = 0; i < gspoints.size(); i++) {
         if (gspoints[i] == vec)
@@ -95,15 +95,15 @@ geo_sphere::subdivide_geosphere(int res)
         int p2 = gstris[gs_sphere_start[res] + i].point[1];
         int p3 = gstris[gs_sphere_start[res] + i].point[2];
 
-        vec3_t< float > v1 = gspoints[p1];
-        vec3_t< float > v2 = gspoints[p2];
-        vec3_t< float > v3 = gspoints[p3];
+        geom::vec3_t< float > v1 = gspoints[p1];
+        geom::vec3_t< float > v2 = gspoints[p2];
+        geom::vec3_t< float > v3 = gspoints[p3];
 
         //adding two vectors makes a scalar multiple of of there average
         //normaliseing them will project them onto the unit sphere
-        int p12 = add_if_not_present(MakeUnitVector(v1 + v2));
-        int p23 = add_if_not_present(MakeUnitVector(v2 + v3));
-        int p31 = add_if_not_present(MakeUnitVector(v3 + v1));
+        int p12 = add_if_not_present(geom::unit_from(v1 + v2));
+        int p23 = add_if_not_present(geom::unit_from(v2 + v3));
+        int p31 = add_if_not_present(geom::unit_from(v3 + v1));
 
         gstris.push_back(stri(p1, p12, p31));
         gstris.push_back(stri(p2, p23, p12));
@@ -127,7 +127,7 @@ geo_sphere::make_geo_spheres(int max_res)
 }
 
 void
-geo_sphere::draw(const vec3_t< float > &pnt, float rad, unsigned int res,
+geo_sphere::draw(const geom::vec3_t< float > &pnt, float rad, unsigned int res,
                  color col)
 {
     if (gs_sphere_start.size() <= res + 1) {
@@ -167,15 +167,15 @@ geo_sphere::make_vertex_buffer(int res)
     ogl_vertex_buffer ret;
 
     //	struct OGL_vert{
-    vec3_t< float > pos{};
-    //	vec3_t<float> norm;
+    geom::vec3_t< float > pos{};
+    //	geom::vec3_t<float> norm;
     //	};
 
     int start = gs_sphere_start[res];
     int ntri = n_tri(res);
 
     //	std::vector<OGL_vert> tri(ntri*3);
-    std::vector< vec3_t< float > > tri(ntri * 3);
+    std::vector< geom::vec3_t< float > > tri(ntri * 3);
 
     for (int i = 0; i < ntri; i++) {
         for (unsigned int v = 0; v < 3; v++) {
@@ -187,7 +187,7 @@ geo_sphere::make_vertex_buffer(int res)
 
     ret.n_verts = (int)tri.size();
     //	ret.vertex_size = sizeof(OGL_vert);
-    ret.vertex_size = sizeof(vec3_t< float >);
+    ret.vertex_size = sizeof(geom::vec3_t< float >);
     ret.buffer = 0;
     //	ret.format = GL_N3F_V3F;
     ret.format = GL_V3F;
@@ -199,11 +199,11 @@ geo_sphere::make_vertex_buffer(int res)
     glGenBuffers(1, &ret.buffer);
     ERROR_CHECK;
     glBindBuffer(GL_ARRAY_BUFFER, ret.buffer);
-    glBufferData(GL_ARRAY_BUFFER, tri.size() * sizeof(vec3_t< float >), NULL,
-                 GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, tri.size() * sizeof(geom::vec3_t< float >),
+                 NULL, GL_STATIC_DRAW);
     float *map = (float *)glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
     ERROR_CHECK;
-    memcpy(map, &tri[0], tri.size() * sizeof(vec3_t< float >));
+    memcpy(map, &tri[0], tri.size() * sizeof(geom::vec3_t< float >));
     glUnmapBuffer(GL_ARRAY_BUFFER);
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);

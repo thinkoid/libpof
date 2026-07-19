@@ -110,7 +110,7 @@ public:
     void set_index(int idx) { verts->set_index(idx); }
 
     virtual void transform(const matrix &transform,
-                           const vec3_t< float > &translation)
+                           const geom::vec3_t< float > &translation)
     {
         pcs_path path = get_value();
         path.Transform(transform, translation);
@@ -298,8 +298,8 @@ public:
         pcs_path path;
         pcs_turret &turret = get_main_window()->get_model().Turret(turret_idx);
         pcs_sobj &model = get_main_window()->get_model().SOBJ(turret.sobj_parent);
-        vec3_t< float > offset = get_main_window()->get_model().get_model_offset(
-            turret.sobj_parent);
+        geom::vec3_t< float > offset =
+            get_main_window()->get_model().get_model_offset(turret.sobj_parent);
 
         path.parent = model.name;
 
@@ -320,15 +320,15 @@ public:
     {
         pcs_path path;
         pcs_sobj &sobj = get_main_window()->get_model().SOBJ(sobj_idx);
-        vec3_t< float > offset = get_main_window()->get_model().get_model_offset(
-            sobj_idx);
+        geom::vec3_t< float > offset =
+            get_main_window()->get_model().get_model_offset(sobj_idx);
 
         path.parent = sobj.name;
 
         path.verts.resize(2);
         path.verts[0].radius = MIN(sobj.radius * 30.0f, 1000.0f);
         path.verts[1].radius = MIN(sobj.radius * 2.0f, 100.0f);
-        vec3_t< float > n = MakeUnitVector(offset);
+        geom::vec3_t< float > n = geom::unit_from(offset);
         path.verts[0].pos = offset + n * (path.verts[0].radius * 1.2f);
         path.verts[1].pos = offset + n * (sobj.radius * 4.0f);
 
@@ -348,7 +348,7 @@ public:
         path.verts[0].radius = MIN(spcl.radius * 6.0f, 1000.0f);
         path.verts[1].radius = MIN(spcl.radius * 0.3f, 100.0f);
 
-        vec3_t< float > n = MakeUnitVector(spcl.point);
+        geom::vec3_t< float > n = geom::unit_from(spcl.point);
 
         path.verts[0].pos = spcl.point + n * (path.verts[0].radius * 1.2f);
         path.verts[1].pos = spcl.point + n * (spcl.radius * 0.9f);
@@ -479,7 +479,7 @@ public:
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
     virtual void transform(const matrix &transform,
-                           const vec3_t< float > &translation)
+                           const geom::vec3_t< float > &translation)
     {
         paths->get_child_control()->transform(transform, translation);
     }

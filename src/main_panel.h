@@ -239,7 +239,7 @@ public:
                 : wxPanel(parent, id)
             { }
             virtual matrix get_transform() const = 0;
-            virtual vec3_t< float > get_translation() const = 0;
+            virtual geom::vec3_t< float > get_translation() const = 0;
             virtual wxString name() const = 0;
         };
 
@@ -266,7 +266,7 @@ public:
             }
 
             virtual matrix get_transform() const;
-            virtual vec3_t< float > get_translation() const;
+            virtual geom::vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Matrix"); }
         };
 
@@ -280,18 +280,18 @@ public:
             scale_transform(wxWindow *parent, int id = wxID_ANY)
                 : transform_method(parent, id)
             {
-                std::vector< primitive_list_item< vec3_t< float > > > values;
+                std::vector< primitive_list_item< geom::vec3_t< float > > > values;
                 values.resize(5);
                 values[0].title = "All axes";
-                values[0].data = vec3_t< float >{};
+                values[0].data = geom::vec3_t< float >{};
                 values[1].title = "X axis";
-                values[1].data = vec3_t< float >{ 1, 0, 0 };
+                values[1].data = geom::vec3_t< float >{ 1, 0, 0 };
                 values[2].title = "Y axis";
-                values[2].data = vec3_t< float >{ 0, 1, 0 };
+                values[2].data = geom::vec3_t< float >{ 0, 1, 0 };
                 values[3].title = "Z axis";
-                values[3].data = vec3_t< float >{ 0, 0, 1 };
+                values[3].data = geom::vec3_t< float >{ 0, 0, 1 };
                 values[4].title = "Custom:";
-                values[4].data = vec3_t< float >{};
+                values[4].data = geom::vec3_t< float >{};
                 wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
                 sizer->Add(axis = new vector3d_radio_button_ctrl(this, values,
                                                                  _("Axis")),
@@ -304,7 +304,7 @@ public:
             }
 
             virtual matrix get_transform() const;
-            virtual vec3_t< float > get_translation() const;
+            virtual geom::vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Scale"); }
         };
 
@@ -324,7 +324,7 @@ public:
             }
 
             virtual matrix get_transform() const;
-            virtual vec3_t< float > get_translation() const;
+            virtual geom::vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Translate"); }
         };
 
@@ -338,27 +338,28 @@ public:
             rotate_transform(wxWindow *parent, int id = wxID_ANY)
                 : transform_method(parent, id)
             {
-                std::vector< primitive_list_item< vec3_t< float > > > values;
+                std::vector< primitive_list_item< geom::vec3_t< float > > > values;
                 values.resize(4);
                 values[0].title = "X axis";
-                values[0].data = vec3_t< float >{ 1, 0, 0 };
+                values[0].data = geom::vec3_t< float >{ 1, 0, 0 };
                 values[1].title = "Y axis";
-                values[1].data = vec3_t< float >{ 0, 1, 0 };
+                values[1].data = geom::vec3_t< float >{ 0, 1, 0 };
                 values[2].title = "Z axis";
-                values[2].data = vec3_t< float >{ 0, 0, 1 };
+                values[2].data = geom::vec3_t< float >{ 0, 0, 1 };
                 values[3].title = "Custom:";
-                values[3].data = vec3_t< float >{};
+                values[3].data = geom::vec3_t< float >{};
                 wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
                 sizer->Add(axis = new vector3d_radio_button_ctrl(this, values,
                                                                  _("Axis")),
                            0, wxEXPAND);
-                sizer->Add(angle = new float_ctrl(this, _("Angle (degrees)")), 0,
-                           wxEXPAND);
+                sizer->Add(angle = new float_ctrl(this,
+                                                  _("geom::angle(degrees)")),
+                           0, wxEXPAND);
                 angle->set_value(0.0f);
                 SetSizerAndFit(sizer);
             }
             virtual matrix get_transform() const;
-            virtual vec3_t< float > get_translation() const;
+            virtual geom::vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Rotate"); }
         };
 
@@ -368,7 +369,7 @@ public:
     public:
         transform_dialog(wxWindow *parent, model_editor_ctrl_base *control);
         matrix get_transform() const;
-        vec3_t< float > get_translation() const;
+        geom::vec3_t< float > get_translation() const;
         virtual ~transform_dialog(void) { };
     };
 };

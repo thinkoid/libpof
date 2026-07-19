@@ -23,8 +23,8 @@ struct omnipoint
 {
     omnipoint()
         : model(-1) { };
-    vec3_t< float > pos{};
-    vec3_t< float > norm{};
+    geom::vec3_t< float > pos{};
+    geom::vec3_t< float > norm{};
     float rad;
     int model; //which model space this is atached to, -1 is global space
 };

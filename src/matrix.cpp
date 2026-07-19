@@ -19,10 +19,10 @@
 
 #include <cstddef>
 
-vec3_t< float >
-matrix_4x4::operator*(const vec3_t< float > &point) const
+geom::vec3_t< float >
+matrix_4x4::operator*(const geom::vec3_t< float > &point) const
 {
-    vec3_t< float > retval{};
+    geom::vec3_t< float > retval{};
     //float Sanity;
     // a little matrix algebra here.. t
     /*
@@ -64,10 +64,10 @@ matrix_4x4::operator*(const vec3_t< float > &point) const
     return retval;
 }
 
-vec3_t< float >
-matrix_4x4::multiply_rot(const vec3_t< float > &point) const
+geom::vec3_t< float >
+matrix_4x4::multiply_rot(const geom::vec3_t< float > &point) const
 {
-    vec3_t< float > retval{};
+    geom::vec3_t< float > retval{};
     retval[0] = ((point[0] * myMatrix.vals[0][0]) +
                  (point[1] * myMatrix.vals[1][0]) +
                  (point[2] * myMatrix.vals[2][0]));
@@ -121,7 +121,7 @@ matrix_4x4::operator*(const matrix_4x4 &rhv) const
 namespace {
 
 void
-set_matrix_row(m4x4 &matrix, std::size_t row, const vec3_t< float > &value)
+set_matrix_row(m4x4 &matrix, std::size_t row, const geom::vec3_t< float > &value)
 {
     matrix.vals[row][0] = value[0];
     matrix.vals[row][1] = value[1];
@@ -131,25 +131,25 @@ set_matrix_row(m4x4 &matrix, std::size_t row, const vec3_t< float > &value)
 } // namespace
 
 void
-matrix_4x4::set_right(const vec3_t< float > &value)
+matrix_4x4::set_right(const geom::vec3_t< float > &value)
 {
     set_matrix_row(myMatrix, 0, value);
 }
 
 void
-matrix_4x4::set_up(const vec3_t< float > &value)
+matrix_4x4::set_up(const geom::vec3_t< float > &value)
 {
     set_matrix_row(myMatrix, 1, value);
 }
 
 void
-matrix_4x4::set_forward(const vec3_t< float > &value)
+matrix_4x4::set_forward(const geom::vec3_t< float > &value)
 {
     set_matrix_row(myMatrix, 2, value);
 }
 
 void
-matrix_4x4::set_position(const vec3_t< float > &value)
+matrix_4x4::set_position(const geom::vec3_t< float > &value)
 {
     set_matrix_row(myMatrix, 3, value);
 }
@@ -219,7 +219,7 @@ cos(z)  sin(z)  0     0
 }
 
 void
-matrix_4x4::Rotate(vec3_t< float > rotation)
+matrix_4x4::Rotate(geom::vec3_t< float > rotation)
 {
     RotateX(rotation[0]);
     RotateY(rotation[1]);
@@ -238,7 +238,7 @@ matrix_4x4::Scale(float sz)
 }
 
 void
-matrix_4x4::Scale(vec3_t< float > scale)
+matrix_4x4::Scale(geom::vec3_t< float > scale)
 {
     m4x4 transm;
     transm.vals[0][0] = scale[0];
@@ -251,7 +251,7 @@ matrix_4x4::Scale(vec3_t< float > scale)
 //****************************************************************************
 
 void
-matrix_4x4::Translate(vec3_t< float > trans)
+matrix_4x4::Translate(geom::vec3_t< float > trans)
 /*
 1 0 0 0
 0 1 0 0

@@ -3,19 +3,27 @@
 #include "pcs_file_dstructs.h"
 
 #include <cassert>
+#include <cmath>
 #include <limits>
 #include <numbers>
 #include <type_traits>
 
-static_assert(std::is_same_v< vec3_t< float >, std::array< float, 3 > >);
-static_assert(std::is_same_v< vec3_t< double >, std::array< double, 3 > >);
+static_assert(std::is_same_v< geom::vec3_t< float >, std::array< float, 3 > >);
+static_assert(std::is_same_v< geom::vec3_t< double >, std::array< double, 3 > >);
 
 namespace {
 
 void
-assert_vector(const vec3_t< float > &actual, const vec3_t< float > &expected)
+assert_vector(const geom::vec3_t< float > &actual,
+              const geom::vec3_t< float > &expected)
 {
     assert(actual == expected);
+}
+
+void
+assert_near(float actual, float expected)
+{
+    assert(std::fabs(actual - expected) < 1e-6f);
 }
 
 } // namespace
@@ -23,58 +31,95 @@ assert_vector(const vec3_t< float > &actual, const vec3_t< float > &expected)
 int
 main()
 {
-    vec3_t< float > value{ 1.0f, 2.0f, 3.0f };
+    geom::vec3_t< float > value{ 1.0f, 2.0f, 3.0f };
     assert(value[0] == 1.0f);
     assert(value[1] == 2.0f);
     assert(value[2] == 3.0f);
 
     value[1] = 4.0f;
     assert(value[1] == 4.0f);
-    assert(!is_nan(value));
+    assert(!geom::is_nan(value));
     for (std::size_t component = 0; component < 3; ++component) {
-        vec3_t< float > with_nan{};
+        geom::vec3_t< float > with_nan{};
         with_nan[component] = std::numeric_limits< float >::quiet_NaN();
-        assert(is_nan(with_nan));
+        assert(geom::is_nan(with_nan));
     }
 
-    vec3_t< double > arithmetic{ 1.0, 2.0, 3.0 };
-    arithmetic += vec3_t< double >{ 3.0, 2.0, 1.0 };
-    assert((arithmetic == vec3_t< double >{ 4.0, 4.0, 4.0 }));
-    assert((arithmetic - vec3_t< double >{ 1.0, 2.0, 3.0 } ==
-            vec3_t< double >{ 3.0, 2.0, 1.0 }));
+    geom::vec3_t< double > arithmetic{ 1.0, 2.0, 3.0 };
+    arithmetic += geom::vec3_t< double >{ 3.0, 2.0, 1.0 };
+    assert((arithmetic == geom::vec3_t< double >{ 4.0, 4.0, 4.0 }));
+    assert((arithmetic - geom::vec3_t< double >{ 1.0, 2.0, 3.0 } ==
+            geom::vec3_t< double >{ 3.0, 2.0, 1.0 }));
     arithmetic *= 2.0;
-    assert((arithmetic == vec3_t< double >{ 8.0, 8.0, 8.0 }));
-    assert((arithmetic / 4.0 == vec3_t< double >{ 2.0, 2.0, 2.0 }));
-    assert((0.5 * arithmetic == vec3_t< double >{ 4.0, 4.0, 4.0 }));
+    assert((arithmetic == geom::vec3_t< double >{ 8.0, 8.0, 8.0 }));
+    assert((arithmetic / 4.0 == geom::vec3_t< double >{ 2.0, 2.0, 2.0 }));
+    assert((0.5 * arithmetic == geom::vec3_t< double >{ 4.0, 4.0, 4.0 }));
 
-    assert(hash_of(value) == hash_of(value));
+    assert(geom::hash_of(value) == geom::hash_of(value));
 
-    assert_vector(CrossProduct({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }),
+    assert_vector(geom::cross({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }),
                   { 0.0f, 0.0f, 1.0f });
-    assert_vector(FigureNormal({ 1.0f, 0.0f, 0.0f }, {}, { 0.0f, 1.0f, 0.0f }),
+    assert_vector(geom::normal_to({ 1.0f, 0.0f, 0.0f }, {}, { 0.0f, 1.0f, 0.0f }),
                   { 0.0f, 0.0f, 1.0f });
-    assert(std::fabs(Angle({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }) -
+    assert(std::fabs(geom::angle({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }) -
                      std::numbers::pi_v< float > / 2.0f) < 1e-6f);
 
-    const vec3_t< float > vectors[]{ { 1.0f, 2.0f, 3.0f }, { 3.0f, 4.0f, 5.0f } };
-    assert_vector(AverageVectors(vectors), { 2.0f, 3.0f, 4.0f });
+    const geom::vec3_t< float > vectors[]{ { 1.0f, 2.0f, 3.0f },
+                                           { 3.0f, 4.0f, 5.0f } };
+    assert_vector(geom::avg(vectors), { 2.0f, 3.0f, 4.0f });
 
-    const vec3_t< float > direction{ 2.0f, 0.0f, 0.0f };
-    assert(point_line_distance({ 2.0f, 3.0f, 0.0f }, {}, direction) == 3.0f);
+    const geom::vec3_t< float > direction{ 2.0f, 0.0f, 0.0f };
+    assert(geom::signed_dist_to_ray({ 2.0f, 3.0f, 0.0f }, {}, direction) == 3.0f);
+    assert(geom::signed_dist_to_ray({ -2.0f, 3.0f, 0.0f }, {}, direction) ==
+           -3.0f);
     assert_vector(direction, { 2.0f, 0.0f, 0.0f });
 
-    const vec3_t< float > triangle[]{ {},
-                                      { 1.0f, 0.0f, 0.0f },
-                                      { 0.0f, 1.0f, 0.0f } };
-    assert(point_face({ 0.25f, 0.25f, 0.0f }, triangle, { 0.0f, 0.0f, 1.0f }));
-    assert(!point_face({ 1.0f, 1.0f, 0.0f }, triangle, { 0.0f, 0.0f, 1.0f }));
+    geom::vec3_t< float > min{ -1.0f, -1.0f, -1.0f };
+    geom::vec3_t< float > max{ 1.0f, 1.0f, 1.0f };
+    geom::expand_bounds(min, max, { -2.0f, 3.0f, 0.5f });
+    assert_vector(min, { -2.0f, -1.0f, -1.0f });
+    assert_vector(max, { 1.0f, 3.0f, 1.0f });
+    assert_near(geom::bounding_radius({ -1.0f, -2.0f, -3.0f },
+                                      { 4.0f, 1.0f, 2.0f }, {}),
+                std::sqrt(29.0f));
 
-    bobboau::matrix basis({ 1.0f, 2.0f, 3.0f }, { 4.0f, 5.0f, 6.0f },
-                          { 7.0f, 8.0f, 9.0f });
-    bobboau::matrix copy = basis;
-    copy.a2d[0][0] = 10.0f;
-    assert(basis.a2d[0][0] == 1.0f);
-    assert(copy.a2d[0][0] == 10.0f);
+    bool intersects = false;
+    assert_vector(geom::intersect({ 0.0f, 0.0f, 2.0f }, { 0.0f, 0.0f, 1.0f }, {},
+                                  { 0.0f, 0.0f, 1.0f }, &intersects),
+                  { 0.0f, 0.0f, 2.0f });
+    assert(intersects);
+    assert_vector(geom::project_onto_line({ 2.0f, 3.0f, 0.0f }, {}, direction),
+                  { 2.0f, 0.0f, 0.0f });
+    assert_vector(geom::closest_on_first_line({}, { 1.0f, 0.0f, 0.0f },
+                                              { 2.0f, 1.0f, 1.0f },
+                                              { 0.0f, 1.0f, 0.0f }),
+                  { 2.0f, 0.0f, 0.0f });
+
+    const geom::vec3_t< float > triangle[]{ {},
+                                            { 1.0f, 0.0f, 0.0f },
+                                            { 0.0f, 1.0f, 0.0f } };
+    assert(
+        geom::point_face({ 0.25f, 0.25f, 0.0f }, triangle, { 0.0f, 0.0f, 1.0f }));
+    assert(
+        !geom::point_face({ 1.0f, 1.0f, 0.0f }, triangle, { 0.0f, 0.0f, 1.0f }));
+
+    const geom::mat3_t< float > basis = geom::mat3_from_rows(
+        geom::vec3_t< float >{ 1.0f, 2.0f, 3.0f },
+        geom::vec3_t< float >{ 4.0f, 5.0f, 6.0f },
+        geom::vec3_t< float >{ 7.0f, 8.0f, 9.0f });
+    geom::mat3_t< float > copy = basis;
+    copy.a[0][0] = 10.0f;
+    assert(basis.a[0][0] == 1.0f);
+    assert(copy.a[0][0] == 10.0f);
+
+    const geom::mat3_t< float > diagonal = geom::mat3_from_rows(
+        geom::vec3_t< float >{ 2.0f, 0.0f, 0.0f },
+        geom::vec3_t< float >{ 0.0f, 4.0f, 0.0f },
+        geom::vec3_t< float >{ 0.0f, 0.0f, 5.0f });
+    const geom::mat3_t< float > inverse = boost::qvm::inverse(diagonal);
+    assert_near(inverse.a[0][0], 0.5f);
+    assert_near(inverse.a[1][1], 0.25f);
+    assert_near(inverse.a[2][2], 0.2f);
 
     matrix identity;
     assert_vector(identity * value, value);
