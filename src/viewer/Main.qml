@@ -12,15 +12,34 @@ ApplicationWindow {
     height: 760
     title: "pofview — " + doc.status
 
+    // "surface" | "wireframe" (| "textured" -- not yet)
+    property string renderMode: "surface"
+
     header: ToolBar {
         RowLayout {
             anchors.fill: parent
+            spacing: 6
             Button {
                 text: "Open…"
                 onClicked: openDialog.open()
             }
-            Label {
+            ToolSeparator {}
+            Button {
+                text: "Surface"
+                checkable: true
+                checked: win.renderMode === "surface"
+                onClicked: win.renderMode = "surface"
+            }
+            Button {
+                text: "Wireframe"
+                checkable: true
+                checked: win.renderMode === "wireframe"
+                onClicked: win.renderMode = "wireframe"
+            }
+            Item {
                 Layout.fillWidth: true
+            }
+            Label {
                 text: doc.status
                 elide: Text.ElideRight
             }
@@ -36,6 +55,9 @@ ApplicationWindow {
             clearColor: "#1e1f22"
             antialiasingMode: SceneEnvironment.MSAA
             antialiasingQuality: SceneEnvironment.High
+            debugSettings: DebugSettings {
+                wireframeEnabled: win.renderMode === "wireframe"
+            }
         }
 
         Node {
