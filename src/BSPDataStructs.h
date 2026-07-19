@@ -29,8 +29,8 @@ struct BSP_BlockHeader
 
 struct vertdata
 {
-    vector3d vertex;
-    std::vector< vector3d > norms;
+    vec3_t< float > vertex;
+    std::vector< vec3_t< float > > norms;
 };
 
 struct BSP_DefPoints // 1 - Defines Verticies
@@ -46,7 +46,7 @@ struct BSP_DefPoints // 1 - Defines Verticies
     std::vector< vertdata > vertex_data; //Equasion	|20+n_norms+Equasion
     //char *vertex_data // at startofmemory+BSP::DefPoints.offset; Each vertex n is a point followed by norm_counts[n] normals.
 
-    std::vector< vector3d > normals;
+    std::vector< vec3_t< float > > normals;
 
     //---------------------------------------
     BSP_DefPoints()
@@ -78,8 +78,8 @@ struct Flat_vertex
 struct BSP_FlatPoly //2 - FLATPOLY - Flat (non-textured) polygon
 {
     BSP_BlockHeader head; //8		|8
-    vector3d normal; //12	|20
-    vector3d center; //12	|32
+    vec3_t< float > normal; //12	|20
+    vec3_t< float > center; //12	|32
     float radius; //4		|36
     int nverts; //4		|40
     byte red; //1		|41
@@ -92,8 +92,8 @@ struct BSP_FlatPoly //2 - FLATPOLY - Flat (non-textured) polygon
     int Read(char *buffer, BSP_BlockHeader hdr);
     int Write(char *buffer);
     int MySize() { return 44 + (4 * nverts); }
-    float MyRadius(vector3d center, std::vector< vector3d > Verts);
-    vector3d MyCenter(std::vector< vector3d > Verts);
+    float MyRadius(vec3_t< float > center, std::vector< vec3_t< float > > Verts);
+    vec3_t< float > MyCenter(std::vector< vec3_t< float > > Verts);
 };
 
 //********************************************************************************************************************
@@ -113,8 +113,8 @@ struct Tmap_vertex
 struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
 {
     BSP_BlockHeader head; //8		|8		|0
-    vector3d normal; //12	|20		|8
-    vector3d center; //12	|32		|20
+    vec3_t< float > normal; //12	|20		|8
+    vec3_t< float > center; //12	|32		|20
     float radius; //4		|36		|32
     int nverts; //4		|40		|36
     int tmap_num; //4		|44		|40
@@ -124,8 +124,8 @@ struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
     int Read(char *buffer, BSP_BlockHeader hdr);
     int Write(char *buffer);
     int MySize() { return ((12 * nverts) + 44); }
-    float MyRadius(vector3d center, std::vector< vector3d > Verts);
-    vector3d MyCenter(std::vector< vector3d > Verts);
+    float MyRadius(vec3_t< float > center, std::vector< vec3_t< float > > Verts);
+    vec3_t< float > MyCenter(std::vector< vec3_t< float > > Verts);
 };
 
 //********************************************************************************************************************
@@ -133,16 +133,16 @@ struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
 struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model recursively
 {
     BSP_BlockHeader head; //8		|8
-    vector3d plane_normal; //12	|20
-    vector3d plane_point; //12	|32
+    vec3_t< float > plane_normal; //12	|20
+    vec3_t< float > plane_point; //12	|32
     int reserved; //4		|36 set to 0
     int front_offset; //4		|40 Only recurse into this if non-zero.
     int back_offset; //4		|44 Only recurse into this if non-zero.
     int prelist_offset; //4		|48 Only recurse into this if non-zero.
     int postlist_offset; //4		|52 Only recurse into this if non-zero.
     int online_offset; //4		|56 Only recurse into this if non-zero.
-    vector3d min_bounding_box_point; //12	|68 of all polys under here
-    vector3d max_bounding_box_point; //12	|80 of all polys under here
+    vec3_t< float > min_bounding_box_point; //12	|68 of all polys under here
+    vec3_t< float > max_bounding_box_point; //12	|80 of all polys under here
 
     //---------------------------------------
     BSP_SortNorm()
@@ -162,8 +162,8 @@ struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model r
 struct BSP_BoundBox //5 - BOUNDBOX - Bounding boxes are used to speed up lighting and collision calculations.
 {
     BSP_BlockHeader head; //8	|8
-    vector3d min_point; //12	|20
-    vector3d max_point; //12	|32
+    vec3_t< float > min_point; //12	|20
+    vec3_t< float > max_point; //12	|32
 
     //---------------------------------------
     int Read(char *buffer, BSP_BlockHeader hdr);

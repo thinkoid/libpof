@@ -16,7 +16,7 @@ public:
 
     DAEVectorInput(pugi::xml_node element);
     bool is_valid() const;
-    vector3d operator[](size_t index) const;
+    vec3_t< float > operator[](size_t index) const;
 
 private:
     int x, y, z, strides;
@@ -49,8 +49,8 @@ public:
     DAEInputs(pugi::xml_node &element);
     virtual ~DAEInputs() { }
 
-    vector3d position(size_t index) const;
-    vector3d normal(size_t index) const;
+    vec3_t< float > position(size_t index) const;
+    vec3_t< float > normal(size_t index) const;
     std::pair< float, float > uv(size_t index) const;
 
 private:
@@ -72,20 +72,21 @@ std::vector< float > parse_float_array(const char *chars,
                                        unsigned int count = -1);
 std::string write_int_array(const std::vector< int > &vec);
 std::string write_float_array(const std::vector< float > &vec);
-std::string write_vector3d(vector3d vec, vector3d scale = vector3d(1, 1, 1));
-vector3d absolute_to_relative(vector3d vec, pcs_sobj *subobj,
-                              std::vector< pcs_sobj * > *subobjs);
+std::string write_vector3d(vec3_t< float > vec,
+                           vec3_t< float > scale = vec3_t< float >{ 1, 1, 1 });
+vec3_t< float > absolute_to_relative(vec3_t< float > vec, pcs_sobj *subobj,
+                                     std::vector< pcs_sobj * > *subobjs);
 std::string int_to_string(int i);
 void add_accessor(pugi::xml_node element, std::string source, int count,
                   bool uv = false);
 void add_param(pugi::xml_node accessor, std::string name);
 std::string strip_texture(std::string path);
-bool vector3d_comparator(const vector3d &a, const vector3d &b);
+bool vector3d_comparator(const vec3_t< float > &a, const vec3_t< float > &b);
 bool float_pair_comparator(const std::pair< float, float > &a,
                            const std::pair< float, float > &b);
-vector3d radius_to_scale(float radius);
-void add_scale(pugi::xml_node element, vector3d scale,
-               vector3d parent_scale = vector3d(1, 1, 1));
+vec3_t< float > radius_to_scale(float radius);
+void add_scale(pugi::xml_node element, vec3_t< float > scale,
+               vec3_t< float > parent_scale = vec3_t< float >{ 1, 1, 1 });
 void filter_string(std::string &base, const std::string &property);
 void trim_extra_spaces(std::string &s);
 std::string get_name(const pugi::xml_node &element);

@@ -245,42 +245,42 @@ public:
 
 //class for vector interface
 template< class data_ctrl = text_ctrl >
-class _vector_ctrl : public primitive_ctrl< vector3d, data_ctrl >
+class _vector_ctrl : public primitive_ctrl< vec3_t< float >, data_ctrl >
 {
 public:
     //the main accessors, gets/sets the value in the text box
-    virtual vector3d get_value()
+    virtual vec3_t< float > get_value()
     {
         wxString s = get_wx_string(this->text_box);
         if (s.Length() < 1)
-            return vector3d(0, 0, 0);
+            return vec3_t< float >{ 0, 0, 0 };
 
         float x = (float)atof(s.mb_str());
         s.Remove(0, s.find_first_of(':'));
         if (s.Length() < 1)
-            return vector3d(x, 0, 0);
+            return vec3_t< float >{ x, 0, 0 };
         s.Remove(0, 1);
 
         float y = (float)atof(s.mb_str());
         s.Remove(0, s.find_first_of(':'));
         if (s.Length() < 1)
-            return vector3d(x, y, 0);
+            return vec3_t< float >{ x, y, 0 };
         s.Remove(0, 1);
 
         float z = (float)atof(s.mb_str());
-        return vector3d(x, y, z);
+        return vec3_t< float >{ x, y, z };
     }
-    virtual void set_value(const vector3d &v)
+    virtual void set_value(const vec3_t< float > &v)
     {
         set_string(this->text_box,
-                   wxString().Format(_("%f:%f:%f"), v.x, v.y, v.z));
+                   wxString().Format(_("%f:%f:%f"), v[0], v[1], v[2]));
     }
 
     //just passes parameters to primitive, and makes sure the box is set to a proper default
     _vector_ctrl(wxWindow *parent, wxString Title)
-        : primitive_ctrl< vector3d, data_ctrl >(parent, Title)
+        : primitive_ctrl< vec3_t< float >, data_ctrl >(parent, Title)
     {
-        set_value(vector3d(0, 0, 0));
+        set_value(vec3_t< float >{ 0, 0, 0 });
     }
 };
 
@@ -343,7 +343,7 @@ public:
 
 class default_value_vector_ctrl : public vector_button_ctrl
 {
-    vector3d default_value;
+    vec3_t< float > default_value;
 
 public:
     default_value_vector_ctrl(wxWindow *parent, wxString Title)
@@ -357,8 +357,8 @@ public:
         DisableButton();
     }
 
-    virtual void set_value_with_default(const vector3d &v,
-                                        const vector3d &default_val)
+    virtual void set_value_with_default(const vec3_t< float > &v,
+                                        const vec3_t< float > &default_val)
     {
         this->default_value = default_val;
         set_value(v);
@@ -370,11 +370,11 @@ public:
         }
     }
 
-    vector3d get_default_value() { return default_value; }
+    vec3_t< float > get_default_value() { return default_value; }
 
     bool is_overridden()
     {
-        vector3d value = get_value();
+        vec3_t< float > value = get_value();
         bool overridden = Distance(value, default_value) > 1e-5f;
         if (overridden) {
             EnableButton();
@@ -481,26 +481,26 @@ class matrix_ctrl : public primitive_ctrl< bobboau::matrix >
     text_ctrl *text_box2;
     text_ctrl *text_box3;
 
-    vector3d get_vector(text_ctrl *txt_box)
+    vec3_t< float > get_vector(text_ctrl *txt_box)
     {
         wxString s = txt_box->GetValue();
         if (s.Length() < 1)
-            return vector3d(0, 0, 0);
+            return vec3_t< float >{ 0, 0, 0 };
 
         float x = (float)atof(s.mb_str());
         s.Remove(0, s.find_first_of(':'));
         if (s.Length() < 1)
-            return vector3d(x, 0, 0);
+            return vec3_t< float >{ x, 0, 0 };
         s.Remove(0, 1);
 
         float y = (float)atof(s.mb_str());
         s.Remove(0, s.find_first_of(':'));
         if (s.Length() < 1)
-            return vector3d(x, y, 0);
+            return vec3_t< float >{ x, y, 0 };
         s.Remove(0, 1);
 
         float z = (float)atof(s.mb_str());
-        return vector3d(x, y, z);
+        return vec3_t< float >{ x, y, z };
     }
 
 public:
@@ -810,7 +810,8 @@ public:
     }
 };
 
-class vector3d_radio_button_ctrl : public primitive_radio_button_ctrl< vector3d >
+class vector3d_radio_button_ctrl
+    : public primitive_radio_button_ctrl< vec3_t< float > >
 {
 protected:
     vector_ctrl *custom;
@@ -818,7 +819,7 @@ protected:
 public:
     void set_item(const int &i) { combo_box->Select(i); }
 
-    virtual vector3d get_value()
+    virtual vec3_t< float > get_value()
     {
         int idx = combo_box->GetSelection();
 
@@ -829,10 +830,10 @@ public:
         else if (option.size() >= 1)
             return option[0];
         else
-            return vector3d(); //emergency failure
+            return vec3_t< float >{}; //emergency failure
     }
 
-    virtual void set_value(const vector3d &i)
+    virtual void set_value(const vec3_t< float > &i)
     {
         for (unsigned int a = 0; a < option.size() - 1; a++) {
             if (option[a] == i) {
@@ -849,10 +850,10 @@ public:
     //constructor builds the text box and adds it to editor's static box sizer
     vector3d_radio_button_ctrl(
         wxWindow *parent,
-        const std::vector< primitive_list_item< vector3d > > &list,
+        const std::vector< primitive_list_item< vec3_t< float > > > &list,
         wxString Title, int orient = wxVERTICAL, int Flags = 0)
-        : primitive_radio_button_ctrl< vector3d >(parent, list, Title, orient,
-                                                  Flags)
+        : primitive_radio_button_ctrl< vec3_t< float > >(parent, list, Title,
+                                                         orient, Flags)
     {
         add_control(custom = new vector_ctrl(this, _("")), 0, wxEXPAND);
         custom->Disable();

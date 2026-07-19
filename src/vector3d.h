@@ -4,65 +4,33 @@
 // Had to do this because both POF and COB share the vector
 //****************************************************************************
 
-#ifndef _VECTOR3D_H_
-#define _VECTOR3D_H_
+#ifndef PCS2_VECTOR3D_H
+#define PCS2_VECTOR3D_H
 
-#include <cassert>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <functional>
 #include <iosfwd>
 #include <span>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
-// COB and POF have this in common
-struct vector3d
+// Three-component storage shared by the supported model formats.
+template< typename T >
+using vec3_t = std::array< T, 3 >;
+
+static_assert(sizeof(vec3_t< float >) == 3 * sizeof(float));
+
+template< typename T >
+struct vec3_hash_t
 {
-    float x{};
-    float y{};
-    float z{};
-
-    constexpr vector3d() = default;
-    constexpr vector3d(float ax, float ay, float az)
-        : x(ax)
-        , y(ay)
-        , z(az)
-    { }
-
-    constexpr float &operator[](std::size_t i)
+    std::size_t operator()(const vec3_t< T > &value) const
     {
-        assert(i < 3);
-        switch (i) {
-        case 0:
-            return x;
-        case 1:
-            return y;
-        case 2:
-            return z;
-        }
-        std::unreachable();
-    }
-
-    constexpr const float &operator[](std::size_t i) const
-    {
-        assert(i < 3);
-        switch (i) {
-        case 0:
-            return x;
-        case 1:
-            return y;
-        case 2:
-            return z;
-        }
-        std::unreachable();
+        const std::size_t h0 = std::hash< T >{}(value[0]);
+        const std::size_t h1 = std::hash< T >{}(value[1]);
+        const std::size_t h2 = std::hash< T >{}(value[2]);
+        return h0 ^ (h1 << 7) ^ (h2 << 13);
     }
 };
-
-static_assert(std::is_standard_layout_v< vector3d >);
-static_assert(std::is_trivially_copyable_v< vector3d >);
-static_assert(sizeof(vector3d) == 3 * sizeof(float));
 
 //return true if non NAN
 inline bool
@@ -72,96 +40,85 @@ no_nan(float f)
 }
 //return true if none of the values are NAN
 inline bool
-no_nan(const vector3d &vec)
+no_nan(const vec3_t< float > &vec)
 {
-    return no_nan(vec.x) && no_nan(vec.y) && no_nan(vec.z);
+    return no_nan(vec[0]) && no_nan(vec[1]) && no_nan(vec[2]);
 }
 
-std::ostream &operator<<(std::ostream &os, const vector3d &vec);
-std::istream &operator>>(std::istream &in, vector3d &vec);
-bool operator==(const vector3d &one, const vector3d &two);
-bool operator!=(const vector3d &one, const vector3d &two);
+std::ostream &operator<<(std::ostream &os, const vec3_t< float > &vec);
+std::istream &operator>>(std::istream &in, vec3_t< float > &vec);
+vec3_t< float > operator-(const vec3_t< float > &one, const vec3_t< float > &two);
+vec3_t< float > operator+(const vec3_t< float > &one, const vec3_t< float > &two);
+vec3_t< float > &operator+=(vec3_t< float > &one, const vec3_t< float > &two);
+vec3_t< float > &operator-=(vec3_t< float > &one, const vec3_t< float > &two);
 
-vector3d operator-(const vector3d &one, const vector3d &two);
-vector3d operator+(const vector3d &one, const vector3d &two);
-vector3d &operator+=(vector3d &one, const vector3d &two);
-vector3d &operator-=(vector3d &one, const vector3d &two);
+vec3_t< float > MakeUnitVector(const vec3_t< float > &vect);
+vec3_t< float > SafeMakeUnitVector(const vec3_t< float > &vect);
 
-vector3d MakeUnitVector(const vector3d &vect);
-vector3d SafeMakeUnitVector(const vector3d &vect);
+vec3_t< float > operator*(float scalar, const vec3_t< float > &v);
+vec3_t< float > operator*(const vec3_t< float > &v, float scalar);
+vec3_t< float > operator/(const vec3_t< float > &v, float scalar);
+float Distance(const vec3_t< float > &one, const vec3_t< float > &two);
 
-vector3d operator*(float scalar, const vector3d &v);
-vector3d operator*(const vector3d &v, float scalar);
-vector3d operator/(const vector3d &v, float scalar);
-float Distance(const vector3d &one, const vector3d &two);
+bool operator>(const vec3_t< float > &one, const vec3_t< float > &two);
+bool operator<(const vec3_t< float > &one, const vec3_t< float > &two);
 
-bool operator>(const vector3d &one, const vector3d &two);
-bool operator<(const vector3d &one, const vector3d &two);
+bool operator>=(const vec3_t< float > &one, const vec3_t< float > &two);
+bool operator<=(const vec3_t< float > &one, const vec3_t< float > &two);
 
-bool operator>=(const vector3d &one, const vector3d &two);
-bool operator<=(const vector3d &one, const vector3d &two);
+vec3_t< float > AverageVectors(std::span< const vec3_t< float > > vectors);
+float Angle(const vec3_t< float > &v1, const vec3_t< float > &v2);
 
-vector3d AverageVectors(std::span< const vector3d > vectors);
-float Angle(const vector3d &v1, const vector3d &v2);
-
-vector3d CrossProduct(const vector3d &one, const vector3d &two);
-float dot(const vector3d &A, const vector3d &B);
-float Magnitude(const vector3d &vec);
+vec3_t< float > CrossProduct(const vec3_t< float > &one,
+                             const vec3_t< float > &two);
+float dot(const vec3_t< float > &A, const vec3_t< float > &B);
+float Magnitude(const vec3_t< float > &vec);
 inline bool
-null_vec(const vector3d &a)
+null_vec(const vec3_t< float > &a)
 {
-    return a.x == 0.0f && a.y == 0.0f && a.z == 0.0f;
+    return a[0] == 0.0f && a[1] == 0.0f && a[2] == 0.0f;
 }
 
-vector3d FigureNormal(const vector3d &one, const vector3d &two,
-                      const vector3d &three);
-float FindObjectRadius(const vector3d &max, const vector3d &min,
-                       const vector3d &center);
-void ExpandBoundingBoxes(vector3d &max, vector3d &min, const vector3d &cur);
+vec3_t< float > FigureNormal(const vec3_t< float > &one,
+                             const vec3_t< float > &two,
+                             const vec3_t< float > &three);
+float FindObjectRadius(const vec3_t< float > &max, const vec3_t< float > &min,
+                       const vec3_t< float > &center);
+void ExpandBoundingBoxes(vec3_t< float > &max, vec3_t< float > &min,
+                         const vec3_t< float > &cur);
 
 //returns distance of p from the line defined as starting at lp and
 //going in the direction of ln, is negitive if the point is behind
 //the start of the line
-float point_line_distance(const vector3d &p, const vector3d &lp,
-                          const vector3d &ln);
+float point_line_distance(const vec3_t< float > &p, const vec3_t< float > &lp,
+                          const vec3_t< float > &ln);
 
 //gives the point were the
 //success is true unless the line is paralel to the plane,
 //in this case the return value is {0,0,0}
-vector3d plane_line_intersect(vector3d plane_pt, vector3d plane_norm,
-                              vector3d line_pt, vector3d line_norm,
-                              bool *success = NULL);
+vec3_t< float > plane_line_intersect(vec3_t< float > plane_pt,
+                                     vec3_t< float > plane_norm,
+                                     vec3_t< float > line_pt,
+                                     vec3_t< float > line_norm,
+                                     bool *success = NULL);
 
 //returns the closest point on line 2 to line 1
-vector3d closest_point_between_lines(vector3d p1, vector3d v1, vector3d p2,
-                                     vector3d v2);
+vec3_t< float > closest_point_between_lines(vec3_t< float > p1,
+                                            vec3_t< float > v1,
+                                            vec3_t< float > p2,
+                                            vec3_t< float > v2);
 
 //returns the closes point on he line tp p
-vector3d closest_point_on_line(vector3d p, vector3d lp, vector3d ln);
+vec3_t< float > closest_point_on_line(vec3_t< float > p, vec3_t< float > lp,
+                                      vec3_t< float > ln);
 
 //given a point on the poly plane, find if it is in the poly
 //stolen from FS2 source, which was in turn stolen from
 //From Graphics Gems I, "An efficient Ray-Polygon intersection", p390
 //returns non zero on sucsess
-bool point_face(const vector3d &point, std::span< const vector3d > vertices,
-                const vector3d &normal);
-
-namespace std {
-template<>
-struct hash< vector3d >
-{
-    typedef vector3d argument_type;
-    typedef std::size_t value_type;
-
-    value_type operator()(argument_type const &v) const
-    {
-        value_type const h1(std::hash< float >()(v.x));
-        value_type const h2(std::hash< float >()(v.y));
-        value_type const h3(std::hash< float >()(v.z));
-        return h1 ^ (h2 << 7) ^ (h3 << 13);
-    }
-};
-}
+bool point_face(const vec3_t< float > &point,
+                std::span< const vec3_t< float > > vertices,
+                const vec3_t< float > &normal);
 
 //there is probly a better place for this, but as of now it's only used in the header
 namespace bobboau {
@@ -182,29 +139,32 @@ struct matrix
             for (std::size_t column = 0; column < 3; ++column)
                 a2d[row][column] = values[row][column];
     }
-    matrix(const vector3d &right, const vector3d &up, const vector3d &forward)
-        : a2d{ { right.x, right.y, right.z },
-               { up.x, up.y, up.z },
-               { forward.x, forward.y, forward.z } }
+    matrix(const vec3_t< float > &right, const vec3_t< float > &up,
+           const vec3_t< float > &forward)
+        : a2d{ { right[0], right[1], right[2] },
+               { up[0], up[1], up[2] },
+               { forward[0], forward[1], forward[2] } }
     { }
 
     float a2d[3][3];
 
     matrix operator*(float f) const
     {
-        return matrix(vector3d(a2d[0][0] * f, a2d[0][1] * f, a2d[0][2] * f),
-                      vector3d(a2d[1][0] * f, a2d[1][1] * f, a2d[1][2] * f),
-                      vector3d(a2d[2][0] * f, a2d[2][1] * f, a2d[2][2] * f));
+        return matrix(
+            vec3_t< float >{ a2d[0][0] * f, a2d[0][1] * f, a2d[0][2] * f },
+            vec3_t< float >{ a2d[1][0] * f, a2d[1][1] * f, a2d[1][2] * f },
+            vec3_t< float >{ a2d[2][0] * f, a2d[2][1] * f, a2d[2][2] * f });
     }
 
     matrix operator+(const matrix &m) const
     {
-        return matrix(vector3d(a2d[0][0] + m.a2d[0][0], a2d[0][1] + m.a2d[0][1],
-                               a2d[0][2] + m.a2d[0][2]),
-                      vector3d(a2d[1][0] + m.a2d[1][0], a2d[1][1] + m.a2d[1][1],
-                               a2d[1][2] + m.a2d[1][2]),
-                      vector3d(a2d[2][0] + m.a2d[2][0], a2d[2][1] + m.a2d[2][1],
-                               a2d[2][2] + m.a2d[2][2]));
+        return matrix(
+            vec3_t< float >{ a2d[0][0] + m.a2d[0][0], a2d[0][1] + m.a2d[0][1],
+                             a2d[0][2] + m.a2d[0][2] },
+            vec3_t< float >{ a2d[1][0] + m.a2d[1][0], a2d[1][1] + m.a2d[1][1],
+                             a2d[1][2] + m.a2d[1][2] },
+            vec3_t< float >{ a2d[2][0] + m.a2d[2][0], a2d[2][1] + m.a2d[2][1],
+                             a2d[2][2] + m.a2d[2][2] });
     }
     matrix invert() const
     {

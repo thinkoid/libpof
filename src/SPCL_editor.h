@@ -57,7 +57,8 @@ public:
         return t;
     }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         pcs_special special = get_value();
         special.Transform(get_main_window()->get_model(), transform, translation);
@@ -167,7 +168,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         points->get_child_control()->transform(transform, translation);
     }

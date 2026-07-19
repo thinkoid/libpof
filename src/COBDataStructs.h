@@ -47,10 +47,10 @@ struct COB_Name
 
 struct COB_Axis
 {
-    vector3d center;
-    vector3d XAxisDirection;
-    vector3d YAxisDirection;
-    vector3d ZAxisDirection;
+    vec3_t< float > center;
+    vec3_t< float > XAxisDirection;
+    vec3_t< float > YAxisDirection;
+    vec3_t< float > ZAxisDirection;
 };
 
 struct COB_Matrix
@@ -90,7 +90,7 @@ struct COB_Lght
     // if Minor Version > 3
     short shad_sharpness; //1 - 3 low - medium
 
-    vector3d
+    vec3_t< float >
         RGB; // it's a Float[3] i may as well use a vector.. this is the normalized RGBA of the light
     float angle; // Angle illuminted by light (degrees)
     float hotspot; //Hot Spot of the light (degrees)
@@ -173,7 +173,7 @@ struct COB_PolH
     COB_Matrix CurPos;
 
     //Local Vertex list
-    std::vector< vector3d > verts; // guess what!
+    std::vector< vec3_t< float > > verts; // guess what!
 
     //UV Vertex list
     std::vector< UV_Vert > uv_verts;

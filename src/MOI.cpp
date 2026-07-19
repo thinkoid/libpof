@@ -22,23 +22,23 @@ MOI::invert()
 }
 
 MOI
-calc_cuboid_MOI(vector3d center, double xd, double yd, double zd)
+calc_cuboid_MOI(vec3_t< float > center, double xd, double yd, double zd)
 {
     MOI ret;
     double m = 8.0 * xd * yd * zd;
     ret.a2d[0][0] = (8 / 3 * m * xd * yd * zd *
-                     ((pow(yd, 2) + 3 * pow(center.y, 2) + pow(zd, 2) +
-                       3 * pow(center.z, 2))));
+                     ((pow(yd, 2) + 3 * pow(center[1], 2) + pow(zd, 2) +
+                       3 * pow(center[2], 2))));
     ret.a2d[1][1] = (8 / 3 * m * xd * yd * zd *
-                     ((pow(xd, 2) + 3 * pow(center.x, 2) + pow(zd, 2) +
-                       3 * pow(center.z, 2))));
+                     ((pow(xd, 2) + 3 * pow(center[0], 2) + pow(zd, 2) +
+                       3 * pow(center[2], 2))));
     ret.a2d[2][2] = (8 / 3 * m * xd * yd *
-                     ((pow(xd, 2) + 3 * pow(center.x, 2) + pow(yd, 2) +
-                       3 * pow(center.y, 2))) *
+                     ((pow(xd, 2) + 3 * pow(center[0], 2) + pow(yd, 2) +
+                       3 * pow(center[1], 2))) *
                      zd);
-    ret.a2d[0][1] = ret.a2d[1][0] = 8 * m * xd * center.x * yd * center.y * zd;
-    ret.a2d[0][2] = ret.a2d[2][0] = 8 * m * xd * center.x * yd * zd * center.z;
-    ret.a2d[2][1] = ret.a2d[1][2] = 8 * m * xd * yd * center.y * zd * center.z;
+    ret.a2d[0][1] = ret.a2d[1][0] = 8 * m * xd * center[0] * yd * center[1] * zd;
+    ret.a2d[0][2] = ret.a2d[2][0] = 8 * m * xd * center[0] * yd * zd * center[2];
+    ret.a2d[2][1] = ret.a2d[1][2] = 8 * m * xd * yd * center[1] * zd * center[2];
 
     //	ret.invert();
 
@@ -46,7 +46,7 @@ calc_cuboid_MOI(vector3d center, double xd, double yd, double zd)
 }
 
 double
-minmax(vector3d tri[3], int coord, bool min)
+minmax(vec3_t< float > tri[3], int coord, bool min)
 {
     double ret = tri[0][coord];
     if (ret > tri[1][coord] && min)
@@ -57,13 +57,13 @@ minmax(vector3d tri[3], int coord, bool min)
 }
 
 MOI
-calc_under_tri(vector3d tri[3], int res)
+calc_under_tri(vec3_t< float > tri[3], int res)
 {
-    vector3d norm = CrossProduct(tri[0] - tri[1], tri[2] - tri[1]);
-    vector3d pcenter = AverageVectors(std::span(tri, 3));
+    vec3_t< float > norm = CrossProduct(tri[0] - tri[1], tri[2] - tri[1]);
+    vec3_t< float > pcenter = AverageVectors(std::span(tri, 3));
 
     MOI ret;
-    if (norm.y == 0.0)
+    if (norm[1] == 0.0)
         return ret;
 
     /*double xmin = minmax(tri, 0, true);
@@ -75,19 +75,19 @@ calc_under_tri(vector3d tri[3], int res)
 
     int i;
 
-    vector3d *top = &tri[0];
+    vec3_t< float > *top = &tri[0];
     for (i = 1; i < 3; i++) {
-        if (tri[i].z > top->z)
+        if (tri[i][2] > (*top)[2])
             top = &tri[i];
     }
-    vector3d *bottom = &tri[0];
+    vec3_t< float > *bottom = &tri[0];
     for (i = 1; i < 3; i++) {
-        if (tri[i].z < bottom->z)
+        if (tri[i][2] < (*bottom)[2])
             bottom = &tri[i];
     }
-    vector3d *mid = NULL; //not all triangles will have a mid point
+    vec3_t< float > *mid = NULL; //not all triangles will have a mid point
     for (i = 0; i < 3; i++) {
-        if (tri[i].z > bottom->z && tri[i].z < top->z)
+        if (tri[i][2] > (*bottom)[2] && tri[i][2] < (*top)[2])
             mid = &tri[i];
     }
 
@@ -118,26 +118,26 @@ calc_under_tri(vector3d tri[3], int res)
     for (int z = 0; z < res; z++) {
         double pz = zmin + (double(z + 1) / double(res + 1)) * (zmax - zmin);
 
-        vector3d *l, *r, *c; //left and right verts
+        vec3_t< float > *l, *r, *c; //left and right verts
         bool lower = true; //lower half of the triangle
 
         //if this triangle had a midpoint
         if (midpoint) {
             //then if we are in an upper half or lower half
             //is dependent on were we actualy are in the triangle
-            if (mid->z < pz)
+            if ((*mid)[2] < pz)
                 lower = false;
         }
         else {
             //otherwise it just depends on if the defacto mid is
             //below the  top(and thus equal to the botom)
-            if (mid->z < top->z)
+            if ((*mid)[2] < (*top)[2])
                 lower = false;
         } //finding which half of the triangle we are in
 
         if (lower) {
             //lower half
-            if (top->x > mid->x) {
+            if ((*top)[0] > (*mid)[0]) {
                 r = top;
                 l = mid;
             }
@@ -149,7 +149,7 @@ calc_under_tri(vector3d tri[3], int res)
         }
         else {
             //upper half of the triangle
-            if (bottom->x > mid->x) {
+            if ((*bottom)[0] > (*mid)[0]) {
                 r = bottom;
                 l = mid;
             }
@@ -162,11 +162,11 @@ calc_under_tri(vector3d tri[3], int res)
         double ml, mr; //left and right slope
         double cl, cr; //left and right intercept
 
-        ml = (l->x - c->x) / (l->z - c->z);
-        mr = (c->x - r->x) / (c->z - r->z);
+        ml = ((*l)[0] - (*c)[0]) / ((*l)[2] - (*c)[2]);
+        mr = ((*c)[0] - (*r)[0]) / ((*c)[2] - (*r)[2]);
 
-        cl = c->x - ml * c->z;
-        cr = c->x - mr * c->z;
+        cl = (*c)[0] - ml * (*c)[2];
+        cr = (*c)[0] - mr * (*c)[2];
 
         //now we have line formulas m*z+c=x for both lines
 
@@ -175,24 +175,24 @@ calc_under_tri(vector3d tri[3], int res)
         L = ml * pz + cl;
         R = mr * pz + cr;
 
-        vector3d vol_cent; //center of the test volume
+        vec3_t< float > vol_cent; //center of the test volume
 
-        vol_cent.x = float((L + R) / 2.0);
+        vol_cent[0] = float((L + R) / 2.0);
 
-        vol_cent.z = float(pz);
+        vol_cent[2] = float(pz);
 
         bool s; //if the intersect fails, we will be  in a world of hurt
-        vol_cent.y = plane_line_intersect(pcenter, norm, vol_cent,
-                                          vector3d(0.0f, 1.0f, 0.0f), &s)
-                         .y /
-                     2.0f;
+        vol_cent[1] = plane_line_intersect(pcenter, norm, vol_cent,
+                                           vec3_t< float >{ 0.0f, 1.0f, 0.0f },
+                                           &s)[1] /
+                      2.0f;
 
         if (s) {
-            ret += calc_cuboid_MOI(vol_cent, R - L, std::fabs(vol_cent.y * 2.0f),
+            ret += calc_cuboid_MOI(vol_cent, R - L, std::fabs(vol_cent[1] * 2.0f),
                                    pz);
         }
     }
-    if (norm.y < 0)
+    if (norm[1] < 0)
         ret.negate();
     return ret;
 }
@@ -200,7 +200,7 @@ calc_under_tri(vector3d tri[3], int res)
 MOI
 calc_geometry_MOI(PCS_Model &model)
 {
-    return calc_cuboid_MOI(vector3d(0, 0, 0), 1, 1, 1);
+    return calc_cuboid_MOI(vec3_t< float >{ 0, 0, 0 }, 1, 1, 1);
 
     if (model.GetSOBJCount() < 1)
         return MOI();
@@ -215,7 +215,7 @@ calc_geometry_MOI(PCS_Model &model)
 
     MOI ret;
     for (unsigned int i = 0; i < geometry.size(); i++) {
-        vector3d tri[3];
+        vec3_t< float > tri[3];
         tri[0] = geometry[i].verts[0].point;
         for (unsigned int j = 1; j < geometry[i].verts.size() - 1; j++) {
             tri[1] = geometry[i].verts[j].point;

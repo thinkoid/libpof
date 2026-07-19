@@ -10,7 +10,7 @@
 
 struct pcs_insig_face_vert
 {
-    vector3d vert;
+    vec3_t< float > vert;
     float u, v;
     pcs_insig_face_vert()
         : u(0.0f)
@@ -261,7 +261,7 @@ public:
         return result;
     }
 
-    void transform(const matrix &transform, const vector3d &translation)
+    void transform(const matrix &transform, const vec3_t< float > &translation)
     {
         pcs_insig insignia = get_value();
         insignia.Transform(transform, translation);
@@ -369,14 +369,15 @@ public:
                 o.point.reserve(1);
                 if (insig.faces.size() == 0) {
                     pcs_insig_generator &generator = insig.generator;
-                    if (generator.up != vector3d() &&
-                        generator.forward != vector3d() &&
+                    if (generator.up != vec3_t< float >{} &&
+                        generator.forward != vec3_t< float >{} &&
                         generator.radius > 0.0f) {
-                        vector3d forward = MakeUnitVector(generator.forward);
-                        vector3d up = MakeUnitVector(
+                        vec3_t< float > forward = MakeUnitVector(
+                            generator.forward);
+                        vec3_t< float > up = MakeUnitVector(
                             generator.up -
                             (dot(generator.up, forward) * forward));
-                        vector3d right = CrossProduct(forward, up);
+                        vec3_t< float > right = CrossProduct(forward, up);
                         float radius = generator.radius / 2;
                         std::vector< omnipoint > points;
                         points.resize(1);
@@ -448,7 +449,7 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    void transform(const matrix &transform, const vector3d &translation)
+    void transform(const matrix &transform, const vec3_t< float > &translation)
     {
         insignia->get_child_control()->transform(transform, translation);
     }

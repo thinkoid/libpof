@@ -14,39 +14,40 @@
 //****************************************************************************************************************
 
 float
-Magnitude(const vector3d &vec)
+Magnitude(const vec3_t< float > &vec)
 {
-    return std::sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
+    return std::sqrt(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
 }
 
 //****************************************************************************************************************
 
-vector3d
-CrossProduct(const vector3d &one, const vector3d &two)
+vec3_t< float >
+CrossProduct(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    return { static_cast< float >(static_cast< double >(one.y) * two.z -
-                                  static_cast< double >(two.y) * one.z),
-             static_cast< float >(static_cast< double >(two.x) * one.z -
-                                  static_cast< double >(one.x) * two.z),
-             static_cast< float >(static_cast< double >(one.x) * two.y -
-                                  static_cast< double >(two.x) * one.y) };
+    return { static_cast< float >(static_cast< double >(one[1]) * two[2] -
+                                  static_cast< double >(two[1]) * one[2]),
+             static_cast< float >(static_cast< double >(two[0]) * one[2] -
+                                  static_cast< double >(one[0]) * two[2]),
+             static_cast< float >(static_cast< double >(one[0]) * two[1] -
+                                  static_cast< double >(two[0]) * one[1]) };
 }
 
 float
-dot(const vector3d &A, const vector3d &B)
+dot(const vec3_t< float > &A, const vec3_t< float > &B)
 {
-    return A.x * B.x + A.y * B.y + A.z * B.z;
+    return A[0] * B[0] + A[1] * B[1] + A[2] * B[2];
 }
 
-vector3d
-FigureNormal(const vector3d &one, const vector3d &two, const vector3d &three)
+vec3_t< float >
+FigureNormal(const vec3_t< float > &one, const vec3_t< float > &two,
+             const vec3_t< float > &three)
 {
-    const double v1x = static_cast< double >(one.x) - two.x;
-    const double v1y = static_cast< double >(one.y) - two.y;
-    const double v1z = static_cast< double >(one.z) - two.z;
-    const double v2x = static_cast< double >(three.x) - two.x;
-    const double v2y = static_cast< double >(three.y) - two.y;
-    const double v2z = static_cast< double >(three.z) - two.z;
+    const double v1x = static_cast< double >(one[0]) - two[0];
+    const double v1y = static_cast< double >(one[1]) - two[1];
+    const double v1z = static_cast< double >(one[2]) - two[2];
+    const double v2x = static_cast< double >(three[0]) - two[0];
+    const double v2y = static_cast< double >(three[1]) - two[1];
+    const double v2z = static_cast< double >(three[2]) - two[2];
 
     return { static_cast< float >(v1y * v2z - v1z * v2y),
              static_cast< float >(v1z * v2x - v1x * v2z),
@@ -56,7 +57,7 @@ FigureNormal(const vector3d &one, const vector3d &two, const vector3d &three)
 //****************************************************************************************************************
 
 float
-Angle(const vector3d &v1, const vector3d &v2)
+Angle(const vec3_t< float > &v1, const vec3_t< float > &v2)
 {
     const float magnitude_product = Magnitude(v1) * Magnitude(v2);
     return std::acos(std::clamp(dot(v1, v2) / magnitude_product, -1.0f, 1.0f));
@@ -64,15 +65,15 @@ Angle(const vector3d &v1, const vector3d &v2)
 
 //****************************************************************************************************************
 
-vector3d &
-operator+=(vector3d &one, const vector3d &two)
+vec3_t< float > &
+operator+=(vec3_t< float > &one, const vec3_t< float > &two)
 {
     one = one + two;
     return one;
 }
 
-vector3d &
-operator-=(vector3d &one, const vector3d &two)
+vec3_t< float > &
+operator-=(vec3_t< float > &one, const vec3_t< float > &two)
 {
     one = one - two;
     return one;
@@ -80,11 +81,11 @@ operator-=(vector3d &one, const vector3d &two)
 
 //****************************************************************************************************************
 
-vector3d
-AverageVectors(std::span< const vector3d > vectors)
+vec3_t< float >
+AverageVectors(std::span< const vec3_t< float > > vectors)
 {
     assert(!vectors.empty());
-    vector3d result;
+    vec3_t< float > result;
 
     for (const auto &vector : vectors)
         result += vector;
@@ -94,88 +95,78 @@ AverageVectors(std::span< const vector3d > vectors)
 
 //****************************************************************************************************************
 
-vector3d
-MakeUnitVector(const vector3d &vect)
+vec3_t< float >
+MakeUnitVector(const vec3_t< float > &vect)
 {
-    double VMag = sqrt(double(vect.x * vect.x) + double(vect.y * vect.y) +
-                       double(vect.z * vect.z));
+    double VMag = sqrt(double(vect[0] * vect[0]) + double(vect[1] * vect[1]) +
+                       double(vect[2] * vect[2]));
 
-    return vector3d(float(double(vect.x) / VMag), float(double(vect.y) / VMag),
-                    float(double(vect.z) / VMag));
+    return vec3_t< float >{ float(double(vect[0]) / VMag),
+                            float(double(vect[1]) / VMag),
+                            float(double(vect[2]) / VMag) };
 }
 //****************************************************************************************************************
 
-vector3d
-SafeMakeUnitVector(const vector3d &vect)
+vec3_t< float >
+SafeMakeUnitVector(const vec3_t< float > &vect)
 {
-    double VMag = sqrt(double(vect.x * vect.x) + double(vect.y * vect.y) +
-                       double(vect.z * vect.z));
+    double VMag = sqrt(double(vect[0] * vect[0]) + double(vect[1] * vect[1]) +
+                       double(vect[2] * vect[2]));
 
     if (VMag < 1e-5) {
-        return vector3d();
+        return vec3_t< float >{};
     }
-    return vector3d(float(double(vect.x) / VMag), float(double(vect.y) / VMag),
-                    float(double(vect.z) / VMag));
+    return vec3_t< float >{ float(double(vect[0]) / VMag),
+                            float(double(vect[1]) / VMag),
+                            float(double(vect[2]) / VMag) };
 }
 //****************************************************************************************************************
 
 bool
-operator>(const vector3d &one, const vector3d &two)
+operator>(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    return ((one.x >= two.x) && (one.y >= two.y) && (one.z >= two.z) &&
+    return ((one[0] >= two[0]) && (one[1] >= two[1]) && (one[2] >= two[2]) &&
             !(one == two));
 }
 
 bool
-operator<(const vector3d &one, const vector3d &two)
+operator<(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    return ((one.x <= two.x) && (one.y <= two.y) && (one.z <= two.z) &&
+    return ((one[0] <= two[0]) && (one[1] <= two[1]) && (one[2] <= two[2]) &&
             !(one == two));
 }
 
 bool
-operator>=(const vector3d &one, const vector3d &two)
+operator>=(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    return ((one.x >= two.x) && (one.y >= two.y) && (one.z >= two.z));
+    return ((one[0] >= two[0]) && (one[1] >= two[1]) && (one[2] >= two[2]));
 }
 
 bool
-operator<=(const vector3d &one, const vector3d &two)
+operator<=(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    return ((one.x <= two.x) && (one.y <= two.y) && (one.z <= two.z));
-}
-
-bool
-operator==(const vector3d &one, const vector3d &two)
-{
-    return one.x == two.x && one.y == two.y && one.z == two.z;
-}
-
-bool
-operator!=(const vector3d &one, const vector3d &two)
-{
-    return !(one == two);
+    return ((one[0] <= two[0]) && (one[1] <= two[1]) && (one[2] <= two[2]));
 }
 
 //****************************************************************************************************************
 
-vector3d
-operator+(const vector3d &one, const vector3d &two)
+vec3_t< float >
+operator+(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    vector3d RetVal;
-    RetVal.x = one.x + two.x;
-    RetVal.y = one.y + two.y;
-    RetVal.z = one.z + two.z;
+    vec3_t< float > RetVal;
+    RetVal[0] = one[0] + two[0];
+    RetVal[1] = one[1] + two[1];
+    RetVal[2] = one[2] + two[2];
     return RetVal;
 }
 
-vector3d
-operator-(const vector3d &one, const vector3d &two)
+vec3_t< float >
+operator-(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    vector3d Vtemp;
-    Vtemp.x = one.x - two.x;
-    Vtemp.y = one.y - two.y;
-    Vtemp.z = one.z - two.z;
+    vec3_t< float > Vtemp;
+    Vtemp[0] = one[0] - two[0];
+    Vtemp[1] = one[1] - two[1];
+    Vtemp[2] = one[2] - two[2];
 
     return Vtemp;
 }
@@ -183,11 +174,11 @@ operator-(const vector3d &one, const vector3d &two)
 //****************************************************************************************************************
 
 float
-Distance(const vector3d &one, const vector3d &two)
+Distance(const vec3_t< float > &one, const vec3_t< float > &two)
 {
-    float A = (one.x - two.x);
-    float B = (one.y - two.y);
-    float C = (one.z - two.z);
+    float A = (one[0] - two[0]);
+    float B = (one[1] - two[1]);
+    float C = (one[2] - two[2]);
     float D = (A * A) + (B * B) + (C * C);
 
     return float(sqrt(D));
@@ -196,92 +187,94 @@ Distance(const vector3d &one, const vector3d &two)
 //****************************************************************************************************************
 
 std::ostream &
-operator<<(std::ostream &os, const vector3d &vec)
+operator<<(std::ostream &os, const vec3_t< float > &vec)
 {
-    os << vec.x << " " << vec.y << " " << vec.z;
+    os << vec[0] << " " << vec[1] << " " << vec[2];
     return os;
 }
 
 std::istream &
-operator>>(std::istream &in, vector3d &vec)
+operator>>(std::istream &in, vec3_t< float > &vec)
 {
-    in >> vec.x;
-    in >> vec.y;
-    in >> vec.z;
+    in >> vec[0];
+    in >> vec[1];
+    in >> vec[2];
 
     return in;
 }
 
 //****************************************************************************************************************
 
-vector3d
-operator*(float scalar, const vector3d &v)
+vec3_t< float >
+operator*(float scalar, const vec3_t< float > &v)
 {
-    vector3d Ret;
-    Ret.x = scalar * v.x;
-    Ret.y = scalar * v.y;
-    Ret.z = scalar * v.z;
+    vec3_t< float > Ret;
+    Ret[0] = scalar * v[0];
+    Ret[1] = scalar * v[1];
+    Ret[2] = scalar * v[2];
     return Ret;
 }
 
 //diferent parameter order
-vector3d
-operator*(const vector3d &v, float scalar)
+vec3_t< float >
+operator*(const vec3_t< float > &v, float scalar)
 {
-    vector3d Ret;
-    Ret.x = scalar * v.x;
-    Ret.y = scalar * v.y;
-    Ret.z = scalar * v.z;
+    vec3_t< float > Ret;
+    Ret[0] = scalar * v[0];
+    Ret[1] = scalar * v[1];
+    Ret[2] = scalar * v[2];
     return Ret;
 }
 
-vector3d
-operator/(const vector3d &v, float scalar)
+vec3_t< float >
+operator/(const vec3_t< float > &v, float scalar)
 {
-    vector3d Ret;
-    Ret.x = v.x / scalar;
-    Ret.y = v.y / scalar;
-    Ret.z = v.z / scalar;
+    vec3_t< float > Ret;
+    Ret[0] = v[0] / scalar;
+    Ret[1] = v[1] / scalar;
+    Ret[2] = v[2] / scalar;
     return Ret;
 }
 
 void
-ExpandBoundingBoxes(vector3d &max, vector3d &min, const vector3d &cur)
+ExpandBoundingBoxes(vec3_t< float > &max, vec3_t< float > &min,
+                    const vec3_t< float > &cur)
 {
-    if (cur.x > max.x)
-        max.x = cur.x;
-    if (cur.y > max.y)
-        max.y = cur.y;
-    if (cur.z > max.z)
-        max.z = cur.z;
+    if (cur[0] > max[0])
+        max[0] = cur[0];
+    if (cur[1] > max[1])
+        max[1] = cur[1];
+    if (cur[2] > max[2])
+        max[2] = cur[2];
 
-    if (cur.x < min.x)
-        min.x = cur.x;
-    if (cur.y < min.y)
-        min.y = cur.y;
-    if (cur.z < min.z)
-        min.z = cur.z;
+    if (cur[0] < min[0])
+        min[0] = cur[0];
+    if (cur[1] < min[1])
+        min[1] = cur[1];
+    if (cur[2] < min[2])
+        min[2] = cur[2];
 }
 
 float
-FindObjectRadius(const vector3d &max, const vector3d &min, const vector3d &center)
+FindObjectRadius(const vec3_t< float > &max, const vec3_t< float > &min,
+                 const vec3_t< float > &center)
 {
-    vector3d temp_vector;
+    vec3_t< float > temp_vector;
     // Set Radius
-    if (std::fabs(max.x - center.x) > std::fabs(center.x - min.x))
-        temp_vector.x = std::fabs(max.x - center.x);
+    if (std::fabs(max[0] - center[0]) > std::fabs(center[0] - min[0]))
+        temp_vector[0] = std::fabs(max[0] - center[0]);
     else
-        temp_vector.x = std::fabs(center.x - min.x);
+        temp_vector[0] = std::fabs(center[0] - min[0]);
 
-    if (std::fabs(max.y - center.y) > std::fabs(center.y - min.y))
-        temp_vector.y = std::fabs(max.y - center.y);
+    if (std::fabs(max[1] - center[1]) > std::fabs(center[1] - min[1]))
+        temp_vector[1] = std::fabs(max[1] - center[1]);
     else
-        temp_vector.y = std::fabs(center.y - min.y);
+        temp_vector[1] = std::fabs(center[1] - min[1]);
 
-    if (std::fabs(max.z - center.z) > std::fabs(center.z - min.z))
-        temp_vector.z = std::fabs(max.z - center.z);
+    if (std::fabs(max[2] - center[2]) > std::fabs(center[2] - min[2]))
+        temp_vector[2] = std::fabs(max[2] - center[2]);
     else
-        temp_vector.z = std::fabs(center.z - min.z);
+        temp_vector[2] = std::fabs(center[2] - min[2]);
     return Magnitude(temp_vector);
 }
 
@@ -289,11 +282,12 @@ FindObjectRadius(const vector3d &max, const vector3d &min, const vector3d &cente
 //going in the direction of ln, is negitive if the point is behind
 //the start of the line
 float
-point_line_distance(const vector3d &p, const vector3d &lp, const vector3d &ln)
+point_line_distance(const vec3_t< float > &p, const vec3_t< float > &lp,
+                    const vec3_t< float > &ln)
 {
-    const vector3d direction = MakeUnitVector(ln);
+    const vec3_t< float > direction = MakeUnitVector(ln);
 
-    vector3d nearest;
+    vec3_t< float > nearest;
     float comp;
 
     comp = dot(p - lp, direction);
@@ -305,28 +299,29 @@ point_line_distance(const vector3d &p, const vector3d &lp, const vector3d &ln)
         return Distance(nearest, p);
 }
 
-vector3d
-plane_line_intersect(vector3d plane_pt, vector3d plane_norm, vector3d line_pt,
-                     vector3d line_norm, bool *success)
+vec3_t< float >
+plane_line_intersect(vec3_t< float > plane_pt, vec3_t< float > plane_norm,
+                     vec3_t< float > line_pt, vec3_t< float > line_norm,
+                     bool *success)
 {
-    vector3d w = line_pt - plane_pt;
+    vec3_t< float > w = line_pt - plane_pt;
 
     float d = -dot(plane_norm, line_norm);
 
     if (d == 0.0f) {
         if (success)
             *success = false;
-        return vector3d(0, 0, 0);
+        return vec3_t< float >{ 0, 0, 0 };
     }
     if (success)
         *success = true;
-    vector3d temp(line_norm);
+    vec3_t< float > temp(line_norm);
     return line_pt + temp * (dot(plane_norm, w) / d);
 }
 
 //returns the closest point on the given line
-vector3d
-closest_point_on_line(vector3d p, vector3d lp, vector3d ln)
+vec3_t< float >
+closest_point_on_line(vec3_t< float > p, vec3_t< float > lp, vec3_t< float > ln)
 {
     ln = MakeUnitVector(ln);
 
@@ -334,23 +329,25 @@ closest_point_on_line(vector3d p, vector3d lp, vector3d ln)
 }
 
 float
-matrix_determinant_from_vectors(vector3d v1, vector3d v2, vector3d v3)
+matrix_determinant_from_vectors(vec3_t< float > v1, vec3_t< float > v2,
+                                vec3_t< float > v3)
 {
     float ans;
-    ans = v1.x * v2.y * v3.z;
-    ans += v2.x * v3.y * v1.z;
-    ans += v3.x * v1.y * v2.z;
-    ans -= v1.z * v2.y * v3.x;
-    ans -= v2.z * v3.y * v1.x;
-    ans -= v3.z * v1.y * v2.x;
+    ans = v1[0] * v2[1] * v3[2];
+    ans += v2[0] * v3[1] * v1[2];
+    ans += v3[0] * v1[1] * v2[2];
+    ans -= v1[2] * v2[1] * v3[0];
+    ans -= v2[2] * v3[1] * v1[0];
+    ans -= v3[2] * v1[1] * v2[0];
 
     return ans;
 }
 
-vector3d
-closest_point_between_lines(vector3d p1, vector3d v1, vector3d p2, vector3d v2)
+vec3_t< float >
+closest_point_between_lines(vec3_t< float > p1, vec3_t< float > v1,
+                            vec3_t< float > p2, vec3_t< float > v2)
 {
-    vector3d cross, delta;
+    vec3_t< float > cross, delta;
     cross = CrossProduct(v1, v2);
     delta = p2 - p1;
 
@@ -364,7 +361,7 @@ closest_point_between_lines(vector3d p1, vector3d v1, vector3d p2, vector3d v2)
         return p1 + v1 * s;
     }
     else {
-        return vector3d(0, 0, 0);
+        return vec3_t< float >{ 0, 0, 0 };
     }
 }
 
@@ -381,23 +378,23 @@ constexpr int ij_table[3][2] = {
 } // namespace
 
 bool
-point_face(const vector3d &point, std::span< const vector3d > verts,
-           const vector3d &normal)
+point_face(const vec3_t< float > &point, std::span< const vec3_t< float > > verts,
+           const vec3_t< float > &normal)
 {
-    vector3d t;
+    vec3_t< float > t;
     int i0, i1, i2;
 
     //project polygon onto plane by finding largest component of normal
-    t.x = std::fabs(normal[0]);
-    t.y = std::fabs(normal[1]);
-    t.z = std::fabs(normal[2]);
+    t[0] = std::fabs(normal[0]);
+    t[1] = std::fabs(normal[1]);
+    t[2] = std::fabs(normal[2]);
 
-    if (t.x > t.y)
-        if (t.x > t.z)
+    if (t[0] > t[1])
+        if (t[0] > t[2])
             i0 = 0;
         else
             i0 = 2;
-    else if (t.y > t.z)
+    else if (t[1] > t[2])
         i0 = 1;
     else
         i0 = 2;

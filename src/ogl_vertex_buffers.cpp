@@ -36,8 +36,8 @@ PCS_Model::make_vertex_buffer(int sobj)
 
 struct OGL_vert
 {
-    vector3d pos;
-    vector3d norm;
+    vec3_t< float > pos;
+    vec3_t< float > norm;
     float u, v;
 };
 
@@ -46,7 +46,7 @@ void
 pcs_sobj::make_vertex_buffer(int tid, int texture_slot)
 {
     std::vector< OGL_vert > tri;
-    std::vector< vector3d > line;
+    std::vector< vec3_t< float > > line;
     std::vector< OGL_vert > poly;
 
     for (unsigned int i = 0; i < polygons.size(); i++) {
@@ -83,7 +83,7 @@ pcs_sobj::make_vertex_buffer(int tid, int texture_slot)
     vertex_buffer[texture_slot].format = GL_T2F_N3F_V3F;
 
     line_vertex_buffer[texture_slot].n_verts = (int)line.size();
-    line_vertex_buffer[texture_slot].vertex_size = sizeof(vector3d);
+    line_vertex_buffer[texture_slot].vertex_size = sizeof(vec3_t< float >);
     line_vertex_buffer[texture_slot].buffer = 0;
     line_vertex_buffer[texture_slot].format = GL_V3F;
     if (tri.size() < 1)
@@ -103,11 +103,11 @@ pcs_sobj::make_vertex_buffer(int tid, int texture_slot)
     glGenBuffers(1, &line_vertex_buffer[texture_slot].buffer);
     ERROR_CHECK;
     glBindBuffer(GL_ARRAY_BUFFER, line_vertex_buffer[texture_slot].buffer);
-    glBufferData(GL_ARRAY_BUFFER, line.size() * sizeof(vector3d), &line[0],
+    glBufferData(GL_ARRAY_BUFFER, line.size() * sizeof(vec3_t< float >), &line[0],
                  GL_STATIC_DRAW);
     //map = (float *)glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
     ERROR_CHECK;
-    //memcpy(map, &line[0], line.size()*sizeof(vector3d));
+    //memcpy(map, &line[0], line.size()*sizeof(vec3_t<float>));
     //glUnmapBuffer(GL_ARRAY_BUFFER);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }

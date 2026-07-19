@@ -23,7 +23,7 @@ class convergence_calculator : public wxDialog
     wxButton *cancel_btn;
 
     int mask;
-    vector3d point;
+    vec3_t< float > point;
 
 public:
     convergence_calculator()
@@ -80,7 +80,7 @@ public:
 public:
     void on_cancel(wxCommandEvent &event) { EndModal(0); }
 
-    vector3d get_point() { return point; }
+    vec3_t< float > get_point() { return point; }
     int get_mask() { return mask; }
 };
 
@@ -99,20 +99,20 @@ public:
 
     DECLARE_EVENT_TABLE();
 
-    void converge_to(int idx, vector3d pnt, int mask = 0xffffffff)
+    void converge_to(int idx, vec3_t< float > pnt, int mask = 0xffffffff)
     {
         if (mask & (1 << 0))
-            array[idx].norm.x = pnt.x;
+            array[idx].norm[0] = pnt[0];
         else
-            array[idx].norm.x = array[idx].point.x;
+            array[idx].norm[0] = array[idx].point[0];
         if (mask & (1 << 1))
-            array[idx].norm.y = pnt.y;
+            array[idx].norm[1] = pnt[1];
         else
-            array[idx].norm.y = array[idx].point.y;
+            array[idx].norm[1] = array[idx].point[1];
         if (mask & (1 << 2))
-            array[idx].norm.z = pnt.z;
+            array[idx].norm[2] = pnt[2];
         else
-            array[idx].norm.z = array[idx].point.z;
+            array[idx].norm[2] = array[idx].point[2];
 
         array[idx].norm = MakeUnitVector(array[idx].norm - array[idx].point);
     }
@@ -124,7 +124,7 @@ public:
             return;
 
         int mask = calc.get_mask();
-        vector3d pnt = calc.get_point();
+        vec3_t< float > pnt = calc.get_point();
 
         if (mask & (1 << 3)) {
             converge_to(get_index(), pnt, mask);
@@ -320,7 +320,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         std::vector< int > items = get_item();
         if (items[0] != -1) {

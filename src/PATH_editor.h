@@ -109,7 +109,8 @@ public:
     int get_index() { return verts->get_index(); }
     void set_index(int idx) { verts->set_index(idx); }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         pcs_path path = get_value();
         path.Transform(transform, translation);
@@ -297,7 +298,7 @@ public:
         pcs_path path;
         pcs_turret &turret = get_main_window()->get_model().Turret(turret_idx);
         pcs_sobj &model = get_main_window()->get_model().SOBJ(turret.sobj_parent);
-        vector3d offset = get_main_window()->get_model().get_model_offset(
+        vec3_t< float > offset = get_main_window()->get_model().get_model_offset(
             turret.sobj_parent);
 
         path.parent = model.name;
@@ -319,7 +320,7 @@ public:
     {
         pcs_path path;
         pcs_sobj &sobj = get_main_window()->get_model().SOBJ(sobj_idx);
-        vector3d offset = get_main_window()->get_model().get_model_offset(
+        vec3_t< float > offset = get_main_window()->get_model().get_model_offset(
             sobj_idx);
 
         path.parent = sobj.name;
@@ -327,7 +328,7 @@ public:
         path.verts.resize(2);
         path.verts[0].radius = MIN(sobj.radius * 30.0f, 1000.0f);
         path.verts[1].radius = MIN(sobj.radius * 2.0f, 100.0f);
-        vector3d n = MakeUnitVector(offset);
+        vec3_t< float > n = MakeUnitVector(offset);
         path.verts[0].pos = offset + n * (path.verts[0].radius * 1.2f);
         path.verts[1].pos = offset + n * (sobj.radius * 4.0f);
 
@@ -347,7 +348,7 @@ public:
         path.verts[0].radius = MIN(spcl.radius * 6.0f, 1000.0f);
         path.verts[1].radius = MIN(spcl.radius * 0.3f, 100.0f);
 
-        vector3d n = MakeUnitVector(spcl.point);
+        vec3_t< float > n = MakeUnitVector(spcl.point);
 
         path.verts[0].pos = spcl.point + n * (path.verts[0].radius * 1.2f);
         path.verts[1].pos = spcl.point + n * (spcl.radius * 0.9f);
@@ -477,7 +478,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         paths->get_child_control()->transform(transform, translation);
     }

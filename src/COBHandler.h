@@ -20,7 +20,7 @@
 // this is a bitch
 struct Norm_Struct
 {
-    vector3d **Norms;
+    vec3_t< float > **Norms;
     int **FacetAngles;
 };
 
@@ -124,34 +124,34 @@ public:
 
     // conversion functions
 
-    int AddShields(POF &PCinst, int index, float scaler, vector3d &MaxBound,
-                   vector3d &MinBound);
+    int AddShields(POF &PCinst, int index, float scaler,
+                   vec3_t< float > &MaxBound, vec3_t< float > &MinBound);
     int AddInsignia(POF &PCinst, int index, float scaler);
     //int  ConvertToPOF					(POF &PCinst, float scaler = 20);
     // user should only call the above
     int FindParentGrou(int ParentID);
-    void CreatePointsList(int ChunkID, std::vector< vector3d > &PointsList,
+    void CreatePointsList(int ChunkID, std::vector< vec3_t< float > > &PointsList,
                           float scalar);
     int FindMatchingMatl(int ParentID, int MatNum);
-    int AddChildPolys(int CurGrou, std::vector< vector3d > &PolyVertecies,
+    int AddChildPolys(int CurGrou, std::vector< vec3_t< float > > &PolyVertecies,
                       Norm_Struct &normals, char *norm_counts, POF &PCinst,
                       std::vector< BSP_FlatPoly > &FlatPolys,
                       std::vector< BSP_TmapPoly > &TexturePolys, float scaler);
 };
 
 // conversion functions
-vector3d TranslateToWorld(vector3d point, COB_Matrix &matrix, COB_Axis &axis,
-                          float scaler);
+vec3_t< float > TranslateToWorld(vec3_t< float > point, COB_Matrix &matrix,
+                                 COB_Axis &axis, float scaler);
 std::string StripFileName(std::string_view fullname);
 
-int FindPoint(vector3d Point, std::vector< vector3d > &PointsList);
+int FindPoint(vec3_t< float > Point, std::vector< vec3_t< float > > &PointsList);
 
-void FindBoundBox(std::vector< vector3d > &points, vector3d &Min, vector3d &Max,
-                  BSP_TmapPoly &tpoly);
-void FindBoundBox(std::vector< vector3d > &points, vector3d &Min, vector3d &Max,
-                  BSP_FlatPoly &fpoly);
+void FindBoundBox(std::vector< vec3_t< float > > &points, vec3_t< float > &Min,
+                  vec3_t< float > &Max, BSP_TmapPoly &tpoly);
+void FindBoundBox(std::vector< vec3_t< float > > &points, vec3_t< float > &Min,
+                  vec3_t< float > &Max, BSP_FlatPoly &fpoly);
 
-// Old PCS 1.x functions... not needed
+// Old PCS 1[0] functions... not needed
 //int GenerateBSP(vector Min, vector Max, apvector<vector> &points, apvector<BSP_FlatPoly> &FlatPolys, apvector<BSP_TmapPoly> &TexturePolys, char *buffer, int &BufferOffset, vector &MinBound, vector &MaxBound, vector GeoCent, apvector<bool> &TpolyHit);
 //void RemoveDuplicateCenters(apvector<BSP_FlatPoly> &FlatPolys, apvector<BSP_TmapPoly> &TexturePolys);
 //void Remove(apvector<BSP_TmapPoly> &TexturePolys, int Culled);

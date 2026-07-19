@@ -13,12 +13,12 @@
 #include "POFHandler.h"
 #include "BSPDataStructs.h"
 
-vector3d POFTranslate(vector3d v);
+vec3_t< float > POFTranslate(vec3_t< float > v);
 
 struct bsp_vert
 {
-    vector3d point;
-    std::vector< vector3d > norms;
+    vec3_t< float > point;
+    std::vector< vec3_t< float > > norms;
 };
 
 bool operator==(const bsp_vert &one, const bsp_vert &two);
@@ -32,15 +32,17 @@ pcs_polygon RebuildCleanPolygon(pcs_polygon &src);
 //-----------------------------------------------
 void TriangulateMesh(std::vector< pcs_polygon > &polygons);
 void SplitPolygon(std::vector< pcs_polygon > &polygons, int polynum,
-                  vector3d plane_point, vector3d plane_normal,
+                  vec3_t< float > plane_point, vec3_t< float > plane_normal,
                   std::vector< pcs_polygon > &newpolys);
-void SplitIntersecting(std::vector< pcs_polygon > &polygons, vector3d plane_point,
-                       vector3d plane_normal);
-float FindIntersection(vector3d &intersect, vector3d p1, vector3d p2,
-                       vector3d plane_point, vector3d plane_normal);
-float DistanceToPlane(vector3d point, vector3d plane_point,
-                      vector3d plane_normal);
-bool InFrontofPlane(vector3d point, vector3d plane_point, vector3d plane_normal);
+void SplitIntersecting(std::vector< pcs_polygon > &polygons,
+                       vec3_t< float > plane_point, vec3_t< float > plane_normal);
+float FindIntersection(vec3_t< float > &intersect, vec3_t< float > p1,
+                       vec3_t< float > p2, vec3_t< float > plane_point,
+                       vec3_t< float > plane_normal);
+float DistanceToPlane(vec3_t< float > point, vec3_t< float > plane_point,
+                      vec3_t< float > plane_normal);
+bool InFrontofPlane(vec3_t< float > point, vec3_t< float > plane_point,
+                    vec3_t< float > plane_normal);
 
 //-----------------------------------------------
 // code for writing a BSP from PMF -- new style
@@ -57,15 +59,15 @@ struct bsp_tree_node
     node_type Type;
 
     // used by SPLIT only
-    vector3d normal;
-    vector3d point;
+    vec3_t< float > normal;
+    vec3_t< float > point;
 
     // used by POLY only
     std::vector< int > poly_num;
 
     // used by BOTH
-    vector3d bound_min;
-    vector3d bound_max;
+    vec3_t< float > bound_min;
+    vec3_t< float > bound_max;
 
     // tree
     std::unique_ptr< bsp_tree_node > front; // front recruse
@@ -82,7 +84,8 @@ struct bsp_tree_node
 
 //shared
 std::unique_ptr< bsp_tree_node > MakeTree(std::vector< pcs_polygon > &polygons,
-                                          vector3d &Max, vector3d &Min);
+                                          vec3_t< float > &Max,
+                                          vec3_t< float > &Min);
 void DebugPrintTree(bsp_tree_node *root, std::ostream &out);
 
 // BSP tree functions
@@ -105,12 +108,13 @@ void DebugPrintTree(bsp_tree_node *root, std::ostream &out);
 #define BSP_PACK_PRESPLITOVERFLOW 0x00000040
 
 int CalculateTreeSize(bsp_tree_node *root, std::vector< pcs_polygon > &polygons);
-int PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
-                  std::vector< pcs_polygon > &polygons,
-                  std::unordered_map< vector3d, int > &norms,
-                  std::unordered_map< vector3d, int > &verts,
-                  BSP_DefPoints &dpnts, vector3d geo_center, int buffsize,
-                  int &error_flags);
+int PackTreeInBSP(
+    bsp_tree_node *root, int offset, char *buffer,
+    std::vector< pcs_polygon > &polygons,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    BSP_DefPoints &dpnts, vec3_t< float > geo_center, int buffsize,
+    int &error_flags);
 
 // closely related functions for SLDC meshes
 
@@ -123,15 +127,17 @@ int PackTreeInSLDC(bsp_tree_node *root, int offset, char *buffer, int bufsz);
 std::unique_ptr< bsp_tree_node >
 GenerateTreeRecursion(std::vector< pcs_polygon > &polygons, std::vector< int > &);
 
-bool Bisect(const vector3d &cmax, const vector3d &cmin, vector3d &p_point,
-            vector3d &p_norm, const std::vector< pcs_polygon > &polygons,
+bool Bisect(const vec3_t< float > &cmax, const vec3_t< float > &cmin,
+            vec3_t< float > &p_point, vec3_t< float > &p_norm,
+            const std::vector< pcs_polygon > &polygons,
             std::vector< int > &contained, std::vector< int > &front,
-            std::vector< int > &back, vector3d *centera = NULL,
-            vector3d *centerb = NULL);
-vector3d PolygonCenter(pcs_polygon &polygon);
-void BoundPolygon(vector3d &Max, vector3d &Min, int polygon,
+            std::vector< int > &back, vec3_t< float > *centera = NULL,
+            vec3_t< float > *centerb = NULL);
+vec3_t< float > PolygonCenter(pcs_polygon &polygon);
+void BoundPolygon(vec3_t< float > &Max, vec3_t< float > &Min, int polygon,
                   std::vector< pcs_polygon > &polygons);
-void MakeBound(vector3d &Max, vector3d &Min, std::vector< int > &polylist,
+void MakeBound(vec3_t< float > &Max, vec3_t< float > &Min,
+               std::vector< int > &polylist,
                std::vector< pcs_polygon > &polygons);
 
 void AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point);
@@ -140,14 +146,16 @@ void AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point);
 // functions for writing a BSP from PMF -- old style
 //-----------------------------------------------
 
-void MakeTmapPoly(BSP_TmapPoly &dst, pcs_polygon &src,
-                  std::unordered_map< vector3d, int > &norms,
-                  std::unordered_map< vector3d, int > &verts,
-                  BSP_DefPoints &dpnts);
-void MakeFlatPoly(BSP_FlatPoly &dst, pcs_polygon &src,
-                  std::unordered_map< vector3d, int > &norms,
-                  std::unordered_map< vector3d, int > &verts,
-                  BSP_DefPoints &dpnts);
+void MakeTmapPoly(
+    BSP_TmapPoly &dst, pcs_polygon &src,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    BSP_DefPoints &dpnts);
+void MakeFlatPoly(
+    BSP_FlatPoly &dst, pcs_polygon &src,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    BSP_DefPoints &dpnts);
 void MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist);
 
 //-----------------------------------------------
@@ -173,14 +181,16 @@ void InterpretSortNorm(unsigned int offset, unsigned char *data,
 //-----------------------------------------------
 // functions for rendering a BSP's sortnorms and BBoxes
 //-----------------------------------------------
-void RenderBSP(unsigned int offset, unsigned char *data, vector3d obj_center);
+void RenderBSP(unsigned int offset, unsigned char *data,
+               vec3_t< float > obj_center);
 void RenderSortnorm(unsigned int offset, unsigned char *data,
-                    vector3d obj_center);
-void RenderBBox(unsigned int offset, unsigned char *data, vector3d obj_center);
+                    vec3_t< float > obj_center);
+void RenderBBox(unsigned int offset, unsigned char *data,
+                vec3_t< float > obj_center);
 void RenderUntextured(unsigned int offset, unsigned char *data,
-                      vector3d obj_center);
+                      vec3_t< float > obj_center);
 void RenderTextured(unsigned int offset, unsigned char *data,
-                    vector3d obj_center);
-void OpenGL_RenderBox(vector3d min, vector3d max);
+                    vec3_t< float > obj_center);
+void OpenGL_RenderBox(vec3_t< float > min, vec3_t< float > max);
 
 #endif // _pcs_pof_bspfuncs_h_

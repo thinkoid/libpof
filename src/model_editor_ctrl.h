@@ -57,7 +57,7 @@ public:
 
     virtual wxSizer *get_transform_options(wxWindow *parent) = 0;
     virtual void transform(const matrix &transform,
-                           const vector3d &translation) = 0;
+                           const vec3_t< float > &translation) = 0;
 };
 
 //base for the panel with the item specific editors on them
@@ -144,7 +144,7 @@ public:
     virtual void set_omnipoint_coords(int &list, int &item) = 0;
     virtual wxSizer *get_transform_options(wxWindow *parent) = 0;
     virtual void transform(const matrix &transform,
-                           const vector3d &translation) = 0;
+                           const vec3_t< float > &translation) = 0;
 };
 
 //this makes makeing the actual editors easier as is hides a
@@ -240,7 +240,8 @@ public:
         return conrol_panel->get_transform_options(parent);
     }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         conrol_panel->transform(transform, translation);
         wxCommandEvent event(EDIT_DONE);

@@ -55,7 +55,8 @@ public:
     int get_index() { return dockpoints->get_index(); }
     void set_index(int idx) { dockpoints->set_index(idx); }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         pcs_dock_point dock = get_value();
         dock.Transform(get_main_window()->get_model(), transform, translation);
@@ -172,7 +173,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         docking->get_child_control()->transform(transform, translation);
     }

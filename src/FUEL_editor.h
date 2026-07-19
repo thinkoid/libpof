@@ -46,7 +46,7 @@ public:
     int get_index() { return points->get_index(); }
     void set_index(int idx) { points->set_index(idx); }
 
-    void transform(const matrix &transform, const vector3d &translation)
+    void transform(const matrix &transform, const vec3_t< float > &translation)
     {
         pcs_thruster thruster = get_value();
         thruster.Transform(transform, translation);
@@ -167,7 +167,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         thrusters->get_child_control()->transform(transform, translation);
     }

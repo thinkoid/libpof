@@ -5,11 +5,15 @@
 #include <cassert>
 #include <limits>
 #include <numbers>
+#include <type_traits>
+
+static_assert(std::is_same_v< vec3_t< float >, std::array< float, 3 > >);
+static_assert(std::is_same_v< vec3_t< double >, std::array< double, 3 > >);
 
 namespace {
 
 void
-assert_vector(const vector3d &actual, const vector3d &expected)
+assert_vector(const vec3_t< float > &actual, const vec3_t< float > &expected)
 {
     assert(actual == expected);
 }
@@ -19,16 +23,16 @@ assert_vector(const vector3d &actual, const vector3d &expected)
 int
 main()
 {
-    vector3d value(1.0f, 2.0f, 3.0f);
+    vec3_t< float > value{ 1.0f, 2.0f, 3.0f };
     assert(value[0] == 1.0f);
     assert(value[1] == 2.0f);
     assert(value[2] == 3.0f);
 
     value[1] = 4.0f;
-    assert(value.y == 4.0f);
+    assert(value[1] == 4.0f);
     assert(no_nan(value));
-    assert(
-        !no_nan(vector3d(std::numeric_limits< float >::quiet_NaN(), 0.0f, 0.0f)));
+    assert(!no_nan(vec3_t< float >{ std::numeric_limits< float >::quiet_NaN(),
+                                    0.0f, 0.0f }));
 
     assert_vector(CrossProduct({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }),
                   { 0.0f, 0.0f, 1.0f });
@@ -37,14 +41,16 @@ main()
     assert(std::fabs(Angle({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }) -
                      std::numbers::pi_v< float > / 2.0f) < 1e-6f);
 
-    const vector3d vectors[]{ { 1.0f, 2.0f, 3.0f }, { 3.0f, 4.0f, 5.0f } };
+    const vec3_t< float > vectors[]{ { 1.0f, 2.0f, 3.0f }, { 3.0f, 4.0f, 5.0f } };
     assert_vector(AverageVectors(vectors), { 2.0f, 3.0f, 4.0f });
 
-    const vector3d direction(2.0f, 0.0f, 0.0f);
+    const vec3_t< float > direction{ 2.0f, 0.0f, 0.0f };
     assert(point_line_distance({ 2.0f, 3.0f, 0.0f }, {}, direction) == 3.0f);
     assert_vector(direction, { 2.0f, 0.0f, 0.0f });
 
-    const vector3d triangle[]{ {}, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } };
+    const vec3_t< float > triangle[]{ {},
+                                      { 1.0f, 0.0f, 0.0f },
+                                      { 0.0f, 1.0f, 0.0f } };
     assert(point_face({ 0.25f, 0.25f, 0.0f }, triangle, { 0.0f, 0.0f, 1.0f }));
     assert(!point_face({ 1.0f, 1.0f, 0.0f }, triangle, { 0.0f, 0.0f, 1.0f }));
 

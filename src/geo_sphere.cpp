@@ -11,20 +11,20 @@ geo_sphere::make_isohedron()
     int i = 0;
 
     //points
-    gspoints[i++] = vector3d(0, GS1, GSP); //0
-    gspoints[i++] = vector3d(0, -GS1, GSP);
-    gspoints[i++] = vector3d(0, GS1, -GSP);
-    gspoints[i++] = vector3d(0, -GS1, -GSP);
+    gspoints[i++] = vec3_t< float >{ 0, GS1, GSP }; //0
+    gspoints[i++] = vec3_t< float >{ 0, -GS1, GSP };
+    gspoints[i++] = vec3_t< float >{ 0, GS1, -GSP };
+    gspoints[i++] = vec3_t< float >{ 0, -GS1, -GSP };
 
-    gspoints[i++] = vector3d(GS1, GSP, 0); //4
-    gspoints[i++] = vector3d(-GS1, GSP, 0);
-    gspoints[i++] = vector3d(GS1, -GSP, 0);
-    gspoints[i++] = vector3d(-GS1, -GSP, 0);
+    gspoints[i++] = vec3_t< float >{ GS1, GSP, 0 }; //4
+    gspoints[i++] = vec3_t< float >{ -GS1, GSP, 0 };
+    gspoints[i++] = vec3_t< float >{ GS1, -GSP, 0 };
+    gspoints[i++] = vec3_t< float >{ -GS1, -GSP, 0 };
 
-    gspoints[i++] = vector3d(GSP, 0, GS1); //8
-    gspoints[i++] = vector3d(GSP, 0, -GS1);
-    gspoints[i++] = vector3d(-GSP, 0, GS1);
-    gspoints[i++] = vector3d(-GSP, 0, -GS1);
+    gspoints[i++] = vec3_t< float >{ GSP, 0, GS1 }; //8
+    gspoints[i++] = vec3_t< float >{ GSP, 0, -GS1 };
+    gspoints[i++] = vec3_t< float >{ -GSP, 0, GS1 };
+    gspoints[i++] = vec3_t< float >{ -GSP, 0, -GS1 };
     //points done
 
     i = 0;
@@ -61,7 +61,7 @@ geo_sphere::make_isohedron()
 //adds the vector to the gspoints if it isn't there,
 //returns the location were it was added or found
 size_t
-geo_sphere::add_if_not_present(vector3d &vec)
+geo_sphere::add_if_not_present(vec3_t< float > &vec)
 {
     for (unsigned int i = 0; i < gspoints.size(); i++) {
         if (gspoints[i] == vec)
@@ -72,7 +72,7 @@ geo_sphere::add_if_not_present(vector3d &vec)
 }
 
 size_t
-geo_sphere::add_if_not_present(vector3d vec)
+geo_sphere::add_if_not_present(vec3_t< float > vec)
 {
     for (unsigned int i = 0; i < gspoints.size(); i++) {
         if (gspoints[i] == vec)
@@ -95,9 +95,9 @@ geo_sphere::subdivide_geosphere(int res)
         int p2 = gstris[gs_sphere_start[res] + i].point[1];
         int p3 = gstris[gs_sphere_start[res] + i].point[2];
 
-        vector3d v1 = gspoints[p1];
-        vector3d v2 = gspoints[p2];
-        vector3d v3 = gspoints[p3];
+        vec3_t< float > v1 = gspoints[p1];
+        vec3_t< float > v2 = gspoints[p2];
+        vec3_t< float > v3 = gspoints[p3];
 
         //adding two vectors makes a scalar multiple of of there average
         //normaliseing them will project them onto the unit sphere
@@ -127,7 +127,8 @@ geo_sphere::make_geo_spheres(int max_res)
 }
 
 void
-geo_sphere::draw(const vector3d &pnt, float rad, unsigned int res, color col)
+geo_sphere::draw(const vec3_t< float > &pnt, float rad, unsigned int res,
+                 color col)
 {
     if (gs_sphere_start.size() <= res + 1) {
         //if we haven't made that resolution yet, do it now
@@ -139,7 +140,7 @@ geo_sphere::draw(const vector3d &pnt, float rad, unsigned int res, color col)
 
     glPushMatrix();
 
-    glTranslatef(pnt.x, pnt.y, pnt.z);
+    glTranslatef(pnt[0], pnt[1], pnt[2]);
     glScalef(rad, rad, rad);
 
     glBegin(GL_TRIANGLES);
@@ -166,15 +167,15 @@ geo_sphere::make_vertex_buffer(int res)
     ogl_vertex_buffer ret;
 
     //	struct OGL_vert{
-    vector3d pos;
-    //	vector3d norm;
+    vec3_t< float > pos;
+    //	vec3_t<float> norm;
     //	};
 
     int start = gs_sphere_start[res];
     int ntri = n_tri(res);
 
     //	std::vector<OGL_vert> tri(ntri*3);
-    std::vector< vector3d > tri(ntri * 3);
+    std::vector< vec3_t< float > > tri(ntri * 3);
 
     for (int i = 0; i < ntri; i++) {
         for (unsigned int v = 0; v < 3; v++) {
@@ -186,7 +187,7 @@ geo_sphere::make_vertex_buffer(int res)
 
     ret.n_verts = (int)tri.size();
     //	ret.vertex_size = sizeof(OGL_vert);
-    ret.vertex_size = sizeof(vector3d);
+    ret.vertex_size = sizeof(vec3_t< float >);
     ret.buffer = 0;
     //	ret.format = GL_N3F_V3F;
     ret.format = GL_V3F;
@@ -198,11 +199,11 @@ geo_sphere::make_vertex_buffer(int res)
     glGenBuffers(1, &ret.buffer);
     ERROR_CHECK;
     glBindBuffer(GL_ARRAY_BUFFER, ret.buffer);
-    glBufferData(GL_ARRAY_BUFFER, tri.size() * sizeof(vector3d), NULL,
+    glBufferData(GL_ARRAY_BUFFER, tri.size() * sizeof(vec3_t< float >), NULL,
                  GL_STATIC_DRAW);
     float *map = (float *)glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
     ERROR_CHECK;
-    memcpy(map, &tri[0], tri.size() * sizeof(vector3d));
+    memcpy(map, &tri[0], tri.size() * sizeof(vec3_t< float >));
     glUnmapBuffer(GL_ARRAY_BUFFER);
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);

@@ -5,7 +5,7 @@
 #include "primitive_ctrl.h"
 #include "pcs_file.h"
 
-class ACEN_ctrl : public editor_ctrl< vector3d >
+class ACEN_ctrl : public editor_ctrl< vec3_t< float > >
 {
     vector_ctrl *auto_center;
 
@@ -15,7 +15,7 @@ public:
     static color unselected;
 
     ACEN_ctrl(wxWindow *parent)
-        : editor_ctrl< vector3d >(parent, _("Auto-Center"))
+        : editor_ctrl< vec3_t< float > >(parent, _("Auto-Center"))
     {
         //add controls
         add_control(auto_center = new vector_ctrl(this, _("Point")), 0, wxEXPAND);
@@ -25,14 +25,14 @@ public:
     virtual ~ACEN_ctrl() { }
 
     //set's the control's value
-    void set_value(const vector3d &t)
+    void set_value(const vec3_t< float > &t)
     {
         data = t;
         auto_center->set_value(t);
     }
 
     //return's the control's value
-    vector3d get_value() { return auto_center->get_value(); }
+    vec3_t< float > get_value() { return auto_center->get_value(); }
 
     //populates the control with data from the model
     void set_data(PCS_Model &model) { set_value(model.GetAutoCenter()); }
@@ -67,7 +67,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         set_value(transform * get_value() + translation);
     }

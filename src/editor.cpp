@@ -50,7 +50,7 @@ EVT_BUTTON(INSG_PROJECT, insignia_ctrl::on_project)
 END_EVENT_TABLE()
 
 BEGIN_EVENT_TABLE(vector3d_radio_button_ctrl,
-                  primitive_radio_button_ctrl< vector3d >)
+                  primitive_radio_button_ctrl< vec3_t< float > >)
 EVT_RADIOBOX(wxID_ANY, vector3d_radio_button_ctrl::on_select)
 END_EVENT_TABLE()
 

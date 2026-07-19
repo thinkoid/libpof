@@ -239,7 +239,7 @@ public:
                 : wxPanel(parent, id)
             { }
             virtual matrix get_transform() const = 0;
-            virtual vector3d get_translation() const = 0;
+            virtual vec3_t< float > get_translation() const = 0;
             virtual wxString name() const = 0;
         };
 
@@ -266,7 +266,7 @@ public:
             }
 
             virtual matrix get_transform() const;
-            virtual vector3d get_translation() const;
+            virtual vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Matrix"); }
         };
 
@@ -280,18 +280,18 @@ public:
             scale_transform(wxWindow *parent, int id = wxID_ANY)
                 : transform_method(parent, id)
             {
-                std::vector< primitive_list_item< vector3d > > values;
+                std::vector< primitive_list_item< vec3_t< float > > > values;
                 values.resize(5);
                 values[0].title = "All axes";
-                values[0].data = vector3d();
+                values[0].data = vec3_t< float >{};
                 values[1].title = "X axis";
-                values[1].data = vector3d(1, 0, 0);
+                values[1].data = vec3_t< float >{ 1, 0, 0 };
                 values[2].title = "Y axis";
-                values[2].data = vector3d(0, 1, 0);
+                values[2].data = vec3_t< float >{ 0, 1, 0 };
                 values[3].title = "Z axis";
-                values[3].data = vector3d(0, 0, 1);
+                values[3].data = vec3_t< float >{ 0, 0, 1 };
                 values[4].title = "Custom:";
-                values[4].data = vector3d();
+                values[4].data = vec3_t< float >{};
                 wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
                 sizer->Add(axis = new vector3d_radio_button_ctrl(this, values,
                                                                  _("Axis")),
@@ -304,7 +304,7 @@ public:
             }
 
             virtual matrix get_transform() const;
-            virtual vector3d get_translation() const;
+            virtual vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Scale"); }
         };
 
@@ -324,7 +324,7 @@ public:
             }
 
             virtual matrix get_transform() const;
-            virtual vector3d get_translation() const;
+            virtual vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Translate"); }
         };
 
@@ -338,16 +338,16 @@ public:
             rotate_transform(wxWindow *parent, int id = wxID_ANY)
                 : transform_method(parent, id)
             {
-                std::vector< primitive_list_item< vector3d > > values;
+                std::vector< primitive_list_item< vec3_t< float > > > values;
                 values.resize(4);
                 values[0].title = "X axis";
-                values[0].data = vector3d(1, 0, 0);
+                values[0].data = vec3_t< float >{ 1, 0, 0 };
                 values[1].title = "Y axis";
-                values[1].data = vector3d(0, 1, 0);
+                values[1].data = vec3_t< float >{ 0, 1, 0 };
                 values[2].title = "Z axis";
-                values[2].data = vector3d(0, 0, 1);
+                values[2].data = vec3_t< float >{ 0, 0, 1 };
                 values[3].title = "Custom:";
-                values[3].data = vector3d();
+                values[3].data = vec3_t< float >{};
                 wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
                 sizer->Add(axis = new vector3d_radio_button_ctrl(this, values,
                                                                  _("Axis")),
@@ -358,7 +358,7 @@ public:
                 SetSizerAndFit(sizer);
             }
             virtual matrix get_transform() const;
-            virtual vector3d get_translation() const;
+            virtual vec3_t< float > get_translation() const;
             virtual wxString name() const { return _("Rotate"); }
         };
 
@@ -368,7 +368,7 @@ public:
     public:
         transform_dialog(wxWindow *parent, model_editor_ctrl_base *control);
         matrix get_transform() const;
-        vector3d get_translation() const;
+        vec3_t< float > get_translation() const;
         virtual ~transform_dialog(void) { };
     };
 };

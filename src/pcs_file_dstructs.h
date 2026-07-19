@@ -83,8 +83,8 @@ BF_ReadAdvVector(std::istream &in, std::vector< L5TYPE > &arr, int ver)
 
 struct pcs_vertex
 {
-    vector3d point;
-    vector3d norm;
+    vec3_t< float > point;
+    vec3_t< float > norm;
     float u;
     float v;
     float facet_angle;
@@ -115,8 +115,8 @@ struct hash< pcs_vertex >
 
     value_type operator()(argument_type const &v) const
     {
-        value_type const h1(std::hash< vector3d >()(v.point));
-        value_type const h2(std::hash< vector3d >()(v.norm));
+        value_type const h1(vec3_hash_t< float >{}(v.point));
+        value_type const h2(vec3_hash_t< float >{}(v.norm));
         value_type const h3(std::hash< float >()(v.u));
         value_type const h4(std::hash< float >()(v.v));
         value_type const h5(std::hash< float >()(v.facet_angle));
@@ -131,10 +131,10 @@ struct pcs_polygon
 {
     std::vector< pcs_vertex > verts;
     int texture_id;
-    vector3d norm;
+    vec3_t< float > norm;
 
     // This derived value is not saved to disk.
-    vector3d centeroid;
+    vec3_t< float > centeroid;
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
@@ -166,13 +166,13 @@ struct pcs_sobj
     float radius;
     float radius_override;
     bool radius_overridden;
-    vector3d offset;
+    vec3_t< float > offset;
 
-    vector3d geometric_center;
-    vector3d bounding_box_min_point;
-    vector3d bounding_box_max_point;
-    vector3d bounding_box_min_point_override;
-    vector3d bounding_box_max_point_override;
+    vec3_t< float > geometric_center;
+    vec3_t< float > bounding_box_min_point;
+    vec3_t< float > bounding_box_max_point;
+    vec3_t< float > bounding_box_min_point_override;
+    vec3_t< float > bounding_box_max_point_override;
     bool bounding_box_min_point_overridden;
     bool bounding_box_max_point_overridden;
 
@@ -221,7 +221,7 @@ OGL vertex buffer stuf!
     std::vector< ogl_vertex_buffer > line_vertex_buffer; //for outlineing
 
     void Transform(PCS_Model &model, int idx, const matrix &transform,
-                   const vector3d &translation, bool transform_pivot,
+                   const vec3_t< float > &translation, bool transform_pivot,
                    bool fixed_pivot);
 
     void make_vertex_buffer(int tid, int texture_slot); // Sets up a vertex buffer
@@ -230,7 +230,7 @@ OGL vertex buffer stuf!
 private:
     void TransformBefore(PCS_Model &model, int idx);
     void TransformAfter(PCS_Model &model, int idx, const matrix &transform,
-                        const vector3d &translation, bool transform_pivot,
+                        const vec3_t< float > &translation, bool transform_pivot,
                         bool fixed_pivot);
 };
 
@@ -279,14 +279,14 @@ operator==(const pcs_crs_sect &t, const pcs_crs_sect &o)
 struct pcs_eye_pos
 {
     int sobj_number; // subobject number this eye is attached to
-    vector3d sobj_offset; // offset from subobject
-    vector3d normal;
+    vec3_t< float > sobj_offset; // offset from subobject
+    vec3_t< float > normal;
 
     pcs_eye_pos()
         : sobj_number(-1)
-        , normal(0, 0, 1)
+        , normal{ 0, 0, 1 }
     { }
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -302,7 +302,7 @@ struct pcs_special
 {
     std::string name;
     std::string properties;
-    vector3d point;
+    vec3_t< float > point;
     float radius;
 
     void Read(std::istream &in, int ver);
@@ -312,7 +312,7 @@ struct pcs_special
         , radius(0.0)
     { }
     void Transform(PCS_Model &model, const matrix &transform,
-                   const vector3d &translation);
+                   const vec3_t< float > &translation);
 };
 
 inline bool
@@ -327,12 +327,12 @@ operator==(const pcs_special &t, const pcs_special &o)
 
 struct pcs_hardpoint
 {
-    vector3d point;
-    vector3d norm;
+    vec3_t< float > point;
+    vec3_t< float > norm;
     pcs_hardpoint()
-        : norm(0, 0, 1)
+        : norm{ 0, 0, 1 }
     { }
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 inline bool
 operator==(const pcs_hardpoint &t, const pcs_hardpoint &o)
@@ -352,7 +352,7 @@ struct pcs_slot
     pcs_slot()
         : type(GUN)
     { }
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -369,8 +369,8 @@ struct pcs_turret
     int sobj_parent; // parent subobject (the subobject with which this turret is associated) (*)
     int sobj_par_phys; // physical parent subobject (the subobject to which the turret rotates) (*)
 
-    vector3d turret_normal;
-    std::vector< vector3d > fire_points;
+    vec3_t< float > turret_normal;
+    std::vector< vec3_t< float > > fire_points;
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
@@ -379,7 +379,7 @@ struct pcs_turret
         , sobj_parent(-1)
         , sobj_par_phys(-1)
     { }
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -401,7 +401,7 @@ struct pcs_dock_point
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
     void Transform(PCS_Model &model, const matrix &transform,
-                   const vector3d &translation);
+                   const vec3_t< float > &translation);
 };
 
 inline bool
@@ -415,20 +415,20 @@ operator==(const pcs_dock_point &t, const pcs_dock_point &o)
 
 struct pcs_thrust_glow
 {
-    vector3d pos;
-    vector3d norm; // used to tell if behind glow
+    vec3_t< float > pos;
+    vec3_t< float > norm; // used to tell if behind glow
     float radius;
 
     pcs_thrust_glow()
-        : norm(0, 0, -1)
+        : norm{ 0, 0, -1 }
         , radius(0.0)
     { }
-    pcs_thrust_glow(vector3d apos, vector3d anorm, float arad)
+    pcs_thrust_glow(vec3_t< float > apos, vec3_t< float > anorm, float arad)
         : pos(apos)
         , norm(anorm)
         , radius(arad)
     { }
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -441,7 +441,7 @@ struct pcs_thruster
 {
     std::vector< pcs_thrust_glow > points;
     std::string properties;
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
@@ -457,10 +457,10 @@ operator==(const pcs_thruster &t, const pcs_thruster &o)
 
 struct pcs_shield_triangle
 {
-    vector3d face_normal;
-    vector3d corners[3];
+    vec3_t< float > face_normal;
+    vec3_t< float > corners[3];
     void Transform(PCS_Model &model, const matrix &transform,
-                   const vector3d &translation);
+                   const vec3_t< float > &translation);
 };
 
 inline bool
@@ -474,11 +474,11 @@ operator==(const pcs_shield_triangle &t, const pcs_shield_triangle &o)
 
 struct pcs_insig_face
 {
-    vector3d verts[3]{};
+    vec3_t< float > verts[3]{};
     float u[3]{};
     float v[3]{};
 
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -492,22 +492,22 @@ operator==(const pcs_insig_face &t, const pcs_insig_face &o)
 
 struct pcs_insig_generator
 {
-    vector3d pos;
-    vector3d forward;
-    vector3d up;
+    vec3_t< float > pos;
+    vec3_t< float > forward;
+    vec3_t< float > up;
     float radius;
     float distance;
     int subdivision;
     float merge_eps;
     pcs_insig_generator()
-        : forward(-1, 0, 0)
-        , up(0, 1, 0)
+        : forward{ -1, 0, 0 }
+        , up{ 0, 1, 0 }
         , radius(3.0f)
         , distance(0.005f)
         , subdivision(128)
         , merge_eps(0.9999f)
     { }
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -520,7 +520,7 @@ operator==(const pcs_insig_generator &t, const pcs_insig_generator &o)
 struct pcs_insig
 {
     int lod;
-    vector3d offset; // offset from center of ship
+    vec3_t< float > offset; // offset from center of ship
     std::vector< pcs_insig_face > faces;
 
     pcs_insig_generator generator;
@@ -528,13 +528,14 @@ struct pcs_insig
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
     bool Generate(const std::vector< pcs_polygon > &polys, const float epsilon);
-    static bool outside_viewport(const std::vector< vector3d > &verts);
-    static bool inside_polygon(const vector3d &v,
-                               const std::vector< vector3d > &verts);
-    static float interpolate_z(const vector3d &v,
-                               const std::vector< vector3d > &verts);
-    static std::vector< vector3d > clip(const std::vector< vector3d > &verts);
-    void Transform(const matrix &transform, const vector3d &translation);
+    static bool outside_viewport(const std::vector< vec3_t< float > > &verts);
+    static bool inside_polygon(const vec3_t< float > &v,
+                               const std::vector< vec3_t< float > > &verts);
+    static float interpolate_z(const vec3_t< float > &v,
+                               const std::vector< vec3_t< float > > &verts);
+    static std::vector< vec3_t< float > >
+    clip(const std::vector< vec3_t< float > > &verts);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 
     pcs_insig()
         : lod(0)
@@ -552,13 +553,13 @@ operator==(const pcs_insig &t, const pcs_insig &o)
 
 struct pcs_pvert
 {
-    vector3d pos;
+    vec3_t< float > pos;
     float radius;
 
     pcs_pvert()
         : radius(0.0)
     { }
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -575,7 +576,7 @@ struct pcs_path
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -608,7 +609,7 @@ struct pcs_glow_array
         , type(0)
         , lights()
     { }
-    void Transform(const matrix &transform, const vector3d &translation);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 };
 
 inline bool
@@ -629,11 +630,11 @@ struct header_data
     float max_radius_override{}; // custom maximum radius of entire ship
     bool max_radius_overridden{};
 
-    vector3d min_bounding; // min bounding box point
-    vector3d max_bounding; // max bounding box point
-    vector3d
+    vec3_t< float > min_bounding; // min bounding box point
+    vec3_t< float > max_bounding; // max bounding box point
+    vec3_t< float >
         min_bounding_override; // user-specified override for min bounding box point
-    vector3d
+    vec3_t< float >
         max_bounding_override; // user-specified override for max bounding box point
     bool min_bounding_overridden{};
     bool max_bounding_overridden{};
@@ -643,7 +644,7 @@ struct header_data
     std::vector< int > debris_pieces; // same as details, but stores debris instead
 
     float mass{}; // mass of the entire model
-    vector3d mass_center;
+    vec3_t< float > mass_center;
 
     float MOI[3][3]{ { 1.0f, 0.0f, 0.0f },
                      { 0.0f, 1.0f, 0.0f },

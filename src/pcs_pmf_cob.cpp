@@ -22,28 +22,28 @@ lowercase(std::string value)
 
 using namespace std;
 
-vector3d
-COBtoStandard(const vector3d &cobvec)
+vec3_t< float >
+COBtoStandard(const vec3_t< float > &cobvec)
 {
     //B,C,A->A,B,C
-    return { cobvec.y, cobvec.z, cobvec.x };
+    return { cobvec[1], cobvec[2], cobvec[0] };
 }
 
-vector3d
-StandardToCOB(const vector3d &stdvec)
+vec3_t< float >
+StandardToCOB(const vec3_t< float > &stdvec)
 {
     //A,B,C->B,C,A
-    return { stdvec.z, stdvec.x, stdvec.y };
+    return { stdvec[2], stdvec[0], stdvec[1] };
 }
 
 struct index_list_cache
 {
-    vector3d point;
+    vec3_t< float > point;
     std::vector< unsigned int > list;
 };
 
 bool
-CheckListcache(std::vector< index_list_cache > &cache, vector3d point,
+CheckListcache(std::vector< index_list_cache > &cache, vec3_t< float > point,
                std::vector< unsigned int > &list, int size)
 {
     for (unsigned int i = 0; i < (unsigned)size; i++) {
@@ -57,7 +57,7 @@ CheckListcache(std::vector< index_list_cache > &cache, vector3d point,
 }
 
 void
-AddCache(std::vector< index_list_cache > &cache, vector3d point,
+AddCache(std::vector< index_list_cache > &cache, vec3_t< float > point,
          std::vector< unsigned int > &list, int &size)
 {
     if (unsigned(size) >= cache.size()) {
@@ -94,7 +94,7 @@ GroupPolymodels(COB &cob, int groupID)
 }
 
 std::vector< unsigned int >
-FindContainingPolygons(pcs_sobj &obj, vector3d &point, int exclude)
+FindContainingPolygons(pcs_sobj &obj, vec3_t< float > &point, int exclude)
 {
     std::vector< unsigned int > containers;
     for (unsigned int i = 0; i < obj.polygons.size(); i++) {
@@ -150,7 +150,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     progress->Notify();
     pcs_shield_triangle shldtri;
     int ShldIndex = -1;
-    vector3d temp_vertex;
+    vec3_t< float > temp_vertex;
     COB_PolH *pmtemp;
 
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
@@ -322,7 +322,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
     COB_Grou *temp_group;
     float u, v;
-    std::vector< vector3d > avgnorms;
+    std::vector< vec3_t< float > > avgnorms;
 
     int LodCount = -1;
     for (i = 0; i < (unsigned)InputFile.Group_Count(); i++) {
@@ -573,7 +573,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
         // Set Object Radius
         tempobj.radius = FindObjectRadius(tempobj.bounding_box_max_point,
                                           tempobj.bounding_box_min_point,
-                                          vector3d(0, 0, 0));
+                                          vec3_t< float >{ 0, 0, 0 });
 
         sprintf(CStringTemp, "Processing Objects (%d/%d) [Adding]", i,
                 InputFile.Group_Count());
@@ -606,7 +606,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
     //simple volume mass
     temp_vertex = header.max_bounding - header.min_bounding;
-    header.mass = std::fabs(temp_vertex.x * temp_vertex.y * temp_vertex.z);
+    header.mass = std::fabs(temp_vertex[0] * temp_vertex[1] * temp_vertex[2]);
 
     //-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
     // Unleash the hounds! i mean.. the autogen code :D
@@ -768,8 +768,8 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
                 thrusters[i].points.resize(thrusters[i].points.size() + 1);
                 // default Radius of 20.0 and unit vector in the rear direction default asignments
                 thrusters[i].points[thrusters[i].points.size() - 1] =
-                    pcs_thrust_glow(temp_vertex, vector3d(0.0f, 0.0f, -1.0f),
-                                    20.0);
+                    pcs_thrust_glow(temp_vertex,
+                                    vec3_t< float >{ 0.0f, 0.0f, -1.0f }, 20.0);
             }
         }
     }
@@ -905,18 +905,18 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
 void
 MakeStandardAxis(COB_Axis &local_Axis)
 {
-    local_Axis.XAxisDirection.y = local_Axis.XAxisDirection.z =
-        local_Axis.YAxisDirection.x = local_Axis.YAxisDirection.z =
-            local_Axis.ZAxisDirection.x = local_Axis.ZAxisDirection.y = 0;
+    local_Axis.XAxisDirection[1] = local_Axis.XAxisDirection[2] =
+        local_Axis.YAxisDirection[0] = local_Axis.YAxisDirection[2] =
+            local_Axis.ZAxisDirection[0] = local_Axis.ZAxisDirection[1] = 0;
 
-    local_Axis.XAxisDirection.x = local_Axis.YAxisDirection.y =
-        local_Axis.ZAxisDirection.z = 1;
+    local_Axis.XAxisDirection[0] = local_Axis.YAxisDirection[1] =
+        local_Axis.ZAxisDirection[2] = 1;
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 COB_PolH
-MakePoly(std::string name, int ParId, int ChunkID, vector3d Center,
+MakePoly(std::string name, int ParId, int ChunkID, vec3_t< float > Center,
          COB_Matrix CurPos)
 // this doesn't complete make it - just sets it up
 {
@@ -947,7 +947,7 @@ MakePoly(std::string name, int ParId, int ChunkID, vector3d Center,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 COB_Grou
-MakeGrou(std::string name, vector3d center, COB_Matrix CurPos, int ParId,
+MakeGrou(std::string name, vec3_t< float > center, COB_Matrix CurPos, int ParId,
          int ChunkID)
 {
     COB_Grou NewGrou;
@@ -978,7 +978,7 @@ MakeGrou(std::string name, vector3d center, COB_Matrix CurPos, int ParId,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 COB_Lght
-MakeLight(std::string name, int ParId, int ChunkID, vector3d pos,
+MakeLight(std::string name, int ParId, int ChunkID, vec3_t< float > pos,
           COB_Matrix CurPos)
 {
     COB_Lght light;
@@ -996,9 +996,9 @@ MakeLight(std::string name, int ParId, int ChunkID, vector3d pos,
     light.local_axis.center = StandardToCOB(pos);
 
     //CurPos
-    CurPos.RowOne[3] = light.local_axis.center.x;
-    CurPos.RowTwo[3] = light.local_axis.center.y;
-    CurPos.RowThree[3] = light.local_axis.center.z;
+    CurPos.RowOne[3] = light.local_axis.center[0];
+    CurPos.RowTwo[3] = light.local_axis.center[1];
+    CurPos.RowThree[3] = light.local_axis.center[2];
     light.CurPos = CurPos;
 
     // name
@@ -1008,7 +1008,7 @@ MakeLight(std::string name, int ParId, int ChunkID, vector3d pos,
     // light data
     light.type = 2;
     light.shadows = 0;
-    light.RGB.x = light.RGB.y = light.RGB.z = 0.01f;
+    light.RGB[0] = light.RGB[1] = light.RGB[2] = 0.01f;
     light.angle = 360;
     light.hotspot = 0;
     light.falloff = 0;
@@ -1094,7 +1094,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     char CStringTemp[256];
     std::string strtmp, strtmp2, strtmp3;
     std::vector< unsigned int > temp_index_list;
-    std::vector< vector3d > points;
+    std::vector< vec3_t< float > > points;
 
     std::vector< int > object_grou_chunkids;
     std::vector< int > object_pol_chunkids;
@@ -1125,7 +1125,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     progress->incrementWithMessage("Processing Shields");
 
     pcs_shield_triangle shldtri;
-    vector3d temp_vertex;
+    vec3_t< float > temp_vertex;
 
     i = this->LOD(0);
     grou_temp = MakeGrou(this->subobjects[i].name,
@@ -1135,18 +1135,19 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     RootChunk = 999;
 
     if (this->shield_mesh.size() > 0) {
-        grou_temp = MakeGrou("shield", vector3d(0.0f, 0.0f, 0.0f), def_matrix,
-                             RootChunk, ChunkID++);
+        grou_temp = MakeGrou("shield", vec3_t< float >{ 0.0f, 0.0f, 0.0f },
+                             def_matrix, RootChunk, ChunkID++);
         pol_temp = MakePoly("shieldmesh", grou_temp.head.ChunkID, ChunkID++,
-                            vector3d(0.0f, 0.0f, 0.0f), def_matrix);
+                            vec3_t< float >{ 0.0f, 0.0f, 0.0f }, def_matrix);
         lght_temp = MakeLight("shieldmesh_light", grou_temp.head.ChunkID,
-                              ChunkID++, vector3d(0.0f, 0.0f, 0.0f), def_matrix);
+                              ChunkID++, vec3_t< float >{ 0.0f, 0.0f, 0.0f },
+                              def_matrix);
         mat_temp = MakeMat1("shield", pol_temp.head.ChunkID, ChunkID++, 0);
 
         // build a unique points list for the shield mesh
 
         points.resize(this->shield_mesh.size() * 3);
-        vector3d shldtvect;
+        vec3_t< float > shldtvect;
 
         // make points list
         l = 0;
@@ -1429,7 +1430,7 @@ PCS_Model::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler
     for (i = 0; i < this->turrets.size(); i++) {
         for (j = 0; j < this->turrets[i].fire_points.size(); j++) {
             sprintf(CStringTemp, "Turret%02d-Fp%02d", (i + 1), j);
-            vector3d tmp_vector(
+            vec3_t< float > tmp_vector(
                 this->get_model_offset(this->turrets[i].sobj_par_phys) +
                 this->turrets[i].fire_points[j]);
             lght_temp = MakeLight(

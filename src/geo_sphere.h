@@ -21,7 +21,7 @@ class geo_sphere
         }
         int point[3];
     };
-    std::vector< vector3d > gspoints;
+    std::vector< vec3_t< float > > gspoints;
     std::vector< stri > gstris;
 
     int pow(int a, int b)
@@ -49,8 +49,8 @@ class geo_sphere
 
     //adds the vector to the gspoints if it isn't there,
     //returns the location were it was added or found
-    size_t add_if_not_present(vector3d &vec);
-    size_t add_if_not_present(vector3d vec);
+    size_t add_if_not_present(vec3_t< float > &vec);
+    size_t add_if_not_present(vec3_t< float > vec);
 
     std::vector< int > gs_sphere_start;
     //for a sphere of resolution R the tris for it start at
@@ -65,6 +65,6 @@ class geo_sphere
 public:
     geo_sphere(int r = 0) { make_geo_spheres(r); }
 
-    void draw(const vector3d &pnt, float rad, unsigned int res, color col);
+    void draw(const vec3_t< float > &pnt, float rad, unsigned int res, color col);
     ogl_vertex_buffer make_vertex_buffer(int res);
 };

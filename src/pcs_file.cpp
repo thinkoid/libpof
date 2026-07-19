@@ -62,7 +62,7 @@ PCS_Model::split_poly(std::vector< pcs_polygon > &polys, int I, int i, int j)
         split2.verts.erase(split2.verts.begin() + (i + 1));
 
     //fix normal
-    vector3d norm(0, 0, 0);
+    vec3_t< float > norm{ 0, 0, 0 };
 
     for (h = 0; h < (int)split1.verts.size(); h++)
         norm =
@@ -75,7 +75,7 @@ PCS_Model::split_poly(std::vector< pcs_polygon > &polys, int I, int i, int j)
                     split1.verts[h].point);
     split1.norm = MakeUnitVector(norm); // / float(split1.verts.size());
 
-    norm = vector3d(0, 0, 0);
+    norm = vec3_t< float >{ 0, 0, 0 };
 
     for (h = 0; h < (int)split2.verts.size(); h++)
         norm =
@@ -93,16 +93,17 @@ PCS_Model::split_poly(std::vector< pcs_polygon > &polys, int I, int i, int j)
 
 //return true if closest point is outside either line segments
 bool
-closest_line_pt(vector3d l1p1, vector3d l1p2, vector3d l2p1, vector3d l2p2,
-                vector3d *closest1 = NULL, vector3d *closest2 = NULL)
+closest_line_pt(vec3_t< float > l1p1, vec3_t< float > l1p2, vec3_t< float > l2p1,
+                vec3_t< float > l2p2, vec3_t< float > *closest1 = NULL,
+                vec3_t< float > *closest2 = NULL)
 {
-    vector3d ln1 = MakeUnitVector(l1p2 - l1p1);
-    vector3d ln2 = MakeUnitVector(l2p2 - l2p1);
+    vec3_t< float > ln1 = MakeUnitVector(l1p2 - l1p1);
+    vec3_t< float > ln2 = MakeUnitVector(l2p2 - l2p1);
 
-    vector3d In = CrossProduct(ln1, ln2);
+    vec3_t< float > In = CrossProduct(ln1, ln2);
 
-    vector3d pnA = MakeUnitVector(CrossProduct(ln1, In));
-    vector3d pnB = MakeUnitVector(CrossProduct(ln2, In));
+    vec3_t< float > pnA = MakeUnitVector(CrossProduct(ln1, In));
+    vec3_t< float > pnB = MakeUnitVector(CrossProduct(ln2, In));
 
     float d;
 
@@ -130,7 +131,8 @@ closest_line_pt(vector3d l1p1, vector3d l1p2, vector3d l2p1, vector3d l2p2,
 }
 
 float
-full_angle(vector3d A, vector3d B, vector3d C, vector3d pln)
+full_angle(vec3_t< float > A, vec3_t< float > B, vec3_t< float > C,
+           vec3_t< float > pln)
 {
     A = MakeUnitVector(A - C);
     B = MakeUnitVector(B - C);
@@ -145,7 +147,8 @@ full_angle(vector3d A, vector3d B, vector3d C, vector3d pln)
 
 void
 interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
-                          std::vector< unsigned int > &concaves, vector3d &pnorm)
+                          std::vector< unsigned int > &concaves,
+                          vec3_t< float > &pnorm)
 {
     pcs_polygon &poly = polys[i];
     const unsigned int psize = polys[i].verts.size();
@@ -176,18 +179,19 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
         unsigned int s;
         unsigned int t;
         for (s = 0; s < concaves.size(); s++) {
-            vector3d &sth = poly.verts[concaves[s]].point;
-            vector3d &sthm1 = poly.verts[(concaves[s] - 1 + poly.verts.size()) %
-                                         poly.verts.size()]
-                                  .point;
-            vector3d &sthp1 =
+            vec3_t< float > &sth = poly.verts[concaves[s]].point;
+            vec3_t< float > &sthm1 =
+                poly.verts[(concaves[s] - 1 + poly.verts.size()) %
+                           poly.verts.size()]
+                    .point;
+            vec3_t< float > &sthp1 =
                 poly.verts[(concaves[s] + 1) % poly.verts.size()].point;
             for (t = s + 1; t < concaves.size(); t++) {
                 if ((concaves[s] + 1) % poly.verts.size() == concaves[t] ||
                     (concaves[t] + 1) % poly.verts.size() == concaves[s])
                     continue;
 
-                vector3d &tth = poly.verts[concaves[t]].point;
+                vec3_t< float > &tth = poly.verts[concaves[t]].point;
 
                 //make sure we don't go into the bad place
                 float ang = full_angle(sthm1, sthp1, sth, pnorm);
@@ -202,7 +206,7 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
                 //by seeing if there is an intersection with any other line
                 unsigned int j;
                 for (j = 0; j < poly.verts.size(); j++) {
-                    vector3d test1, test2;
+                    vec3_t< float > test1, test2;
                     if (concaves[s] == j || concaves[s] == (j + 1) % psize ||
                         concaves[t] == j || concaves[t] == (j + 1) % psize)
                         continue;
@@ -230,12 +234,12 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
             //otherwise do an exaustive search for any split that will make a good poly
             //that starts with a concave point
             for (s = 0; s < concaves.size(); s++) {
-                vector3d &sth = poly.verts[concaves[s]].point;
-                vector3d &sthm1 =
+                vec3_t< float > &sth = poly.verts[concaves[s]].point;
+                vec3_t< float > &sthm1 =
                     poly.verts[(concaves[s] - 1 + poly.verts.size()) %
                                poly.verts.size()]
                         .point;
-                vector3d &sthp1 =
+                vec3_t< float > &sthp1 =
                     poly.verts[(concaves[s] + 1) % poly.verts.size()].point;
                 unsigned int T;
                 for (T = 0; T < poly.verts.size() - 1; T++) {
@@ -245,7 +249,7 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
                         (t + 1) % poly.verts.size() == concaves[s])
                         continue;
 
-                    vector3d &tth = poly.verts[t].point;
+                    vec3_t< float > &tth = poly.verts[t].point;
 
                     //make sure we don't go into the bad place
                     float ang = full_angle(sthm1, sthp1, sth, pnorm);
@@ -263,9 +267,9 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
                         if (concaves[s] == j || concaves[s] == (j + 1) % psize ||
                             t == j || t == (j + 1) % psize)
                             continue;
-                        vector3d &jth = poly.verts[j].point;
-                        //vector3d&jthm1 = poly.verts[(j-1+poly.verts.size())%poly.verts.size()].point;
-                        vector3d &jthp1 =
+                        vec3_t< float > &jth = poly.verts[j].point;
+                        //vec3_t<float>&jthm1 = poly.verts[(j-1+poly.verts.size())%poly.verts.size()].point;
+                        vec3_t< float > &jthp1 =
                             poly.verts[(j + 1) % poly.verts.size()].point;
                         if (!closest_line_pt(jth, jthp1, sth, tth))
                             break;
@@ -307,21 +311,21 @@ PCS_Model::filter_polygon(std::vector< pcs_polygon > &polys, int i)
 
     unsigned int psize = polys[i].verts.size();
 
-    vector3d avg(0, 0, 0);
+    vec3_t< float > avg{ 0, 0, 0 };
     for (unsigned int j = 0; j < psize; j++) {
         avg += poly.verts[j].point;
     }
     avg = avg / psize;
 
-    std::vector< vector3d > norms(psize);
-    vector3d pnorm;
+    std::vector< vec3_t< float > > norms(psize);
+    vec3_t< float > pnorm;
     for (unsigned int j = 0; j < psize; j++) {
         norms[j] = CrossProduct(
             poly.verts[(j + 1) % poly.verts.size()].point - poly.verts[j].point,
             poly.verts[(j - 1 + poly.verts.size()) % poly.verts.size()].point -
                 poly.verts[j].point);
         if (!no_nan(norms[j])) {
-            norms[j] = vector3d(0, 0, 0);
+            norms[j] = vec3_t< float >{ 0, 0, 0 };
         }
         pnorm += norms[j];
         norms[j] = MakeUnitVector(norms[j]);
@@ -357,7 +361,7 @@ PCS_Model::filter_polygon(std::vector< pcs_polygon > &polys, int i)
                     .point -
                 polys[i].verts[j].point);
         if (!no_nan(norms[j])) {
-            norms[j] = vector3d(0, 0, 0);
+            norms[j] = vec3_t< float >{ 0, 0, 0 };
         }
         pnorm += norms[j];
         norms[j] = MakeUnitVector(norms[j]);
@@ -438,15 +442,15 @@ PCS_Model::LoadFromPMF(std::string filename, AsyncProgress *progress)
 
     progress->incrementWithMessage("Reading Header");
 
-    BFRead(header.max_radius, float) BFRead(header.min_bounding, vector3d)
-        BFRead(header.max_bounding, vector3d)
+    BFRead(header.max_radius, float) BFRead(header.min_bounding, vec3_t< float >)
+        BFRead(header.max_bounding, vec3_t< float >)
             header.max_radius_override = header.max_radius;
     header.min_bounding_override = header.min_bounding;
     header.max_bounding_override = header.max_bounding;
     BFReadVector(header.detail_levels) BFReadVector(header.debris_pieces)
-        BFRead(header.mass, float) BFRead(header.mass_center, vector3d)
+        BFRead(header.mass, float) BFRead(header.mass_center, vec3_t< float >)
             in.read((char *)header.MOI, sizeof(float) * 9);
-    BFReadVector(header.cross_sections) BFRead(autocentering, vector3d)
+    BFReadVector(header.cross_sections) BFRead(autocentering, vec3_t< float >)
 
         progress->incrementWithMessage("Reading Textures");
 
@@ -504,7 +508,7 @@ PCS_Model::LoadFromPMF(std::string filename, AsyncProgress *progress)
         // new in ver 102.. but not associated with above
         BFRead(has_fullsmoothing_data, bool)
     }
-    Transform(matrix(), vector3d());
+    Transform(matrix(), vec3_t< float >{});
     header.max_radius_overridden = header.max_radius_override !=
                                    header.max_radius;
     header.min_bounding_overridden = header.min_bounding_override !=
@@ -555,14 +559,14 @@ PCS_Model::SaveToPMF(std::string filename, AsyncProgress *progress)
             float);
     BFWrite(header.min_bounding_overridden ? header.min_bounding_override
                                            : header.min_bounding,
-            vector3d);
+            vec3_t< float >);
     BFWrite(header.max_bounding_overridden ? header.max_bounding_override
                                            : header.max_bounding,
-            vector3d);
+            vec3_t< float >);
     BFWriteVector(header.detail_levels) BFWriteVector(header.debris_pieces)
-        BFWrite(header.mass, float) BFWrite(header.mass_center, vector3d)
+        BFWrite(header.mass, float) BFWrite(header.mass_center, vec3_t< float >)
             out.write((char *)header.MOI, sizeof(float) * 9);
-    BFWriteVector(header.cross_sections) BFWrite(autocentering, vector3d)
+    BFWriteVector(header.cross_sections) BFWrite(autocentering, vec3_t< float >)
 
         progress->incrementWithMessage("Writing Textures");
     unsigned int i = textures.size();
@@ -636,7 +640,7 @@ PCS_Model::Reset()
     header.max_radius = 0;
 
     autocentering = header.mass_center = header.min_bounding =
-        header.max_bounding = vector3d(0, 0, 0);
+        header.max_bounding = vec3_t< float >{ 0, 0, 0 };
 
     header.detail_levels.clear();
     header.debris_pieces.clear();
@@ -697,7 +701,7 @@ PCS_Model::GetMOI(std::vector< float > &tensor)
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-vector3d
+vec3_t< float >
 PCS_Model::GetMinBounding()
 {
     return header.min_bounding;
@@ -705,7 +709,7 @@ PCS_Model::GetMinBounding()
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-vector3d
+vec3_t< float >
 PCS_Model::GetMaxBounding()
 {
     return header.max_bounding;
@@ -713,7 +717,7 @@ PCS_Model::GetMaxBounding()
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-vector3d
+vec3_t< float >
 PCS_Model::GetCenterOfMass()
 {
     return header.mass_center;
@@ -721,7 +725,7 @@ PCS_Model::GetCenterOfMass()
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-vector3d
+vec3_t< float >
 PCS_Model::GetAutoCenter()
 {
     return autocentering;
@@ -1009,7 +1013,7 @@ PCS_Model::SetMOI(float tensor[3][3])
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetMinBounding(const vector3d &bnd)
+PCS_Model::SetMinBounding(const vec3_t< float > &bnd)
 {
     header.min_bounding = bnd;
 }
@@ -1017,7 +1021,7 @@ PCS_Model::SetMinBounding(const vector3d &bnd)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetMaxBounding(const vector3d &bnd)
+PCS_Model::SetMaxBounding(const vec3_t< float > &bnd)
 {
     header.max_bounding = bnd;
 }
@@ -1025,7 +1029,7 @@ PCS_Model::SetMaxBounding(const vector3d &bnd)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetCenterOfMass(const vector3d &cnt)
+PCS_Model::SetCenterOfMass(const vec3_t< float > &cnt)
 {
     header.mass_center = cnt;
 }
@@ -1033,7 +1037,7 @@ PCS_Model::SetCenterOfMass(const vector3d &cnt)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetAutoCenter(const vector3d &cnt)
+PCS_Model::SetAutoCenter(const vec3_t< float > &cnt)
 {
     autocentering = cnt;
 }
@@ -1436,7 +1440,7 @@ PCS_Model::Calculate_Smoothing_Data(int &sobjs_comp)
         covertals; // other polygons that share a vertex with us
     unsigned int i, j, k, l, m, cvc;
     bool tBool; //, afKill;
-    vector3d tvect; //, *vects;
+    vec3_t< float > tvect; //, *vects;
     pcs_sobj *sobj;
     //pcs_polygon *polA, *polB;
     if (has_fullsmoothing_data)
@@ -1524,7 +1528,7 @@ PCS_Model::Calculate_Smoothing_Data(int &sobjs_comp)
 				tBool = true;
 				for (l = 0; l < sobj->polygons[j].verts.size(); l++)
 				{
-					vects = new vector3d[1+covertals[l].size()];
+					vects = new vec3_t<float>[1+covertals[l].size()];
 					vects[0] = sobj->polygons[j].norm;
 
 					for (m = 0; m < covertals[l].size(); m++)
@@ -1640,7 +1644,7 @@ PCS_Model::draw_insignia(int lod, const omnipoints &omni, GLuint texture)
                 pcs_insig_face &face = insig.faces[j];
                 glBegin(GL_POLYGON);
                 for (unsigned int k = 0; k < 3; k++) {
-                    vector3d offsetted(face.verts[k] + insig.offset);
+                    vec3_t< float > offsetted(face.verts[k] + insig.offset);
                     if (!Textureless) {
                         glTexCoord2f(face.u[k], face.v[k]);
                     }
@@ -1694,7 +1698,7 @@ PCS_Model::Render(TextureControl &tc, bool use_vbos, bool highlight)
     if ((unsigned)render_root > subobjects.size() || render_root < 0)
         return; // BAAAAAD active_lod
 
-    glTranslatef(-autocentering.x, -autocentering.y, -autocentering.z);
+    glTranslatef(-autocentering[0], -autocentering[1], -autocentering[2]);
 
     highlight_active_model = highlight;
 
@@ -1721,11 +1725,11 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
     float light_one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
     float light_zero[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    vector3d trans = subobjects[sobj].offset; //OffsetFromParent(sobj);
+    vec3_t< float > trans = subobjects[sobj].offset; //OffsetFromParent(sobj);
     //GLenum err;
     ERROR_CHECK;
 
-    glTranslatef(trans.x, trans.y, trans.z);
+    glTranslatef(trans[0], trans[1], trans[2]);
 
     // render children
     unsigned int i;
@@ -1978,7 +1982,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
     }
 
     // return to parents position
-    glTranslatef(-trans.x, -trans.y, -trans.z);
+    glTranslatef(-trans[0], -trans[1], -trans[2]);
     if (multitexture)
         glActiveTexture(GL_TEXTURE0);
 }
@@ -2030,10 +2034,10 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                             (void *)NULL);
             glNormalPointer(GL_FLOAT,
                             subobjects[sobj].vertex_buffer[t].vertex_size,
-                            (void *)((vector3d *)NULL + 1));
+                            (void *)((vec3_t< float > *)NULL + 1));
             glTexCoordPointer(2, GL_FLOAT,
                               subobjects[sobj].vertex_buffer[t].vertex_size,
-                              (void *)((vector3d *)NULL + 2));
+                              (void *)((vec3_t< float > *)NULL + 2));
 
             glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, light_one);
             glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, light_zero);
@@ -2059,7 +2063,7 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
                     glTexCoordPointer(
                         2, GL_FLOAT,
                         subobjects[sobj].vertex_buffer[t].vertex_size,
-                        (void *)((vector3d *)NULL + 2));
+                        (void *)((vec3_t< float > *)NULL + 2));
                     glActiveTexture(GL_TEXTURE1);
                     glEnable(GL_TEXTURE_2D);
                     //	glBindBuffer(GL_ARRAY_BUFFER, subobjects[sobj].vertex_buffer[t].buffer);
@@ -2235,10 +2239,10 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-vector3d
+vec3_t< float >
 PCS_Model::OffsetFromParent(int ObjNum)
 {
-    vector3d RetVal;
+    vec3_t< float > RetVal;
     int parnum;
 
     parnum = subobjects[ObjNum].parent_sobj;
@@ -2264,25 +2268,26 @@ PCS_Model::FindTexture(std::string name)
 bobboau::matrix
 PCS_Model::moi_recalculate(int Xres, int Zres)
 {
-    float xw = (header.max_bounding.x - header.min_bounding.x) / (Xres);
-    float zw = (header.max_bounding.z - header.min_bounding.z) / (Zres);
+    float xw = (header.max_bounding[0] - header.min_bounding[0]) / (Xres);
+    float zw = (header.max_bounding[2] - header.min_bounding[2]) / (Zres);
 
-    bobboau::matrix ret = bobboau::matrix(vector3d(), vector3d(), vector3d());
+    bobboau::matrix ret = bobboau::matrix(vec3_t< float >{}, vec3_t< float >{},
+                                          vec3_t< float >{});
 
     for (int x = 0; x < Xres; x++) {
         for (int z = 0; z < Zres; z++) {
             ret = ret + (moi_recalculate(
-                            header.min_bounding.x + x * xw + xw / 2.0f,
-                            header.min_bounding.z + z * zw + zw / 2.0f, xw, zw));
+                            header.min_bounding[0] + x * xw + xw / 2.0f,
+                            header.min_bounding[2] + z * zw + zw / 2.0f, xw, zw));
         }
     }
 
     /*
-	ret = moi_recalculate((header.max_bounding.x + header.min_bounding.x)/2
-		,(header.max_bounding.z + header.min_bounding.z)/2
-		,(header.max_bounding.x - header.min_bounding.x)
-		,(header.max_bounding.z - header.min_bounding.z)
-		,header.min_bounding.y,header.max_bounding.y-header.min_bounding.y);
+	ret = moi_recalculate((header.max_bounding[0] + header.min_bounding[0])/2
+		,(header.max_bounding[2] + header.min_bounding[2])/2
+		,(header.max_bounding[0] - header.min_bounding[0])
+		,(header.max_bounding[2] - header.min_bounding[2])
+		,header.min_bounding[1],header.max_bounding[1]-header.min_bounding[1]);
 	*/
     ret = ret * header.mass;
     //	return ret;
@@ -2292,15 +2297,16 @@ PCS_Model::moi_recalculate(int Xres, int Zres)
 bobboau::matrix
 PCS_Model::moi_recalculate(float X, float Z, float xw, float zw)
 {
-    std::vector< vector3d > cpoints;
+    std::vector< vec3_t< float > > cpoints;
     if (!moi_colide(cpoints, X, Z))
-        return bobboau::matrix(vector3d(), vector3d(), vector3d()); //return null
+        return bobboau::matrix(vec3_t< float >{}, vec3_t< float >{},
+                               vec3_t< float >{}); //return null
     //moi colide ensures there is an even number of colisions and orders them into pairs
-    bobboau::matrix ret = moi_recalculate(X, Z, xw, zw, cpoints[0].y,
-                                          cpoints[1].y - cpoints[0].y);
+    bobboau::matrix ret = moi_recalculate(X, Z, xw, zw, cpoints[0][1],
+                                          cpoints[1][1] - cpoints[0][1]);
     for (unsigned int i = 1; i < cpoints.size() / 2; i++) {
-        ret = ret + moi_recalculate(X, Z, xw, zw, cpoints[i].y,
-                                    cpoints[i + 1].y - cpoints[i].y);
+        ret = ret + moi_recalculate(X, Z, xw, zw, cpoints[i][1],
+                                    cpoints[i + 1][1] - cpoints[i][1]);
     }
     return ret;
 }
@@ -2329,45 +2335,45 @@ PCS_Model::moi_recalculate(float X, float Z, float xw, float zw, float Y,
     return ret;
 }
 
-vector3d
+vec3_t< float >
 poly_min(pcs_polygon &poly)
 {
-    vector3d ret;
+    vec3_t< float > ret;
     ret = poly.verts[0].point;
     for (unsigned int i = 1; i < poly.verts.size(); i++) {
-        vector3d &point = poly.verts[i].point;
-        if (point.x < ret.x)
-            ret.x = point.x;
-        if (point.y < ret.y)
-            ret.y = point.y;
-        if (point.z < ret.z)
-            ret.z = point.z;
+        vec3_t< float > &point = poly.verts[i].point;
+        if (point[0] < ret[0])
+            ret[0] = point[0];
+        if (point[1] < ret[1])
+            ret[1] = point[1];
+        if (point[2] < ret[2])
+            ret[2] = point[2];
     }
     return ret;
 }
 
-vector3d
+vec3_t< float >
 poly_max(pcs_polygon &poly)
 {
-    vector3d ret;
+    vec3_t< float > ret;
     ret = poly.verts[0].point;
     for (unsigned int i = 1; i < poly.verts.size(); i++) {
-        vector3d &point = poly.verts[i].point;
-        if (point.x > ret.x)
-            ret.x = point.x;
-        if (point.y > ret.y)
-            ret.y = point.y;
-        if (point.z > ret.z)
-            ret.z = point.z;
+        vec3_t< float > &point = poly.verts[i].point;
+        if (point[0] > ret[0])
+            ret[0] = point[0];
+        if (point[1] > ret[1])
+            ret[1] = point[1];
+        if (point[2] > ret[2])
+            ret[2] = point[2];
     }
     return ret;
 }
 
 bool
-point_face(const vector3d &point, const std::vector< pcs_vertex > &verts,
-           const vector3d &normal)
+point_face(const vec3_t< float > &point, const std::vector< pcs_vertex > &verts,
+           const vec3_t< float > &normal)
 {
-    std::vector< vector3d > v(verts.size());
+    std::vector< vec3_t< float > > v(verts.size());
     for (unsigned int i = 0; i < verts.size(); i++) {
         v[i] = verts[i].point;
     }
@@ -2375,23 +2381,22 @@ point_face(const vector3d &point, const std::vector< pcs_vertex > &verts,
 }
 
 bool
-PCS_Model::moi_colide(std::vector< vector3d > &cpoints, float x, float z)
+PCS_Model::moi_colide(std::vector< vec3_t< float > > &cpoints, float x, float z)
 {
     pcs_sobj &model = subobjects[header.detail_levels[0]];
     for (unsigned int i = 0; i < model.polygons.size(); i++) {
         pcs_polygon &poly = model.polygons[i];
-        vector3d min = poly_min(poly);
-        vector3d max = poly_max(poly);
-        if (x > max.x || x < min.x)
+        vec3_t< float > min = poly_min(poly);
+        vec3_t< float > max = poly_max(poly);
+        if (x > max[0] || x < min[0])
             continue;
-        if (z > max.z || z < min.z)
+        if (z > max[2] || z < min[2])
             continue;
 
         bool sucsess;
-        vector3d cpoint = plane_line_intersect(poly.verts[0].point, poly.norm,
-                                               vector3d(x, 0.0f, z),
-                                               vector3d(0.0f, 1.0f, 0.0f),
-                                               &sucsess);
+        vec3_t< float > cpoint = plane_line_intersect(
+            poly.verts[0].point, poly.norm, vec3_t< float >{ x, 0.0f, z },
+            vec3_t< float >{ 0.0f, 1.0f, 0.0f }, &sucsess);
         if (!sucsess)
             continue;
 
@@ -2405,7 +2410,8 @@ PCS_Model::moi_colide(std::vector< vector3d > &cpoints, float x, float z)
         cpoints.clear();
 
     if (!cpoints.empty()) {
-        std::ranges::sort(cpoints, {}, &vector3d::y);
+        std::ranges::sort(cpoints, {},
+                          [](const vec3_t< float > &point) { return point[1]; });
         return true;
     }
     else {
@@ -2414,11 +2420,11 @@ PCS_Model::moi_colide(std::vector< vector3d > &cpoints, float x, float z)
 }
 
 void
-PCS_Model::Transform(const matrix &transform, const vector3d &translation)
+PCS_Model::Transform(const matrix &transform, const vec3_t< float > &translation)
 {
     std::set< int > dock_paths;
-    header.min_bounding = vector3d(FLT_MAX, FLT_MAX, FLT_MAX);
-    header.max_bounding = vector3d(FLT_MIN, FLT_MIN, FLT_MIN);
+    header.min_bounding = vec3_t< float >{ FLT_MAX, FLT_MAX, FLT_MAX };
+    header.max_bounding = vec3_t< float >{ FLT_MIN, FLT_MIN, FLT_MIN };
     header.max_radius = 0.0f;
     for (std::vector< pcs_sobj >::iterator it = subobjects.begin();
          it < subobjects.end(); ++it) {
@@ -2428,8 +2434,8 @@ PCS_Model::Transform(const matrix &transform, const vector3d &translation)
         }
     }
     if (header.max_radius == 0.0f) {
-        header.min_bounding = vector3d(0.0f, 0.0f, 0.0f);
-        header.max_bounding = vector3d(0.0f, 0.0f, 0.0f);
+        header.min_bounding = vec3_t< float >{ 0.0f, 0.0f, 0.0f };
+        header.max_bounding = vec3_t< float >{ 0.0f, 0.0f, 0.0f };
     }
     for (std::vector< pcs_special >::iterator it = special.begin();
          it < special.end(); ++it) {

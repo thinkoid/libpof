@@ -177,16 +177,16 @@ public:
 
     void recalculate_dimensions(const PCS_Model &model)
     {
-        vector3d &min_box = data.min_bounding_overridden
-                                ? data.min_bounding_override
-                                : data.min_bounding;
-        vector3d &max_box = data.max_bounding_overridden
-                                ? data.max_bounding_override
-                                : data.max_bounding;
-        vector3d size = max_box - min_box;
+        vec3_t< float > &min_box = data.min_bounding_overridden
+                                       ? data.min_bounding_override
+                                       : data.min_bounding;
+        vec3_t< float > &max_box = data.max_bounding_overridden
+                                       ? data.max_bounding_override
+                                       : data.max_bounding;
+        vec3_t< float > size = max_box - min_box;
         std::ostringstream info;
-        info << std::fixed << std::setprecision(2) << "H: " << std::fabs(size.y)
-             << ", W: " << std::fabs(size.x) << ", D: " << std::fabs(size.z);
+        info << std::fixed << std::setprecision(2) << "H: " << std::fabs(size[1])
+             << ", W: " << std::fabs(size[0]) << ", D: " << std::fabs(size[2]);
         hinfo->set_value(info.str());
     }
 
@@ -212,7 +212,7 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    void transform(const matrix &transform, const vector3d &translation)
+    void transform(const matrix &transform, const vec3_t< float > &translation)
     {
         get_main_window()->get_model().Transform(transform, translation);
         set_data(get_main_window()->get_model());

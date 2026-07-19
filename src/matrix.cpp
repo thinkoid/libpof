@@ -19,10 +19,10 @@
 
 #include <cstddef>
 
-vector3d
-matrix_4x4::operator*(const vector3d &point) const
+vec3_t< float >
+matrix_4x4::operator*(const vec3_t< float > &point) const
 {
-    vector3d retval;
+    vec3_t< float > retval;
     //float Sanity;
     // a little matrix algebra here.. t
     /*
@@ -40,22 +40,22 @@ matrix_4x4::operator*(const vector3d &point) const
     //cout << point << endl;
     //cout << "[ " << myMatrix.vals[0][0] << " " << myMatrix.vals[1][0] << " "
     //     << myMatrix.vals[2][0] << " " << myMatrix.vals[3][0] << " ]" << endl;
-    retval.x = ((point.x * myMatrix.vals[0][0]) +
-                (point.y * myMatrix.vals[1][0]) +
-                (point.z * myMatrix.vals[2][0]) + myMatrix.vals[3][0]);
+    retval[0] = ((point[0] * myMatrix.vals[0][0]) +
+                 (point[1] * myMatrix.vals[1][0]) +
+                 (point[2] * myMatrix.vals[2][0]) + myMatrix.vals[3][0]);
 
-    retval.y = ((point.x * myMatrix.vals[0][1]) +
-                (point.y * myMatrix.vals[1][1]) +
-                (point.z * myMatrix.vals[2][1]) + myMatrix.vals[3][1]);
+    retval[1] = ((point[0] * myMatrix.vals[0][1]) +
+                 (point[1] * myMatrix.vals[1][1]) +
+                 (point[2] * myMatrix.vals[2][1]) + myMatrix.vals[3][1]);
 
-    retval.z = ((point.x * myMatrix.vals[0][2]) +
-                (point.y * myMatrix.vals[1][2]) +
-                (point.z * myMatrix.vals[2][2]) + myMatrix.vals[3][2]);
+    retval[2] = ((point[0] * myMatrix.vals[0][2]) +
+                 (point[1] * myMatrix.vals[1][2]) +
+                 (point[2] * myMatrix.vals[2][2]) + myMatrix.vals[3][2]);
 
     // do the identity row for a sanity check
-    /*Sanity = (tempvec.x) * myMatrix[0][3])
-           + (tempvec.y) * myMatrix[1][3])
-           + (tempvec.z) * myMatrix[2][3])
+    /*Sanity = (tempvec[0]) * myMatrix[0][3])
+           + (tempvec[1]) * myMatrix[1][3])
+           + (tempvec[2]) * myMatrix[2][3])
            + myMatrix[3][3];
 
   if (Sanity != 1)
@@ -64,21 +64,21 @@ matrix_4x4::operator*(const vector3d &point) const
     return retval;
 }
 
-vector3d
-matrix_4x4::multiply_rot(const vector3d &point) const
+vec3_t< float >
+matrix_4x4::multiply_rot(const vec3_t< float > &point) const
 {
-    vector3d retval;
-    retval.x = ((point.x * myMatrix.vals[0][0]) +
-                (point.y * myMatrix.vals[1][0]) +
-                (point.z * myMatrix.vals[2][0]));
+    vec3_t< float > retval;
+    retval[0] = ((point[0] * myMatrix.vals[0][0]) +
+                 (point[1] * myMatrix.vals[1][0]) +
+                 (point[2] * myMatrix.vals[2][0]));
 
-    retval.y = ((point.x * myMatrix.vals[0][1]) +
-                (point.y * myMatrix.vals[1][1]) +
-                (point.z * myMatrix.vals[2][1]));
+    retval[1] = ((point[0] * myMatrix.vals[0][1]) +
+                 (point[1] * myMatrix.vals[1][1]) +
+                 (point[2] * myMatrix.vals[2][1]));
 
-    retval.z = ((point.x * myMatrix.vals[0][2]) +
-                (point.y * myMatrix.vals[1][2]) +
-                (point.z * myMatrix.vals[2][2]));
+    retval[2] = ((point[0] * myMatrix.vals[0][2]) +
+                 (point[1] * myMatrix.vals[1][2]) +
+                 (point[2] * myMatrix.vals[2][2]));
 
     return retval;
 }
@@ -121,35 +121,35 @@ matrix_4x4::operator*(const matrix_4x4 &rhv) const
 namespace {
 
 void
-set_matrix_row(m4x4 &matrix, std::size_t row, const vector3d &value)
+set_matrix_row(m4x4 &matrix, std::size_t row, const vec3_t< float > &value)
 {
-    matrix.vals[row][0] = value.x;
-    matrix.vals[row][1] = value.y;
-    matrix.vals[row][2] = value.z;
+    matrix.vals[row][0] = value[0];
+    matrix.vals[row][1] = value[1];
+    matrix.vals[row][2] = value[2];
 }
 
 } // namespace
 
 void
-matrix_4x4::set_right(const vector3d &value)
+matrix_4x4::set_right(const vec3_t< float > &value)
 {
     set_matrix_row(myMatrix, 0, value);
 }
 
 void
-matrix_4x4::set_up(const vector3d &value)
+matrix_4x4::set_up(const vec3_t< float > &value)
 {
     set_matrix_row(myMatrix, 1, value);
 }
 
 void
-matrix_4x4::set_forward(const vector3d &value)
+matrix_4x4::set_forward(const vec3_t< float > &value)
 {
     set_matrix_row(myMatrix, 2, value);
 }
 
 void
-matrix_4x4::set_position(const vector3d &value)
+matrix_4x4::set_position(const vec3_t< float > &value)
 {
     set_matrix_row(myMatrix, 3, value);
 }
@@ -219,11 +219,11 @@ cos(z)  sin(z)  0     0
 }
 
 void
-matrix_4x4::Rotate(vector3d rotation)
+matrix_4x4::Rotate(vec3_t< float > rotation)
 {
-    RotateX(rotation.x);
-    RotateY(rotation.y);
-    RotateZ(rotation.z);
+    RotateX(rotation[0]);
+    RotateY(rotation[1]);
+    RotateZ(rotation[2]);
 }
 
 //****************************************************************************
@@ -238,12 +238,12 @@ matrix_4x4::Scale(float sz)
 }
 
 void
-matrix_4x4::Scale(vector3d scale)
+matrix_4x4::Scale(vec3_t< float > scale)
 {
     m4x4 transm;
-    transm.vals[0][0] = scale.x;
-    transm.vals[1][1] = scale.y;
-    transm.vals[2][2] = scale.z;
+    transm.vals[0][0] = scale[0];
+    transm.vals[1][1] = scale[1];
+    transm.vals[2][2] = scale[2];
     transm.vals[3][3] = 1;
     myMatrix = myMatrix * transm;
 }
@@ -251,7 +251,7 @@ matrix_4x4::Scale(vector3d scale)
 //****************************************************************************
 
 void
-matrix_4x4::Translate(vector3d trans)
+matrix_4x4::Translate(vec3_t< float > trans)
 /*
 1 0 0 0
 0 1 0 0
@@ -262,9 +262,9 @@ x y z 1
     m4x4 transm;
     transm.vals[0][0] = transm.vals[1][1] = transm.vals[2][2] =
         transm.vals[3][3] = 1;
-    transm.vals[3][0] = trans.x;
-    transm.vals[3][1] = trans.y;
-    transm.vals[3][2] = trans.z;
+    transm.vals[3][0] = trans[0];
+    transm.vals[3][1] = trans[1];
+    transm.vals[3][2] = trans[2];
 
     myMatrix = myMatrix * transm;
 }

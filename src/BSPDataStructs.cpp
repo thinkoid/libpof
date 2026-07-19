@@ -64,18 +64,18 @@ BSP_DefPoints::Read(char *buffer, BSP_BlockHeader hdr)
     // buffer now in alignment to read the vertex data;
 
     for (int i = 0; i < n_verts; i++) {
-        memcpy(&vertex_data[i].vertex, buffer, sizeof(vector3d));
-        buffer += sizeof(vector3d);
+        memcpy(&vertex_data[i].vertex, buffer, sizeof(vec3_t< float >));
+        buffer += sizeof(vec3_t< float >);
 
         if (int(norm_counts[i]) > 0) {
             vertex_data[i].norms.resize(norm_counts[i]);
             memcpy(&vertex_data[i].norms.front(), buffer,
-                   sizeof(vector3d) * int(norm_counts[i]));
+                   sizeof(vec3_t< float >) * int(norm_counts[i]));
             size_t normal_offset = normals.size();
             normals.resize(normals.size() + norm_counts[i]);
             memcpy(&normals.front() + normal_offset, buffer,
-                   sizeof(vector3d) * int(norm_counts[i]));
-            buffer += (sizeof(vector3d) * norm_counts[i]);
+                   sizeof(vec3_t< float >) * int(norm_counts[i]));
+            buffer += (sizeof(vec3_t< float >) * norm_counts[i]);
         }
         else
             vertex_data[i].norms.clear();
@@ -108,13 +108,14 @@ BSP_DefPoints::Write(char *buffer)
 
     // ok this is based off my GUESS .. i hope i guessed correctly
     for (int i = 0; i < n_verts; i++) {
-        memcpy(tbuff, &vertex_data[i].vertex, sizeof(vector3d));
-        tbuff += sizeof(vector3d);
+        memcpy(tbuff, &vertex_data[i].vertex, sizeof(vec3_t< float >));
+        tbuff += sizeof(vec3_t< float >);
 
         if (norm_counts[i]) {
             memcpy(tbuff, &vertex_data[i].norms.front(),
-                   sizeof(vector3d) * ((int)(unsigned char)norm_counts[i]));
-            tbuff += (sizeof(vector3d) * norm_counts[i]);
+                   sizeof(vec3_t< float >) *
+                       ((int)(unsigned char)norm_counts[i]));
+            tbuff += (sizeof(vec3_t< float >) * norm_counts[i]);
             Collector += int(norm_counts[i]);
         }
     }
@@ -143,7 +144,7 @@ BSP_DefPoints::MySize()
         Collector += (int)((unsigned char)norm_counts[i]);
     }
 
-    return (20 + n_verts + (sizeof(vector3d) * (Collector + n_verts)));
+    return (20 + n_verts + (sizeof(vec3_t< float >) * (Collector + n_verts)));
 }
 
 //********************************************************************************************************************
@@ -179,11 +180,11 @@ BSP_FlatPoly::Read(char *buffer, BSP_BlockHeader hdr)
 {
     head = hdr;
 
-    memcpy(&normal, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&normal, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(&center, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&center, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     memcpy(&radius, buffer, sizeof(float));
     buffer += sizeof(float);
@@ -213,17 +214,17 @@ BSP_FlatPoly::Read(char *buffer, BSP_BlockHeader hdr)
     return MySize();
 }
 
-vector3d
-BSP_FlatPoly::MyCenter(std::vector< vector3d > Verts)
+vec3_t< float >
+BSP_FlatPoly::MyCenter(std::vector< vec3_t< float > > Verts)
 {
     float TotalArea = 0, triarea;
-    vector3d Centroid, midpoint;
+    vec3_t< float > Centroid, midpoint;
 
     for (size_t i = 0; i < Verts.size(); i++) {
         midpoint = Verts[i] + Verts[i + 1] + Verts[i + 2];
         midpoint = midpoint / 3;
 
-        // Area of Triangle defined by P1, P2, P3 = vector3d(crossProduct(p2-p1, p3-p1)).magnitude()/2
+        // Area of Triangle defined by P1, P2, P3 = vec3_t<float>{crossProduct(p2-p1, p3-p1)}.magnitude()/2
 
         triarea = Magnitude(
             CrossProduct(Verts[i + 1] - Verts[i],
@@ -238,29 +239,29 @@ BSP_FlatPoly::MyCenter(std::vector< vector3d > Verts)
 }
 
 float
-BSP_FlatPoly::MyRadius(vector3d c, std::vector< vector3d > Verts)
+BSP_FlatPoly::MyRadius(vec3_t< float > c, std::vector< vec3_t< float > > Verts)
 {
     float RetVal = 0;
 
-    vector3d max;
-    max.x = std::fabs(Verts[0].x);
-    max.y = std::fabs(Verts[0].y);
-    max.z = std::fabs(Verts[0].z);
+    vec3_t< float > max;
+    max[0] = std::fabs(Verts[0][0]);
+    max[1] = std::fabs(Verts[0][1]);
+    max[2] = std::fabs(Verts[0][2]);
 
     for (int i = 0; i < nverts; i++) {
-        if (std::fabs(Verts[i].x) > max.x)
-            max.x = std::fabs(Verts[i].x);
+        if (std::fabs(Verts[i][0]) > max[0])
+            max[0] = std::fabs(Verts[i][0]);
 
-        if (std::fabs(Verts[i].y) > max.y)
-            max.y = std::fabs(Verts[i].y);
+        if (std::fabs(Verts[i][1]) > max[1])
+            max[1] = std::fabs(Verts[i][1]);
 
-        if (std::fabs(Verts[i].z) > max.z)
-            max.z = std::fabs(Verts[i].z);
+        if (std::fabs(Verts[i][2]) > max[2])
+            max[2] = std::fabs(Verts[i][2]);
     }
 
-    RetVal = ((max.x - std::fabs(c.x)) * (max.x - std::fabs(c.x))) +
-             ((max.y - std::fabs(c.y)) * (max.y - std::fabs(c.y))) +
-             ((max.z - std::fabs(c.z)) * (max.z - std::fabs(c.z)));
+    RetVal = ((max[0] - std::fabs(c[0])) * (max[0] - std::fabs(c[0]))) +
+             ((max[1] - std::fabs(c[1])) * (max[1] - std::fabs(c[1]))) +
+             ((max[2] - std::fabs(c[2])) * (max[2] - std::fabs(c[2])));
     RetVal = float(sqrt(RetVal));
 
     return RetVal;
@@ -271,11 +272,11 @@ BSP_FlatPoly::Write(char *buffer)
 {
     buffer += head.Write(buffer);
 
-    memcpy(buffer, &normal, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &normal, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(buffer, &center, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &center, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     memcpy(buffer, &radius, sizeof(float));
     buffer += sizeof(float);
@@ -301,7 +302,7 @@ BSP_FlatPoly::Write(char *buffer)
 
     return (head.MySize() + (4 /*sizeof Flat_vertex*/ * nverts) +
             (sizeof(byte) * 4) + sizeof(int) + sizeof(float) +
-            (sizeof(vector3d) * 2));
+            (sizeof(vec3_t< float >) * 2));
 }
 
 //********************************************************************************************************************
@@ -349,11 +350,11 @@ BSP_TmapPoly::Read(char *buffer, BSP_BlockHeader hdr)
 {
     head = hdr;
 
-    memcpy(&normal, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&normal, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(&center, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&center, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     memcpy(&radius, buffer, sizeof(float));
     buffer += sizeof(float);
@@ -374,17 +375,17 @@ BSP_TmapPoly::Read(char *buffer, BSP_BlockHeader hdr)
     return MySize();
 }
 
-vector3d
-BSP_TmapPoly::MyCenter(std::vector< vector3d > Verts)
+vec3_t< float >
+BSP_TmapPoly::MyCenter(std::vector< vec3_t< float > > Verts)
 {
     float TotalArea = 0, triarea;
-    vector3d Centroid, midpoint;
+    vec3_t< float > Centroid, midpoint;
 
     for (int i = 0; i < nverts - 2; i++) {
         midpoint = Verts[i] + Verts[i + 1] + Verts[i + 2];
         midpoint = midpoint / 3;
 
-        // Area of Triangle defined by P1, P2, P3 = vector3d(crossProduct(p2-p1, p3-p1)).magnitude()/2
+        // Area of Triangle defined by P1, P2, P3 = vec3_t<float>{crossProduct(p2-p1, p3-p1)}.magnitude()/2
 
         triarea = Magnitude(
             CrossProduct(Verts[i + 1] - Verts[i],
@@ -399,29 +400,29 @@ BSP_TmapPoly::MyCenter(std::vector< vector3d > Verts)
 }
 
 float
-BSP_TmapPoly::MyRadius(vector3d c, std::vector< vector3d > Verts)
+BSP_TmapPoly::MyRadius(vec3_t< float > c, std::vector< vec3_t< float > > Verts)
 {
     float RetVal = 0;
 
-    vector3d max;
-    max.x = std::fabs(Verts[0].x);
-    max.y = std::fabs(Verts[0].y);
-    max.z = std::fabs(Verts[0].z);
+    vec3_t< float > max;
+    max[0] = std::fabs(Verts[0][0]);
+    max[1] = std::fabs(Verts[0][1]);
+    max[2] = std::fabs(Verts[0][2]);
 
     for (int i = 0; i < nverts; i++) {
-        if (std::fabs(Verts[i].x) > max.x)
-            max.x = std::fabs(Verts[i].x);
+        if (std::fabs(Verts[i][0]) > max[0])
+            max[0] = std::fabs(Verts[i][0]);
 
-        if (std::fabs(Verts[i].y) > max.y)
-            max.y = std::fabs(Verts[i].y);
+        if (std::fabs(Verts[i][1]) > max[1])
+            max[1] = std::fabs(Verts[i][1]);
 
-        if (std::fabs(Verts[i].z) > max.z)
-            max.z = std::fabs(Verts[i].z);
+        if (std::fabs(Verts[i][2]) > max[2])
+            max[2] = std::fabs(Verts[i][2]);
     }
 
-    RetVal = ((max.x - std::fabs(c.x)) * (max.x - std::fabs(c.x))) +
-             ((max.y - std::fabs(c.y)) * (max.y - std::fabs(c.y))) +
-             ((max.z - std::fabs(c.z)) * (max.z - std::fabs(c.z)));
+    RetVal = ((max[0] - std::fabs(c[0])) * (max[0] - std::fabs(c[0]))) +
+             ((max[1] - std::fabs(c[1])) * (max[1] - std::fabs(c[1]))) +
+             ((max[2] - std::fabs(c[2])) * (max[2] - std::fabs(c[2])));
     RetVal = float(sqrt(RetVal));
 
     return RetVal;
@@ -432,11 +433,11 @@ BSP_TmapPoly::Write(char *buffer)
 {
     buffer += head.Write(buffer);
 
-    memcpy(buffer, &normal, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &normal, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(buffer, &center, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &center, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     memcpy(buffer, &radius, sizeof(float));
     buffer += sizeof(float);
@@ -452,7 +453,7 @@ BSP_TmapPoly::Write(char *buffer)
     }
 
     return ((12 * nverts) + (sizeof(int) * 2) + sizeof(float) +
-            (sizeof(vector3d) * 2));
+            (sizeof(vec3_t< float >) * 2));
 }
 
 //********************************************************************************************************************
@@ -462,11 +463,11 @@ BSP_SortNorm::Read(char *buffer, BSP_BlockHeader hdr)
 {
     head = hdr;
 
-    memcpy(&plane_normal, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&plane_normal, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(&plane_point, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&plane_point, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     memcpy(&reserved, buffer, sizeof(int));
     buffer += sizeof(int);
@@ -486,11 +487,11 @@ BSP_SortNorm::Read(char *buffer, BSP_BlockHeader hdr)
     memcpy(&online_offset, buffer, sizeof(int));
     buffer += sizeof(int);
 
-    memcpy(&min_bounding_box_point, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&min_bounding_box_point, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(&max_bounding_box_point, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&max_bounding_box_point, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     return MySize();
 }
@@ -501,11 +502,11 @@ BSP_SortNorm::Write(char *buffer)
     buffer += head.Write(
         buffer); // i was getting a all kinds of problems because i forgot to write this
 
-    memcpy(buffer, &plane_normal, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &plane_normal, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(buffer, &plane_point, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &plane_point, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     memcpy(buffer, &reserved, sizeof(int));
     buffer += sizeof(int);
@@ -525,11 +526,11 @@ BSP_SortNorm::Write(char *buffer)
     memcpy(buffer, &online_offset, sizeof(int));
     buffer += sizeof(int);
 
-    memcpy(buffer, &min_bounding_box_point, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &min_bounding_box_point, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(buffer, &max_bounding_box_point, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &max_bounding_box_point, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     return 72;
 }
@@ -540,11 +541,11 @@ int
 BSP_BoundBox::Read(char *buffer, BSP_BlockHeader hdr)
 {
     head = hdr;
-    memcpy(&min_point, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&min_point, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(&max_point, buffer, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(&max_point, buffer, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     return MySize();
 }
@@ -554,11 +555,11 @@ BSP_BoundBox::Write(char *buffer)
 {
     buffer += head.Write(buffer);
 
-    memcpy(buffer, &min_point, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &min_point, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
-    memcpy(buffer, &max_point, sizeof(vector3d));
-    buffer += sizeof(vector3d);
+    memcpy(buffer, &max_point, sizeof(vec3_t< float >));
+    buffer += sizeof(vec3_t< float >);
 
     return 30;
 }

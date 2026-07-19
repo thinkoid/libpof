@@ -181,13 +181,13 @@ main_panel::main_panel(wxFrame *parent)
 
     control_panel = NULL;
     control_sizer->Add(
-        control_panel = new model_editor_ctrl< vector3d, ACEN_ctrl >(control_pane,
-                                                                     model, ACEN),
+        control_panel = new model_editor_ctrl< vec3_t< float >, ACEN_ctrl >(
+            control_pane, model, ACEN),
         1.0, wxEXPAND);
     glcanvas->set_active_chunk(ACEN);
 
     //			control_sizer->Add(control_panel = new model_editor_ctrl<header_data, header_ctrl>				(control_pane, model, HDR2),1.0,wxEXPAND);
-    //			control_sizer->Add(control_panel = new model_editor_ctrl<vector3d, ACEN_ctrl>					(control_pane, model, ACEN),1.0,wxEXPAND);
+    //			control_sizer->Add(control_panel = new model_editor_ctrl<vec3_t<float>, ACEN_ctrl>					(control_pane, model, ACEN),1.0,wxEXPAND);
     //			control_sizer->Add(control_panel = new model_editor_ctrl<std::vector<std::string>, TXTR_ctrl>		(control_pane, model, TXTR),1.0,wxEXPAND);
     //			control_sizer->Add(control_panel = new model_editor_ctrl<std::vector<pcs_slot>, WPNT_ctrl<GUN> >	(control_pane, model, GPNT),1.0,wxEXPAND);
     //			control_sizer->Add(control_panel = new model_editor_ctrl<std::vector<pcs_dock_point>, DOCK_ctrl>	(control_pane, model, DOCK),1.0,wxEXPAND);
@@ -1410,12 +1410,12 @@ main_panel::on_moi_recalc(wxCommandEvent &event)
             _("Are you sure you want PCS2 to try to recalculate the MOI?\nit\'s probably not very good at it."),
             _("MOI Recalc"), wxYES_NO) == wxNO)
         return;
-    vector3d min = model.GetMinBounding();
-    vector3d max = model.GetMaxBounding();
+    vec3_t< float > min = model.GetMinBounding();
+    vec3_t< float > max = model.GetMaxBounding();
     model.SetMOI(
         model
-            .moi_recalculate(log(std::fabs(max.x - min.x) + 10.0f) + 10.0f,
-                             log(std::fabs(max.z - min.z) + 10.0f) + 10.0f)
+            .moi_recalculate(log(std::fabs(max[0] - min[0]) + 10.0f) + 10.0f,
+                             log(std::fabs(max[2] - min[2]) + 10.0f) + 10.0f)
             .a2d);
 
     control_panel->set_data(model);
@@ -2015,8 +2015,9 @@ main_panel::on_tree_selection(wxTreeEvent &event)
             break;
         case ACEN:
             control_sizer->Add(
-                control_panel = new model_editor_ctrl< vector3d, ACEN_ctrl >(
-                    control_pane, model, ACEN),
+                control_panel =
+                    new model_editor_ctrl< vec3_t< float >, ACEN_ctrl >(
+                        control_pane, model, ACEN),
                 1.0, wxEXPAND);
             break;
         case PINF:
@@ -2323,7 +2324,7 @@ main_panel::transform_dialog::get_transform() const
     }
 }
 
-vector3d
+vec3_t< float >
 main_panel::transform_dialog::get_translation() const
 {
     int tab = tabs->GetSelection();
@@ -2331,7 +2332,7 @@ main_panel::transform_dialog::get_translation() const
         return pages[tab]->get_translation();
     }
     else {
-        return vector3d();
+        return vec3_t< float >{};
     }
 }
 
@@ -2345,10 +2346,10 @@ main_panel::transform_dialog::matrix_transform::get_transform() const
     return matrix(values);
 }
 
-vector3d
+vec3_t< float >
 main_panel::transform_dialog::matrix_transform::get_translation() const
 {
-    vector3d result;
+    vec3_t< float > result;
     for (int i = 0; i < 3; i++) {
         result[i] = (float)atof(matrix_entry[(i * 4) + 3]->GetValue().mb_str());
     }
@@ -2362,7 +2363,7 @@ main_panel::transform_dialog::scale_transform::get_transform() const
     if (scale->get_value() == 0) {
         return result;
     }
-    vector3d axis_vector = axis->get_value();
+    vec3_t< float > axis_vector = axis->get_value();
     if (null_vec(axis_vector)) {
         for (int i = 0; i < 3; i++) {
             result.a2d[i][i] = scale->get_value();
@@ -2376,10 +2377,10 @@ main_panel::transform_dialog::scale_transform::get_transform() const
     return result;
 }
 
-vector3d
+vec3_t< float >
 main_panel::transform_dialog::scale_transform::get_translation() const
 {
-    return vector3d();
+    return vec3_t< float >{};
 }
 
 matrix
@@ -2388,7 +2389,7 @@ main_panel::transform_dialog::translate_transform::get_transform() const
     return matrix();
 }
 
-vector3d
+vec3_t< float >
 main_panel::transform_dialog::translate_transform::get_translation() const
 {
     return translation->get_value();
@@ -2397,7 +2398,7 @@ main_panel::transform_dialog::translate_transform::get_translation() const
 matrix
 main_panel::transform_dialog::rotate_transform::get_transform() const
 {
-    vector3d direction = axis->get_value();
+    vec3_t< float > direction = axis->get_value();
     // Give up if we don't get a valid looking axis.
     if (Magnitude(direction) < 1e-5) {
         return matrix();
@@ -2407,8 +2408,8 @@ main_panel::transform_dialog::rotate_transform::get_transform() const
     return transform.invert() % rotation % transform;
 }
 
-vector3d
+vec3_t< float >
 main_panel::transform_dialog::rotate_transform::get_translation() const
 {
-    return vector3d();
+    return vec3_t< float >{};
 }

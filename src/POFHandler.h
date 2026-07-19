@@ -78,27 +78,28 @@ private:
     unsigned int PNT_PointCount(int mode, int slot);
     bool PNT_DelSlot(int mode, int slot_num);
     bool PNT_DelPoint(int mode, int slot, int point);
-    bool PNT_AddPoint(int mode, int slot, vector3d point, vector3d norm);
-    bool PNT_EditPoint(int mode, int slot, int point_num, vector3d point,
-                       vector3d norm);
-    bool PNT_GetPoint(int mode, int slot, int point_num, vector3d &point,
-                      vector3d &norm);
+    bool PNT_AddPoint(int mode, int slot, vec3_t< float > point,
+                      vec3_t< float > norm);
+    bool PNT_EditPoint(int mode, int slot, int point_num, vec3_t< float > point,
+                       vec3_t< float > norm);
+    bool PNT_GetPoint(int mode, int slot, int point_num, vec3_t< float > &point,
+                      vec3_t< float > &norm);
 
     // These are the actual workhorse functions that will be aliased by the TGUN_ and TMIS_ functions
     // Mode 0 = Gun, 1 = missile
     void T_Add_Bank(int mode, int sobj_parent, int sobj_par_phys,
-                    vector3d normal);
-    bool T_Add_FirePoint(int mode, int bank, vector3d pos);
+                    vec3_t< float > normal);
+    bool T_Add_FirePoint(int mode, int bank, vec3_t< float > pos);
     bool T_Edit_Bank(int mode, int bank, int sobj_parent, int sobj_par_phys,
-                     vector3d normal);
-    bool T_Edit_FirePoint(int mode, int bank, int point, vector3d pos);
+                     vec3_t< float > normal);
+    bool T_Edit_FirePoint(int mode, int bank, int point, vec3_t< float > pos);
     bool T_Del_FirePoint(int mode, int bank, int point);
     bool T_Del_Bank(int mode, int bank);
     unsigned int T_Count_Banks(int mode);
     unsigned int T_Count_Points(int mode, int bank);
     bool T_Get_Bank(int mode, int bank, int &sobj_parent, int &sobj_par_phys,
-                    vector3d &normal);
-    bool T_Get_FirePoint(int mode, int bank, int point, vector3d &pos);
+                    vec3_t< float > &normal);
+    bool T_Get_FirePoint(int mode, int bank, int point, vec3_t< float > &pos);
 
     void ClearAllData();
 
@@ -176,16 +177,19 @@ public:
 
     void HDR2_Set_SOBJCount(int count) { header.num_subobjects = count; }
 
-    void HDR2_Set_MinBound(vector3d min) { header.min_bounding = min; }
+    void HDR2_Set_MinBound(vec3_t< float > min) { header.min_bounding = min; }
 
-    void HDR2_Set_MaxBound(vector3d max) { header.max_bounding = max; }
+    void HDR2_Set_MaxBound(vec3_t< float > max) { header.max_bounding = max; }
 
     void HDR2_Set_Details(int num, std::vector< int > SOBJ_nums);
     void HDR2_Set_Debris(int num, std::vector< int > SOBJ_nums);
 
     void HDR2_Set_Mass(float mass) { header.mass = mass; }
 
-    void HDR2_Set_MassCenter(vector3d center) { header.mass_center = center; }
+    void HDR2_Set_MassCenter(vec3_t< float > center)
+    {
+        header.mass_center = center;
+    }
 
     void HDR2_Set_MomentInertia(float inertia[3][3]);
     void HDR2_Set_CrossSections(int num, std::vector< cross_section > sections);
@@ -197,16 +201,16 @@ public:
 
     unsigned int HDR2_Get_SOBJCount() { return header.num_subobjects; }
 
-    vector3d HDR2_Get_MinBound() { return header.min_bounding; }
+    vec3_t< float > HDR2_Get_MinBound() { return header.min_bounding; }
 
-    vector3d HDR2_Get_MaxBound() { return header.max_bounding; }
+    vec3_t< float > HDR2_Get_MaxBound() { return header.max_bounding; }
 
     void HDR2_Get_Details(int &num, std::vector< int > &SOBJ_nums);
     void HDR2_Get_Debris(int &num, std::vector< int > &SOBJ_nums);
 
     float HDR2_Get_Mass() { return header.mass; }
 
-    vector3d HDR2_Get_MassCenter() { return header.mass_center; }
+    vec3_t< float > HDR2_Get_MassCenter() { return header.mass_center; }
 
     void HDR2_Get_MomentInertia(float inertia[3][3]);
     void HDR2_Get_CrossSections(int &num, std::vector< cross_section > &sections);
@@ -220,10 +224,10 @@ public:
     bool OBJ2_Set_SOBJNum(int SOBJNum, int num);
     bool OBJ2_Set_Radius(int SOBJNum, float rad);
     bool OBJ2_Set_Parent(int SOBJNum, int parent);
-    bool OBJ2_Set_Offset(int SOBJNum, vector3d offset);
-    bool OBJ2_Set_GeoCenter(int SOBJNum, vector3d GeoCent);
-    bool OBJ2_Set_BoundingMin(int SOBJNum, vector3d min);
-    bool OBJ2_Set_BoundingMax(int SOBJNum, vector3d max);
+    bool OBJ2_Set_Offset(int SOBJNum, vec3_t< float > offset);
+    bool OBJ2_Set_GeoCenter(int SOBJNum, vec3_t< float > GeoCent);
+    bool OBJ2_Set_BoundingMin(int SOBJNum, vec3_t< float > min);
+    bool OBJ2_Set_BoundingMax(int SOBJNum, vec3_t< float > max);
     bool OBJ2_Set_Name(int SOBJNum, std::string name);
     bool OBJ2_Set_Props(int SOBJNum, std::string properties);
     bool OBJ2_Set_MoveType(int SOBJNum, int type);
@@ -235,10 +239,10 @@ public:
     bool OBJ2_Get_SOBJNum(int SOBJNum, int &num);
     bool OBJ2_Get_Radius(int SOBJNum, float &rad);
     bool OBJ2_Get_Parent(int SOBJNum, int &parent);
-    bool OBJ2_Get_Offset(int SOBJNum, vector3d &offset);
-    bool OBJ2_Get_GeoCenter(int SOBJNum, vector3d &GeoCent);
-    bool OBJ2_Get_BoundingMin(int SOBJNum, vector3d &min);
-    bool OBJ2_Get_BoundingMax(int SOBJNum, vector3d &max);
+    bool OBJ2_Get_Offset(int SOBJNum, vec3_t< float > &offset);
+    bool OBJ2_Get_GeoCenter(int SOBJNum, vec3_t< float > &GeoCent);
+    bool OBJ2_Get_BoundingMin(int SOBJNum, vec3_t< float > &min);
+    bool OBJ2_Get_BoundingMax(int SOBJNum, vec3_t< float > &max);
     bool OBJ2_Get_Name(int SOBJNum, std::string &name);
     bool OBJ2_Get_Props(int SOBJNum, std::string &properties);
     bool OBJ2_Get_MoveType(int SOBJNum, int &type);
@@ -246,14 +250,14 @@ public:
     bool OBJ2_Get_BSPData(int SOBJNum, std::vector< char > &bsp_data);
     bool OBJ2_Get_BSPDataPtr(int SOBJNum, int &size, char *&bsp_data);
     //'SPCL' specials functions
-    void SPCL_AddSpecial(std::string Name, std::string Properties, vector3d point,
-                         float radius);
+    void SPCL_AddSpecial(std::string Name, std::string Properties,
+                         vec3_t< float > point, float radius);
     bool SPCL_DelSpecial(int num);
     unsigned int SPCL_Count();
     bool SPCL_Get_Special(int num, std::string &Name, std::string &Properties,
-                          vector3d &point, float &radius);
+                          vec3_t< float > &point, float &radius);
     bool SPCL_Edit_Special(int num, std::string Name, std::string Properties,
-                           vector3d point, float radius);
+                           vec3_t< float > point, float radius);
 
     //GPNT and MPNT
     //These functions are just moded aliases for other functions - hiding the underlying implementation
@@ -273,17 +277,19 @@ public:
         return PNT_DelPoint(0, slot, point);
     }
 
-    bool GPNT_AddPoint(int slot, vector3d point, vector3d norm)
+    bool GPNT_AddPoint(int slot, vec3_t< float > point, vec3_t< float > norm)
     {
         return PNT_AddPoint(0, slot, point, norm);
     }
 
-    bool GPNT_EditPoint(int slot, int point_num, vector3d point, vector3d norm)
+    bool GPNT_EditPoint(int slot, int point_num, vec3_t< float > point,
+                        vec3_t< float > norm)
     {
         return PNT_EditPoint(0, slot, point_num, point, norm);
     }
 
-    bool GPNT_GetPoint(int slot, int point_num, vector3d &point, vector3d &norm)
+    bool GPNT_GetPoint(int slot, int point_num, vec3_t< float > &point,
+                       vec3_t< float > &norm)
     {
         return PNT_GetPoint(0, slot, point_num, point, norm);
     }
@@ -302,17 +308,19 @@ public:
         return PNT_DelPoint(1, slot, point);
     }
 
-    bool MPNT_AddPoint(int slot, vector3d point, vector3d norm)
+    bool MPNT_AddPoint(int slot, vec3_t< float > point, vec3_t< float > norm)
     {
         return PNT_AddPoint(1, slot, point, norm);
     }
 
-    bool MPNT_EditPoint(int slot, int point_num, vector3d point, vector3d norm)
+    bool MPNT_EditPoint(int slot, int point_num, vec3_t< float > point,
+                        vec3_t< float > norm)
     {
         return PNT_EditPoint(1, slot, point_num, point, norm);
     }
 
-    bool MPNT_GetPoint(int slot, int point_num, vector3d &point, vector3d &norm)
+    bool MPNT_GetPoint(int slot, int point_num, vec3_t< float > &point,
+                       vec3_t< float > &norm)
     {
         return PNT_GetPoint(1, slot, point_num, point, norm);
     }
@@ -323,23 +331,23 @@ public:
     // the first argument of the alised functions is the mode - 0 = gun, 1 = missile
     // then followed by the same arguments
 
-    void TGUN_Add_Bank(int sobj_parent, int sobj_par_phys, vector3d normal)
+    void TGUN_Add_Bank(int sobj_parent, int sobj_par_phys, vec3_t< float > normal)
     {
         T_Add_Bank(0, sobj_parent, sobj_par_phys, normal);
     }
 
-    bool TGUN_Add_FirePoint(int bank, vector3d pos)
+    bool TGUN_Add_FirePoint(int bank, vec3_t< float > pos)
     {
         return T_Add_FirePoint(0, bank, pos);
     }
 
     bool TGUN_Edit_Bank(int bank, int sobj_parent, int sobj_par_phys,
-                        vector3d normal)
+                        vec3_t< float > normal)
     {
         return T_Edit_Bank(0, bank, sobj_parent, sobj_par_phys, normal);
     }
 
-    bool TGUN_Edit_FirePoint(int bank, int point, vector3d pos)
+    bool TGUN_Edit_FirePoint(int bank, int point, vec3_t< float > pos)
     {
         return T_Edit_FirePoint(0, bank, point, pos);
     }
@@ -356,35 +364,35 @@ public:
     unsigned int TGUN_Count_Points(int bank) { return T_Count_Points(0, bank); }
 
     bool TGUN_Get_Bank(int bank, int &sobj_parent, int &sobj_par_phys,
-                       vector3d &normal)
+                       vec3_t< float > &normal)
     {
         return T_Get_Bank(0, bank, sobj_parent, sobj_par_phys, normal);
     }
 
-    bool TGUN_Get_FirePoint(int bank, int point, vector3d &pos)
+    bool TGUN_Get_FirePoint(int bank, int point, vec3_t< float > &pos)
     {
         return T_Get_FirePoint(0, bank, point, pos);
     }
 
     //---------------------------------------
 
-    void TMIS_Add_Bank(int sobj_parent, int sobj_par_phys, vector3d normal)
+    void TMIS_Add_Bank(int sobj_parent, int sobj_par_phys, vec3_t< float > normal)
     {
         T_Add_Bank(1, sobj_parent, sobj_par_phys, normal);
     }
 
-    bool TMIS_Add_FirePoint(int bank, vector3d pos)
+    bool TMIS_Add_FirePoint(int bank, vec3_t< float > pos)
     {
         return T_Add_FirePoint(1, bank, pos);
     }
 
     bool TMIS_Edit_Bank(int bank, int sobj_parent, int sobj_par_phys,
-                        vector3d normal)
+                        vec3_t< float > normal)
     {
         return T_Edit_Bank(1, bank, sobj_parent, sobj_par_phys, normal);
     }
 
-    bool TMIS_Edit_FirePoint(int bank, int point, vector3d pos)
+    bool TMIS_Edit_FirePoint(int bank, int point, vec3_t< float > pos)
     {
         return T_Edit_FirePoint(1, bank, point, pos);
     }
@@ -401,12 +409,12 @@ public:
     unsigned int TMIS_Count_Points(int bank) { return T_Count_Points(1, bank); }
 
     bool TMIS_Get_Bank(int bank, int &sobj_parent, int &sobj_par_phys,
-                       vector3d &normal)
+                       vec3_t< float > &normal)
     {
         return T_Get_Bank(1, bank, sobj_parent, sobj_par_phys, normal);
     }
 
-    bool TMIS_Get_FirePoint(int bank, int point, vector3d &pos)
+    bool TMIS_Get_FirePoint(int bank, int point, vec3_t< float > &pos)
     {
         return T_Get_FirePoint(1, bank, point, pos);
     }
@@ -414,18 +422,20 @@ public:
     // DOCK Functions
     void DOCK_Add_Dock(std::string properties);
     bool DOCK_Add_SplinePath(int dock, int path);
-    bool DOCK_Add_Point(int dock, vector3d point, vector3d norm);
+    bool DOCK_Add_Point(int dock, vec3_t< float > point, vec3_t< float > norm);
 
     unsigned int DOCK_Count_Docks();
     unsigned int DOCK_Count_SplinePaths(int dock);
     unsigned int DOCK_Count_Points(int dock);
 
     bool DOCK_Get_SplinePath(int dock, int spline_path_num, int &path);
-    bool DOCK_Get_Point(int dock, int point, vector3d &pnt, vector3d &norm);
+    bool DOCK_Get_Point(int dock, int point, vec3_t< float > &pnt,
+                        vec3_t< float > &norm);
     bool DOCK_Get_DockProps(int dock, std::string &properties);
 
     bool DOCK_Edit_SplinePath(int dock, int spline_path_num, int path);
-    bool DOCK_Edit_Point(int dock, int point, vector3d pnt, vector3d norm);
+    bool DOCK_Edit_Point(int dock, int point, vec3_t< float > pnt,
+                         vec3_t< float > norm);
     bool DOCK_Edit_DockProps(int dock, std::string properties);
 
     bool DOCK_Del_Dock(int dock);
@@ -435,20 +445,21 @@ public:
     // FUEL Functions
 
     void FUEL_Add_Thruster(std::string properties);
-    bool FUEL_Add_GlowPoint(int bank, float radius, vector3d pos, vector3d norm);
+    bool FUEL_Add_GlowPoint(int bank, float radius, vec3_t< float > pos,
+                            vec3_t< float > norm);
 
     unsigned int FUEL_Count_Thrusters();
     unsigned int FUEL_Count_Glows(int thruster);
 
-    bool FUEL_Edit_GlowPoint(int thruster, int gp, float radius, vector3d pos,
-                             vector3d norm);
+    bool FUEL_Edit_GlowPoint(int thruster, int gp, float radius,
+                             vec3_t< float > pos, vec3_t< float > norm);
     bool FUEL_Edit_ThrusterProps(int thruster, std::string properties);
 
     bool FUEL_Del_Thruster(int thrust);
     bool FUEL_Del_GlowPoint(int thruster, int glowpoint);
 
-    bool FUEL_Get_GlowPoint(int thruster, int gp, float &radius, vector3d &pos,
-                            vector3d &norm);
+    bool FUEL_Get_GlowPoint(int thruster, int gp, float &radius,
+                            vec3_t< float > &pos, vec3_t< float > &norm);
     bool FUEL_Get_ThrusterProps(int thruster, std::string &properties);
 
     // GLOW Functions
@@ -457,14 +468,15 @@ public:
     GLOW_Add_LightGroup(int disp_time, int on_time, int off_time, int obj_parent,
                         int LOD, int type,
                         std::string properties = "$glow_texture=thrusterglow01");
-    bool GLOW_Add_GlowPoint(int group, float radius, vector3d pos, vector3d norm);
+    bool GLOW_Add_GlowPoint(int group, float radius, vec3_t< float > pos,
+                            vec3_t< float > norm);
 
     unsigned int GLOW_Count_LightGroups() { return hull_lights.lights.size(); }
 
     unsigned int GLOW_Count_Glows(int group);
 
-    bool GLOW_Edit_GlowPoint(int group, int gp, float radius, vector3d pos,
-                             vector3d norm);
+    bool GLOW_Edit_GlowPoint(int group, int gp, float radius, vec3_t< float > pos,
+                             vec3_t< float > norm);
     bool GLOW_Edit_Group(int group, int disp_time, int on_time, int off_time,
                          int obj_parent, int LOD, int type,
                          std::string properties);
@@ -472,76 +484,81 @@ public:
     bool GLOW_Del_Group(int group);
     bool GLOW_Del_GlowPoint(int group, int glowpoint);
 
-    bool GLOW_Get_GlowPoint(int group, int gp, float &radius, vector3d &pos,
-                            vector3d &norm);
+    bool GLOW_Get_GlowPoint(int group, int gp, float &radius,
+                            vec3_t< float > &pos, vec3_t< float > &norm);
     bool GLOW_Get_Group(int group, int &disp_time, int &on_time, int &off_time,
                         int &obj_parent, int &LOD, int &type,
                         std::string &properties);
 
     // SHLD Functions
 
-    void SHLD_Add_Vertex(vector3d vert);
-    void SHLD_Add_Face(vector3d normal, const int fcs[3], const int nbs[3]);
+    void SHLD_Add_Vertex(vec3_t< float > vert);
+    void SHLD_Add_Face(vec3_t< float > normal, const int fcs[3],
+                       const int nbs[3]);
     // fcs = int[3] faces, nbs = int[3] neighbors
 
     unsigned int SHLD_Count_Vertices();
     unsigned int SHLD_Count_Faces();
 
-    bool SHLD_Get_Face(int face, vector3d &normal, int fcs[3], int nbs[3]);
-    bool SHLD_Get_Vertex(int vertex, vector3d &vert);
+    bool SHLD_Get_Face(int face, vec3_t< float > &normal, int fcs[3], int nbs[3]);
+    bool SHLD_Get_Vertex(int vertex, vec3_t< float > &vert);
 
-    bool SHLD_Edit_Vertex(int vertex, vector3d &vert);
-    bool SHLD_Edit_Face(int face, vector3d normal, const int fcs[3],
+    bool SHLD_Edit_Vertex(int vertex, vec3_t< float > &vert);
+    bool SHLD_Edit_Face(int face, vec3_t< float > normal, const int fcs[3],
                         const int nbs[3]);
 
     bool SHLD_Del_Vertex(int vertex);
     bool SHLD_Del_Face(int face);
 
     // EYE Functions
-    void EYE_Add_Eye(int sobj_num, vector3d offset, vector3d normal);
+    void EYE_Add_Eye(int sobj_num, vec3_t< float > offset,
+                     vec3_t< float > normal);
     bool EYE_Del_Eye(int eye);
     unsigned int EYE_Count_Eyes();
-    bool EYE_Get_Eye(int eye, int &sobj_num, vector3d &offset, vector3d &normal);
-    bool EYE_Edit_Eye(int eye, int sobj_num, vector3d offset, vector3d normal);
+    bool EYE_Get_Eye(int eye, int &sobj_num, vec3_t< float > &offset,
+                     vec3_t< float > &normal);
+    bool EYE_Edit_Eye(int eye, int sobj_num, vec3_t< float > offset,
+                      vec3_t< float > normal);
 
     // ACEN Functions
-    void ACEN_Set_acen(vector3d point);
+    void ACEN_Set_acen(vec3_t< float > point);
     bool ACEN_Del_acen();
-    vector3d ACEN_Get_acen();
+    vec3_t< float > ACEN_Get_acen();
     bool ACEN_IsSet();
 
     // INSG Functions
 
-    void INSG_Add_insignia(int lod, vector3d offset);
-    bool INSG_Add_Insig_Vertex(int insig, vector3d vertex);
+    void INSG_Add_insignia(int lod, vec3_t< float > offset);
+    bool INSG_Add_Insig_Vertex(int insig, vec3_t< float > vertex);
     bool INSG_Add_Insig_Face(int insig, const int vert_indecies[3],
-                             const vector3d u_tex_coord,
-                             const vector3d v_tex_coord);
+                             const vec3_t< float > u_tex_coord,
+                             const vec3_t< float > v_tex_coord);
     bool INSG_Add_Insig_Face(int insig, insg_face &InsgFace);
 
     unsigned int INSG_Count_Insignia();
     unsigned int INSG_Count_Vertecies(int insig);
     unsigned int INSG_Count_Faces(int insig);
 
-    bool INSG_Get_Insignia(int insig, int &lod, vector3d &offset);
-    bool INSG_Get_Insig_Vertex(int insig, int vert, vector3d &vertex);
+    bool INSG_Get_Insignia(int insig, int &lod, vec3_t< float > &offset);
+    bool INSG_Get_Insig_Vertex(int insig, int vert, vec3_t< float > &vertex);
     bool INSG_Get_Insig_Face(int insig, int face, int vert_indecies[3],
-                             vector3d &u_tex_coord, vector3d &v_tex_coord);
-    int INST_Find_Vert(int insig, vector3d vertex);
+                             vec3_t< float > &u_tex_coord,
+                             vec3_t< float > &v_tex_coord);
+    int INST_Find_Vert(int insig, vec3_t< float > vertex);
 
     bool INSG_Del_Insignia(int insg);
     bool INSG_Del_Insig_Vertex(int insig, int vert);
     bool INSG_Del_Insig_Face(int insig, int face);
 
-    bool INSG_Edit_Insignia(int insig, int lod, vector3d offset);
-    bool INSG_Edit_Insig_Vertex(int insig, int vert, vector3d vertex);
+    bool INSG_Edit_Insignia(int insig, int lod, vec3_t< float > offset);
+    bool INSG_Edit_Insig_Vertex(int insig, int vert, vec3_t< float > vertex);
     bool INSG_Edit_Insig_Face(int insig, int face, const int vert_indecies[3],
-                              const vector3d u_tex_coord,
-                              const vector3d v_tex_coord);
+                              const vec3_t< float > u_tex_coord,
+                              const vec3_t< float > v_tex_coord);
 
     // PATH Functions
     void PATH_Add_Path(std::string name, std::string parent);
-    bool PATH_Add_Vert(int path, vector3d point, float rad);
+    bool PATH_Add_Vert(int path, vec3_t< float > point, float rad);
     bool PATH_Add_Turret(int path, int vert, int sobj_number);
 
     unsigned int PATH_Count_Paths();
@@ -549,7 +566,7 @@ public:
     unsigned int PATH_Count_Turrets(int path, int vert);
 
     bool PATH_Get_Path(int path, std::string &name, std::string &parents);
-    bool PATH_Get_Vert(int path, int vert, vector3d &point, float &rad);
+    bool PATH_Get_Vert(int path, int vert, vec3_t< float > &point, float &rad);
     bool PATH_Get_Turret(int path, int vert, int turret, int &sobj_number);
 
     bool PATH_Del_Path(int path);
@@ -557,7 +574,7 @@ public:
     bool PATH_Del_Turret(int path, int vert, int turret);
 
     bool PATH_Edit_Path(int path, std::string name, std::string parent);
-    bool PATH_Edit_Vert(int path, int vert, vector3d point, float rad);
+    bool PATH_Edit_Vert(int path, int vert, vec3_t< float > point, float rad);
     bool PATH_Edit_Turret(int path, int vert, int turret, int sobj_number);
 
     // PINF Functions

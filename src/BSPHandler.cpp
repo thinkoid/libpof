@@ -105,7 +105,7 @@ BSP::DataIn(char *buffer, int size)
 				stats += "\n";
 
 				memset(cstemp, 0, 64);
-				sprintf(cstemp, "   @+ Normal: (%f, %f, %f), Radius %f", fpol.normal.x, fpol.normal.y, fpol.normal.z, fpol.radius);
+				sprintf(cstemp, "   @+ Normal: (%f, %f, %f), Radius %f", fpol.normal[0], fpol.normal[1], fpol.normal[2], fpol.radius);
 				stats += cstemp;
 				stats += "\n";
 
@@ -114,16 +114,16 @@ BSP::DataIn(char *buffer, int size)
 
 					memset(cstemp, 0, 64);
 					sprintf(cstemp, "   @+ Point: (%f, %f, %f),",
-							points[0].vertex_data[fpol.verts[i].vertnum].vertex.x,
-							points[0].vertex_data[fpol.verts[i].vertnum].vertex.y,
-							points[0].vertex_data[fpol.verts[i].vertnum].vertex.z);
+							points[0].vertex_data[fpol.verts[i].vertnum].vertex[0],
+							points[0].vertex_data[fpol.verts[i].vertnum].vertex[1],
+							points[0].vertex_data[fpol.verts[i].vertnum].vertex[2]);
 					stats += cstemp;
 
 					memset(cstemp, 0, 64);
 					sprintf(cstemp, "  Normal: (%f, %f, %f),",
-							points[0].vertex_data[fpol.verts[i].vertnum].norms[fpol.verts[i].normnum].x,
-							points[0].vertex_data[fpol.verts[i].vertnum].norms[fpol.verts[i].normnum].y,
-							points[0].vertex_data[fpol.verts[i].vertnum].norms[fpol.verts[i].normnum].z);
+							points[0].vertex_data[fpol.verts[i].vertnum].norms[fpol.verts[i].normnum][0],
+							points[0].vertex_data[fpol.verts[i].vertnum].norms[fpol.verts[i].normnum][1],
+							points[0].vertex_data[fpol.verts[i].vertnum].norms[fpol.verts[i].normnum][2]);
 					stats += cstemp;
 
 					stats += "\n";
@@ -147,7 +147,7 @@ BSP::DataIn(char *buffer, int size)
             //stats += "\n";
 
             /*memset(cstemp, 0, 64);
-				sprintf(cstemp, "   @+ Normal: (%f, %f, %f), Radius %f", tpol.normal.x, tpol.normal.y, tpol.normal.z, tpol.radius);
+				sprintf(cstemp, "   @+ Normal: (%f, %f, %f), Radius %f", tpol.normal[0], tpol.normal[1], tpol.normal[2], tpol.radius);
 				stats += cstemp;
 				stats += "\n";
 
@@ -156,16 +156,16 @@ BSP::DataIn(char *buffer, int size)
 
 					memset(cstemp, 0, 64);
 					sprintf(cstemp, "   @+ Point: (%f, %f, %f),",
-							points[0].vertex_data[tpol.verts[i].vertnum].vertex.x,
-							points[0].vertex_data[tpol.verts[i].vertnum].vertex.y,
-							points[0].vertex_data[tpol.verts[i].vertnum].vertex.z);
+							points[0].vertex_data[tpol.verts[i].vertnum].vertex[0],
+							points[0].vertex_data[tpol.verts[i].vertnum].vertex[1],
+							points[0].vertex_data[tpol.verts[i].vertnum].vertex[2]);
 					stats += cstemp;
 
 					memset(cstemp, 0, 64);
 					sprintf(cstemp, "  Normal: (%f, %f, %f),",
-							points[0].vertex_data[tpol.verts[i].vertnum].norms[tpol.verts[i].normnum].x,
-							points[0].vertex_data[tpol.verts[i].vertnum].norms[tpol.verts[i].normnum].y,
-							points[0].vertex_data[tpol.verts[i].vertnum].norms[tpol.verts[i].normnum].z);
+							points[0].vertex_data[tpol.verts[i].vertnum].norms[tpol.verts[i].normnum][0],
+							points[0].vertex_data[tpol.verts[i].vertnum].norms[tpol.verts[i].normnum][1],
+							points[0].vertex_data[tpol.verts[i].vertnum].norms[tpol.verts[i].normnum][2]);
 					stats += cstemp;
 
 					stats += "\n";
@@ -202,25 +202,25 @@ BSP::DataIn(char *buffer, int size)
 
 				memset(cstemp, 0, 64);
 				sprintf(cstemp, "   @+ Plane_Normal: (%f, %f, %f)",
-						snrm.plane_normal.x, snrm.plane_normal.y, snrm.plane_normal.z);
+						snrm.plane_normal[0], snrm.plane_normal[1], snrm.plane_normal[2]);
 				stats += cstemp;
 				stats += "\n";
 
 				memset(cstemp, 0, 64);
 				sprintf(cstemp, "   @+ Plane_Point: (%f, %f, %f)",
-						snrm.plane_point.x, snrm.plane_point.y, snrm.plane_point.z);
+						snrm.plane_point[0], snrm.plane_point[1], snrm.plane_point[2]);
 				stats += cstemp;
 				stats += "\n";
 
 				memset(cstemp, 0, 64);
 				sprintf(cstemp, "   @+ BoundBoxMin: (%f, %f, %f)",
-						snrm.min_bounding_box_point.x, snrm.min_bounding_box_point.y, snrm.min_bounding_box_point.z);
+						snrm.min_bounding_box_point[0], snrm.min_bounding_box_point[1], snrm.min_bounding_box_point[2]);
 				stats += cstemp;
 				stats += "\n";
 
 				memset(cstemp, 0, 64);
 				sprintf(cstemp, "   @+ BoundBoxMax: (%f, %f, %f)",
-						snrm.max_bounding_box_point.x, snrm.max_bounding_box_point.y, snrm.max_bounding_box_point.z);
+						snrm.max_bounding_box_point[0], snrm.max_bounding_box_point[1], snrm.max_bounding_box_point[2]);
 				stats += cstemp;
 				stats += "\n";
 				stats += "\n";*/
@@ -239,12 +239,12 @@ BSP::DataIn(char *buffer, int size)
 				stats += "\n";
 
 				memset(cstemp, 0, 64);
-				sprintf(cstemp, "   @+ BoundBoxMin: (%f, %f, %f)", bnd.min_point.x, bnd.min_point.y, bnd.min_point.z);
+				sprintf(cstemp, "   @+ BoundBoxMin: (%f, %f, %f)", bnd.min_point[0], bnd.min_point[1], bnd.min_point[2]);
 				stats += cstemp;
 				stats += "\n";
 
 				memset(cstemp, 0, 64);
-				sprintf(cstemp, "   @+ BoundBoxMax: (%f, %f, %f)", bnd.max_point.x, bnd.max_point.y, bnd.max_point.z);
+				sprintf(cstemp, "   @+ BoundBoxMax: (%f, %f, %f)", bnd.max_point[0], bnd.max_point[1], bnd.max_point[2]);
 				stats += cstemp;
 				stats += "\n";
 				stats += "\n";*/

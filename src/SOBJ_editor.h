@@ -150,10 +150,10 @@ public:
         data.properties = properties->get_value();
         return data;
     }
-    void set_pos(vector3d p) { offset->set_value(data.offset = p); }
+    void set_pos(vec3_t< float > p) { offset->set_value(data.offset = p); }
 
-    virtual void transform(const matrix &transform, const vector3d &translation,
-                           int sobj_num)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation, int sobj_num)
     {
         pcs_sobj sobj = get_value();
         sobj.Transform(get_main_window()->get_model(), sobj_num, transform,
@@ -239,13 +239,13 @@ public:
 
     void update_info(PCS_Model &model)
     {
-        vector3d &min_box = data.bounding_box_min_point_overridden
-                                ? data.bounding_box_min_point_override
-                                : data.bounding_box_min_point;
-        vector3d &max_box = data.bounding_box_max_point_overridden
-                                ? data.bounding_box_max_point_override
-                                : data.bounding_box_max_point;
-        vector3d size = max_box - min_box;
+        vec3_t< float > &min_box = data.bounding_box_min_point_overridden
+                                       ? data.bounding_box_min_point_override
+                                       : data.bounding_box_min_point;
+        vec3_t< float > &max_box = data.bounding_box_max_point_overridden
+                                       ? data.bounding_box_max_point_override
+                                       : data.bounding_box_max_point;
+        vec3_t< float > size = max_box - min_box;
         const auto child_polygons = model.get_child_subobj_poly_count(sobj_num);
         std::ostringstream stream;
         stream << "Poly Count:       " << data.polygons.size()
@@ -253,9 +253,9 @@ public:
                << "\nTotal:            " << data.polygons.size() + child_polygons
                << "\nVertices: " << count_vertices()
                << "\nNormals: " << count_normals() << '\n'
-               << std::fixed << std::setprecision(2) << "H: " << std::fabs(size.y)
-               << ", W: " << std::fabs(size.x) << ", D: " << std::fabs(size.z)
-               << "\nParent submodel:  ";
+               << std::fixed << std::setprecision(2)
+               << "H: " << std::fabs(size[1]) << ", W: " << std::fabs(size[0])
+               << ", D: " << std::fabs(size[2]) << "\nParent submodel:  ";
         if (data.parent_sobj > -1) {
             stream << model.SOBJ(data.parent_sobj).name;
         }
@@ -320,7 +320,8 @@ public:
 
     wxSizer *get_transform_options(wxWindow *parent) { return NULL; }
 
-    virtual void transform(const matrix &transform, const vector3d &translation)
+    virtual void transform(const matrix &transform,
+                           const vec3_t< float > &translation)
     {
         sobj->transform(transform, translation, sobj_num);
         set_data(get_main_window()->get_model());
@@ -329,7 +330,7 @@ public:
 private:
     size_t count_vertices()
     {
-        std::unordered_set< vector3d > points;
+        std::unordered_set< vec3_t< float >, vec3_hash_t< float > > points;
         for (size_t i = 0; i < data.polygons.size(); i++) {
             for (size_t j = 0; j < data.polygons[i].verts.size(); j++) {
                 points.insert(data.polygons[i].verts[j].point);
@@ -340,7 +341,7 @@ private:
 
     size_t count_normals()
     {
-        std::unordered_set< vector3d > vertices;
+        std::unordered_set< vec3_t< float >, vec3_hash_t< float > > vertices;
         for (size_t i = 0; i < data.polygons.size(); i++) {
             for (size_t j = 0; j < data.polygons[i].verts.size(); j++) {
                 vertices.insert(data.polygons[i].verts[j].norm);

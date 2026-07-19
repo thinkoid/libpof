@@ -839,7 +839,7 @@ void
 PCS2_MainWindow::Toolbar_Move_Left(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->position.x -= mypanel->model.SOBJ(0).radius * 0.05f;
+        mypanel->glcanvas->position[0] -= mypanel->model.SOBJ(0).radius * 0.05f;
         mypanel->glcanvas->Render();
     }
 }
@@ -850,7 +850,7 @@ void
 PCS2_MainWindow::Toolbar_Move_Right(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->position.x += mypanel->model.SOBJ(0).radius * 0.05f;
+        mypanel->glcanvas->position[0] += mypanel->model.SOBJ(0).radius * 0.05f;
         mypanel->glcanvas->Render();
     }
 }
@@ -861,7 +861,7 @@ void
 PCS2_MainWindow::Toolbar_Move_Up(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->position.y += mypanel->model.SOBJ(0).radius * 0.05f;
+        mypanel->glcanvas->position[1] += mypanel->model.SOBJ(0).radius * 0.05f;
         mypanel->glcanvas->Render();
     }
 }
@@ -872,7 +872,7 @@ void
 PCS2_MainWindow::Toolbar_Move_Down(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->position.y -= mypanel->model.SOBJ(0).radius * 0.05f;
+        mypanel->glcanvas->position[1] -= mypanel->model.SOBJ(0).radius * 0.05f;
         mypanel->glcanvas->Render();
     }
 }
@@ -883,7 +883,7 @@ void
 PCS2_MainWindow::Toolbar_Move_Zin(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->position.z += mypanel->model.SOBJ(0).radius * 0.1f;
+        mypanel->glcanvas->position[2] += mypanel->model.SOBJ(0).radius * 0.1f;
         mypanel->glcanvas->Render();
     }
 }
@@ -894,7 +894,7 @@ void
 PCS2_MainWindow::Toolbar_Move_Zout(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->position.z -= mypanel->model.SOBJ(0).radius * 0.1f;
+        mypanel->glcanvas->position[2] -= mypanel->model.SOBJ(0).radius * 0.1f;
         mypanel->glcanvas->Render();
     }
 }
@@ -905,7 +905,7 @@ void
 PCS2_MainWindow::Toolbar_Rotate_XCC(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->rotation.y -= 15.0f;
+        mypanel->glcanvas->rotation[1] -= 15.0f;
         mypanel->glcanvas->Render();
     }
 }
@@ -916,7 +916,7 @@ void
 PCS2_MainWindow::Toolbar_Rotate_XC(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->rotation.y += 15.0f;
+        mypanel->glcanvas->rotation[1] += 15.0f;
         mypanel->glcanvas->Render();
     }
 }
@@ -927,7 +927,7 @@ void
 PCS2_MainWindow::Toolbar_Rotate_YCC(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->rotation.x -= 15.0f;
+        mypanel->glcanvas->rotation[0] -= 15.0f;
         mypanel->glcanvas->Render();
     }
 }
@@ -938,7 +938,7 @@ void
 PCS2_MainWindow::Toolbar_Rotate_YC(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->rotation.x += 15.0f;
+        mypanel->glcanvas->rotation[0] += 15.0f;
         mypanel->glcanvas->Render();
     }
 }
@@ -949,7 +949,7 @@ void
 PCS2_MainWindow::Toolbar_Rotate_ZCC(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->rotation.z += 15.0f;
+        mypanel->glcanvas->rotation[2] += 15.0f;
         mypanel->glcanvas->Render();
     }
 }
@@ -960,7 +960,7 @@ void
 PCS2_MainWindow::Toolbar_Rotate_Zc(wxCommandEvent &event)
 {
     if (mypanel->model.GetSOBJCount()) {
-        mypanel->glcanvas->rotation.z -= 15.0f;
+        mypanel->glcanvas->rotation[2] -= 15.0f;
         mypanel->glcanvas->Render();
     }
 }
@@ -972,34 +972,34 @@ PCS2_MainWindow::menu_set_view(wxCommandEvent &event)
 {
     switch (event.GetId()) {
     case PCS2_MVIEW_TOP:
-        mypanel->glcanvas->set_eye_angles(vector3d(90, 0, 0));
+        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 90, 0, 0 });
         mypanel->glcanvas->set_eye_position(
-            vector3d(0, 0, mypanel->model.GetMaxRadius() * -1.5f));
+            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_BOTTOM:
-        mypanel->glcanvas->set_eye_angles(vector3d(-90, 0, 0));
+        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ -90, 0, 0 });
         mypanel->glcanvas->set_eye_position(
-            vector3d(0, 0, mypanel->model.GetMaxRadius() * -1.5f));
+            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_LEFT:
-        mypanel->glcanvas->set_eye_angles(vector3d(0, -90, 0));
+        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 0, -90, 0 });
         mypanel->glcanvas->set_eye_position(
-            vector3d(0, 0, mypanel->model.GetMaxRadius() * -1.5f));
+            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_RIGHT:
-        mypanel->glcanvas->set_eye_angles(vector3d(0, 90, 0));
+        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 0, 90, 0 });
         mypanel->glcanvas->set_eye_position(
-            vector3d(0, 0, mypanel->model.GetMaxRadius() * -1.5f));
+            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_FRONT:
-        mypanel->glcanvas->set_eye_angles(vector3d(0, 0, 0));
+        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 0, 0, 0 });
         mypanel->glcanvas->set_eye_position(
-            vector3d(0, 0, mypanel->model.GetMaxRadius() * -1.5f));
+            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_BACK:
-        mypanel->glcanvas->set_eye_angles(vector3d(0, 180, 0));
+        mypanel->glcanvas->set_eye_angles(vec3_t< float >{ 0, 180, 0 });
         mypanel->glcanvas->set_eye_position(
-            vector3d(0, 0, mypanel->model.GetMaxRadius() * -1.5f));
+            vec3_t< float >{ 0, 0, mypanel->model.GetMaxRadius() * -1.5f });
         break;
     case PCS2_MVIEW_RESET:
         mypanel->glcanvas->reset_view();

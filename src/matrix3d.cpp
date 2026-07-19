@@ -14,16 +14,16 @@ matrix::matrix()
 }
 
 // Construct a change of basis from e1,e2,e3 to the given vector
-matrix::matrix(vector3d basis)
+matrix::matrix(vec3_t< float > basis)
 {
     basis = MakeUnitVector(basis);
     for (std::size_t j = 0; j < 3; ++j) {
         a2d[0][j] = basis[j];
     }
-    vector3d temp(1, 0, 0);
+    vec3_t< float > temp{ 1, 0, 0 };
     temp = temp - dot(temp, basis) / dot(basis, basis) * basis;
-    if (temp == vector3d(0, 0, 0)) {
-        temp = vector3d(0, 1, 0);
+    if (temp == vec3_t< float >{ 0, 0, 0 }) {
+        temp = vec3_t< float >{ 0, 1, 0 };
         // shouldn't be necessary...
         temp = temp - dot(temp, basis) / dot(basis, basis) * basis;
     }
@@ -93,10 +93,10 @@ matrix::tostring() const
     return logger.str();
 }
 
-vector3d
-operator*(const matrix &transform, const vector3d &vec)
+vec3_t< float >
+operator*(const matrix &transform, const vec3_t< float > &vec)
 {
-    vector3d result;
+    vec3_t< float > result;
     for (std::size_t i = 0; i < 3; ++i) {
         for (std::size_t j = 0; j < 3; ++j) {
             result[i] += transform.a2d[i][j] * vec[j];
@@ -124,14 +124,14 @@ float
 matrix::scale() const
 {
     float sum = 0;
-    vector3d zero;
-    vector3d vec(1, 0, 0);
+    vec3_t< float > zero;
+    vec3_t< float > vec{ 1, 0, 0 };
     vec = *this * vec;
     sum += Distance(zero, vec);
-    vec = vector3d(0, 1, 0);
+    vec = vec3_t< float >{ 0, 1, 0 };
     vec = *this * vec;
     sum += Distance(zero, vec);
-    vec = vector3d(0, 0, 1);
+    vec = vec3_t< float >{ 0, 0, 1 };
     vec = *this * vec;
     sum += Distance(zero, vec);
     return sum / 3;
@@ -143,29 +143,31 @@ matrix::matrix(const float (&values)[3][3])
         for (std::size_t column = 0; column < 3; ++column)
             a2d[row][column] = values[row][column];
 }
-matrix::matrix(const vector3d &right, const vector3d &up, const vector3d &forward)
-    : a2d{ { right.x, right.y, right.z },
-           { up.x, up.y, up.z },
-           { forward.x, forward.y, forward.z } }
+matrix::matrix(const vec3_t< float > &right, const vec3_t< float > &up,
+               const vec3_t< float > &forward)
+    : a2d{ { right[0], right[1], right[2] },
+           { up[0], up[1], up[2] },
+           { forward[0], forward[1], forward[2] } }
 { }
 
 matrix
 matrix::operator*(float f) const
 {
-    return matrix(vector3d(a2d[0][0] * f, a2d[0][1] * f, a2d[0][2] * f),
-                  vector3d(a2d[1][0] * f, a2d[1][1] * f, a2d[1][2] * f),
-                  vector3d(a2d[2][0] * f, a2d[2][1] * f, a2d[2][2] * f));
+    return matrix(vec3_t< float >{ a2d[0][0] * f, a2d[0][1] * f, a2d[0][2] * f },
+                  vec3_t< float >{ a2d[1][0] * f, a2d[1][1] * f, a2d[1][2] * f },
+                  vec3_t< float >{ a2d[2][0] * f, a2d[2][1] * f, a2d[2][2] * f });
 }
 
 matrix
 matrix::operator+(const matrix &m) const
 {
-    return matrix(vector3d(a2d[0][0] + m.a2d[0][0], a2d[0][1] + m.a2d[0][1],
-                           a2d[0][2] + m.a2d[0][2]),
-                  vector3d(a2d[1][0] + m.a2d[1][0], a2d[1][1] + m.a2d[1][1],
-                           a2d[1][2] + m.a2d[1][2]),
-                  vector3d(a2d[2][0] + m.a2d[2][0], a2d[2][1] + m.a2d[2][1],
-                           a2d[2][2] + m.a2d[2][2]));
+    return matrix(
+        vec3_t< float >{ a2d[0][0] + m.a2d[0][0], a2d[0][1] + m.a2d[0][1],
+                         a2d[0][2] + m.a2d[0][2] },
+        vec3_t< float >{ a2d[1][0] + m.a2d[1][0], a2d[1][1] + m.a2d[1][1],
+                         a2d[1][2] + m.a2d[1][2] },
+        vec3_t< float >{ a2d[2][0] + m.a2d[2][0], a2d[2][1] + m.a2d[2][1],
+                         a2d[2][2] + m.a2d[2][2] });
 }
 matrix
 matrix::invert() const

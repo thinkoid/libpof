@@ -69,27 +69,28 @@ private:
 
     void opengl_init();
 
-    vector3d get_movement_plane_norm()
+    vec3_t< float > get_movement_plane_norm()
     {
         switch (UI_plane) {
         case XZ_PLANE:
-            return vector3d(0, 1, 0);
+            return vec3_t< float >{ 0, 1, 0 };
         case XY_PLANE:
-            return vector3d(0, 0, 1);
+            return vec3_t< float >{ 0, 0, 1 };
         case YZ_PLANE:
-            return vector3d(1, 0, 0);
+            return vec3_t< float >{ 1, 0, 0 };
         default:
-            return vector3d(0, 1, 0);
+            return vec3_t< float >{ 0, 1, 0 };
         }
     }
-    vector3d filter_movement_delta(vector3d in)
+    vec3_t< float > filter_movement_delta(vec3_t< float > in)
     {
-        return vector3d(free_axis[X_AXIS] ? in.x : 0.0f,
-                        free_axis[Y_AXIS] ? in.y : 0.0f,
-                        free_axis[Z_AXIS] ? in.z : 0.0f);
+        return vec3_t< float >{ free_axis[X_AXIS] ? in[0] : 0.0f,
+                                free_axis[Y_AXIS] ? in[1] : 0.0f,
+                                free_axis[Z_AXIS] ? in[2] : 0.0f };
     }
 
-    void draw_grid(vector3d min, vector3d max, vector3d point);
+    void draw_grid(vec3_t< float > min, vec3_t< float > max,
+                   vec3_t< float > point);
 
 public:
     //omnipoint stuff
@@ -115,10 +116,10 @@ public:
     CHUNK get_active_chunk() { return active_chunk; }
 
     //pickes an omnipoint from the provided ray
-    void ray_pick(vector3d point, vector3d norm);
+    void ray_pick(vec3_t< float > point, vec3_t< float > norm);
 
     //makes a ray from the on screen coords
-    void ray_cast(int mx, int my, vector3d &start, vector3d &dir);
+    void ray_cast(int mx, int my, vec3_t< float > &start, vec3_t< float > &dir);
 
     wxGL_PMFCanvas(wxWindow *parent, main_panel *main, int id, wxPoint pos,
                    wxSize sz, PCS_Model &ship, int *attriblist);
@@ -146,7 +147,7 @@ public:
     virtual bool Destroy();
 
     // render data
-    vector3d position, rotation;
+    vec3_t< float > position, rotation;
 
     friend class main_panel; //again? o_0 I thought friends were the enemy
 
@@ -186,12 +187,12 @@ public:
         draw_the_grid = g;
         Render();
     };
-    void set_eye_angles(const vector3d &angs)
+    void set_eye_angles(const vec3_t< float > &angs)
     {
         rotation = angs;
         Render();
     }
-    void set_eye_position(const vector3d &pos)
+    void set_eye_position(const vec3_t< float > &pos)
     {
         position = pos;
         Render();
@@ -214,38 +215,38 @@ public:
         }
     }
 
-    vector3d get_eye_pos()
+    vec3_t< float > get_eye_pos()
     {
         matrix_4x4 M;
         glGetFloatv(GL_MODELVIEW_MATRIX, M[0]);
         M.Invert();
-        return M * vector3d(0, 0, 0);
+        return M * vec3_t< float >{ 0, 0, 0 };
     }
 
-    vector3d get_eye_rvec()
+    vec3_t< float > get_eye_rvec()
     {
         matrix_4x4 M;
         glGetFloatv(GL_MODELVIEW_MATRIX, M[0]);
         M.Invert();
-        vector3d v = M.multiply_rot(vector3d(1, 0, 0));
+        vec3_t< float > v = M.multiply_rot(vec3_t< float >{ 1, 0, 0 });
         return v;
     }
 
-    vector3d get_eye_uvec()
+    vec3_t< float > get_eye_uvec()
     {
         matrix_4x4 M;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
         M.Invert();
-        vector3d v = M.multiply_rot(vector3d(0, 1, 0));
+        vec3_t< float > v = M.multiply_rot(vec3_t< float >{ 0, 1, 0 });
         return v;
     }
 
-    vector3d get_eye_fvec()
+    vec3_t< float > get_eye_fvec()
     {
         matrix_4x4 M;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
         M.Invert();
-        vector3d v = M.multiply_rot(vector3d(0, 0, 1));
+        vec3_t< float > v = M.multiply_rot(vec3_t< float >{ 0, 0, 1 });
         return v;
     }
 
@@ -254,10 +255,10 @@ public:
         matrix_4x4 M, R;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
         M.Invert();
-        R.set_right(M.multiply_rot(vector3d(1, 0, 0)));
-        R.set_up(M.multiply_rot(vector3d(0, 1, 0)));
-        R.set_forward(M.multiply_rot(vector3d(0, 0, 1)));
-        R.set_position(M * vector3d(0, 0, 0));
+        R.set_right(M.multiply_rot(vec3_t< float >{ 1, 0, 0 }));
+        R.set_up(M.multiply_rot(vec3_t< float >{ 0, 1, 0 }));
+        R.set_forward(M.multiply_rot(vec3_t< float >{ 0, 0, 1 }));
+        R.set_position(M * vec3_t< float >{ 0, 0, 0 });
         R(3, 3) = 1;
         return R;
     }
@@ -267,9 +268,9 @@ public:
         matrix_4x4 M, R;
         glGetFloatv(GL_MODELVIEW_MATRIX, (GLfloat *)(M[0]));
         //	M.Invert();
-        R.set_right(M.multiply_rot(vector3d(1, 0, 0)));
-        R.set_up(M.multiply_rot(vector3d(0, 1, 0)));
-        R.set_forward(M.multiply_rot(vector3d(0, 0, 1)));
+        R.set_right(M.multiply_rot(vec3_t< float >{ 1, 0, 0 }));
+        R.set_up(M.multiply_rot(vec3_t< float >{ 0, 1, 0 }));
+        R.set_forward(M.multiply_rot(vec3_t< float >{ 0, 0, 1 }));
         R(3, 3) = 1;
         return R;
     }

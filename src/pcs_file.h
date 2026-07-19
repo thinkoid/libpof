@@ -95,7 +95,7 @@ private:
 
     header_data header;
 
-    vector3d autocentering; //ACEN
+    vec3_t< float > autocentering; //ACEN
 
     // ---- -------------------- ----
     std::vector< std::string > textures; //TXTR
@@ -142,22 +142,23 @@ private:
     bool PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
                            float &model_radius);
 
-    inline void POFTranslateBoundingBoxes(vector3d &min, vector3d &max)
+    inline void POFTranslateBoundingBoxes(vec3_t< float > &min,
+                                          vec3_t< float > &max)
     {
-        float temp = -min.x;
-        min.x = -max.x;
-        max.x = temp;
+        float temp = -min[0];
+        min[0] = -max[0];
+        max[0] = temp;
     }
 
     bobboau::matrix moi_recalculate(float X, float Z, float xw, float zw);
     bobboau::matrix moi_recalculate(float X, float Z, float xw, float zw, float Y,
                                     float dy);
-    bool moi_colide(std::vector< vector3d > &cpoints, float x, float z);
+    bool moi_colide(std::vector< vec3_t< float > > &cpoints, float x, float z);
 
 public:
     bobboau::matrix moi_recalculate(int Xres, int Yres);
-    vector3d OffsetFromParent(int ObjNum);
-    void Transform(const matrix &transform, const vector3d &translation);
+    vec3_t< float > OffsetFromParent(int ObjNum);
+    void Transform(const matrix &transform, const vec3_t< float > &translation);
 
     PCS_Model()
         : header()
@@ -251,10 +252,10 @@ public:
     float GetMass();
     void GetMOI(std::vector< float > &tensor);
 
-    vector3d GetMinBounding();
-    vector3d GetMaxBounding();
-    vector3d GetCenterOfMass();
-    vector3d GetAutoCenter();
+    vec3_t< float > GetMinBounding();
+    vec3_t< float > GetMaxBounding();
+    vec3_t< float > GetCenterOfMass();
+    vec3_t< float > GetAutoCenter();
 
     size_t GetModelInfoCount() { return model_info.size(); }
     int GetLODCount();
@@ -297,10 +298,10 @@ public:
     void SetMass(float mass);
     void SetMOI(float tensor[3][3]); // float[3][3]
 
-    void SetMinBounding(const vector3d &bnd);
-    void SetMaxBounding(const vector3d &bnd);
-    void SetCenterOfMass(const vector3d &cnt);
-    void SetAutoCenter(const vector3d &cnt);
+    void SetMinBounding(const vec3_t< float > &bnd);
+    void SetMaxBounding(const vec3_t< float > &bnd);
+    void SetCenterOfMass(const vec3_t< float > &cnt);
+    void SetAutoCenter(const vec3_t< float > &cnt);
 
     void AddModelInfo(std::string info = "");
     void SetModelInfo(unsigned int idx, std::string info);
@@ -444,10 +445,10 @@ public:
         return false;
     }
 
-    vector3d get_model_offset(int i)
+    vec3_t< float > get_model_offset(int i)
     {
         if (i >= (int)subobjects.size())
-            return vector3d(0, 0, 0);
+            return vec3_t< float >{ 0, 0, 0 };
         if (i < 0)
             return autocentering;
         return get_model_offset(subobjects[i].parent_sobj) + subobjects[i].offset;
@@ -473,12 +474,12 @@ public:
     float get_avg_dimintion()
     {
         float d[6];
-        d[0] = std::fabs(header.min_bounding.x);
-        d[1] = std::fabs(header.min_bounding.y);
-        d[2] = std::fabs(header.min_bounding.z);
-        d[3] = std::fabs(header.max_bounding.x);
-        d[4] = std::fabs(header.max_bounding.y);
-        d[5] = std::fabs(header.max_bounding.z);
+        d[0] = std::fabs(header.min_bounding[0]);
+        d[1] = std::fabs(header.min_bounding[1]);
+        d[2] = std::fabs(header.min_bounding[2]);
+        d[3] = std::fabs(header.max_bounding[0]);
+        d[4] = std::fabs(header.max_bounding[1]);
+        d[5] = std::fabs(header.max_bounding[2]);
 
         float avg = 0;
         for (int i = 0; i < 6; i++) {

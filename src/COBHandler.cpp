@@ -26,7 +26,7 @@ int
 COB_PolH::GetSize()
 {
     int size = sizeof(COB_Matrix) + sizeof(COB_Axis) + 4 + name.name.length();
-    size += (verts.size() * sizeof(vector3d)) +
+    size += (verts.size() * sizeof(vec3_t< float >)) +
             (uv_verts.size() * sizeof(UV_Vert));
     for (unsigned int i = 0; i < fhs.size(); i++) {
         size += 5 + (fhs[i].verts.size() * sizeof(Face_Vert));
@@ -143,7 +143,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
             }
         }
 
-        OutFile.write((const char *)&lights[i].RGB, sizeof(vector3d)); //12
+        OutFile.write((const char *)&lights[i].RGB, sizeof(vec3_t< float >)); //12
         OutFile.write((const char *)&lights[i].angle, sizeof(float)); //4
         OutFile.write((const char *)&lights[i].hotspot, sizeof(float)); //4
         OutFile.write((const char *)&lights[i].falloff, sizeof(short)); //2
@@ -153,7 +153,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     for (i = 0; i < polymodels.size(); i++) {
         polymodels[i].head.size = 8 + polymodels[i].name.name.length() +
                                   sizeof(COB_Axis) + sizeof(COB_Matrix);
-        polymodels[i].head.size += (4 + (sizeof(vector3d) *
+        polymodels[i].head.size += (4 + (sizeof(vec3_t< float >) *
                                          polymodels[i].verts.size()));
         polymodels[i].head.size += (4 + (sizeof(UV_Vert) *
                                          polymodels[i].uv_verts.size()));
@@ -183,7 +183,7 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
 
         write_to_stream(OutFile, (int)polymodels[i].verts.size());
         OutFile.write((const char *)&polymodels[i].verts.front(),
-                      sizeof(vector3d) * polymodels[i].verts.size());
+                      sizeof(vec3_t< float >) * polymodels[i].verts.size());
 
         write_to_stream(OutFile, (int)polymodels[i].uv_verts.size());
         OutFile.write((const char *)&polymodels[i].uv_verts.front(),
@@ -418,8 +418,8 @@ COB::BinParse_Light(COB_ChunkHeader Head, char *buffer)
         MyLight.shad_type = 0;
     }
 
-    memcpy(&MyLight.RGB, localptr, sizeof(vector3d));
-    localptr += sizeof(vector3d);
+    memcpy(&MyLight.RGB, localptr, sizeof(vec3_t< float >));
+    localptr += sizeof(vec3_t< float >);
 
     memcpy(&MyLight.angle, localptr, sizeof(float));
     localptr += sizeof(float);
@@ -534,8 +534,9 @@ COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
     polh.verts.resize(num_verticies);
 
     // woohoo blit the memory in one op :)
-    memcpy(&polh.verts.front(), localptr, (sizeof(vector3d) * num_verticies));
-    localptr += (sizeof(vector3d) * num_verticies);
+    memcpy(&polh.verts.front(), localptr,
+           (sizeof(vec3_t< float >) * num_verticies));
+    localptr += (sizeof(vec3_t< float >) * num_verticies);
     // End ----------- Poly Verts
 
     // Start ----------- UV Verts
@@ -856,31 +857,32 @@ COB::FindMatchingMatl(int ParentID, int MatNum)
 }
 
 //****************************************************************************************************************
-vector3d
-TranslateToWorld(vector3d point, COB_Matrix &matrix, COB_Axis &axis, float scaler)
+vec3_t< float >
+TranslateToWorld(vec3_t< float > point, COB_Matrix &matrix, COB_Axis &axis,
+                 float scaler)
 // PreCondition:	point contains a coordinate
 //					matrix contains the translation matrix
 //					scaler contains the scaling factor for COB to POF conversion
 // PostCondition:	returns the Standard OGL world coordinate [translation applied and axis switched]
 {
-    vector3d outvector, tempvec = point;
+    vec3_t< float > outvector, tempvec = point;
     std::ofstream Points;
     double x, y, z;
 
     // Local Axis to World Axis - i checked this work, if the local axis are not defined (tempvec == point) is true
     // ok these math is correct.. but it causes problems - in other words IT'S NOT NEEDED, here for REFERENCE
-    /*tempvec.x = (point.x * axis.XAxisDirection.x) +
-				(point.y * axis.YAxisDirection.x) +
-				(point.z * axis.ZAxisDirection.x) +
-				+ axis.center.x;
-	tempvec.y = (point.x * axis.XAxisDirection.y) +
-				(point.y * axis.YAxisDirection.y) +
-				(point.z * axis.ZAxisDirection.y) +
-				+ axis.center.y;
-	tempvec.z = (point.x * axis.XAxisDirection.z) +
-				(point.y * axis.YAxisDirection.z) +
-				(point.z * axis.ZAxisDirection.z) +
-				+ axis.center.y;*/
+    /*tempvec[0] = (point[0] * axis.XAxisDirection[0]) +
+				(point[1] * axis.YAxisDirection[0]) +
+				(point[2] * axis.ZAxisDirection[0]) +
+				+ axis.center[0];
+	tempvec[1] = (point[0] * axis.XAxisDirection[1]) +
+				(point[1] * axis.YAxisDirection[1]) +
+				(point[2] * axis.ZAxisDirection[1]) +
+				+ axis.center[1];
+	tempvec[2] = (point[0] * axis.XAxisDirection[2]) +
+				(point[1] * axis.YAxisDirection[2]) +
+				(point[2] * axis.ZAxisDirection[2]) +
+				+ axis.center[1];*/
 
     // a little matrix algebra here.. thank god for PreCalculus
     /*
@@ -889,23 +891,25 @@ TranslateToWorld(vector3d point, COB_Matrix &matrix, COB_Axis &axis, float scale
 	[z][R2-0 R2-1 R2-2 R2-3]
 	[1][0    0    0    1   ]
 	*/
-    x = (double(tempvec.x) * double(matrix.RowOne[0])) +
-        (double(tempvec.y) * double(matrix.RowOne[1])) +
-        (double(tempvec.z) * double(matrix.RowOne[2])) + double(matrix.RowOne[3]);
+    x = (double(tempvec[0]) * double(matrix.RowOne[0])) +
+        (double(tempvec[1]) * double(matrix.RowOne[1])) +
+        (double(tempvec[2]) * double(matrix.RowOne[2])) +
+        double(matrix.RowOne[3]);
 
-    y = (double(tempvec.x) * double(matrix.RowTwo[0])) +
-        (double(tempvec.y) * double(matrix.RowTwo[1])) +
-        (double(tempvec.z) * double(matrix.RowTwo[2])) + double(matrix.RowTwo[3]);
+    y = (double(tempvec[0]) * double(matrix.RowTwo[0])) +
+        (double(tempvec[1]) * double(matrix.RowTwo[1])) +
+        (double(tempvec[2]) * double(matrix.RowTwo[2])) +
+        double(matrix.RowTwo[3]);
 
-    z = (double(tempvec.x) * double(matrix.RowThree[0])) +
-        (double(tempvec.y) * double(matrix.RowThree[1])) +
-        (double(tempvec.z) * double(matrix.RowThree[2])) +
+    z = (double(tempvec[0]) * double(matrix.RowThree[0])) +
+        (double(tempvec[1]) * double(matrix.RowThree[1])) +
+        (double(tempvec[2]) * double(matrix.RowThree[2])) +
         double(matrix.RowThree[3]);
 
     //translate into FreeSpace 2 world coordinates and scale by scaler
-    outvector.x = float(y * double(scaler));
-    outvector.y = float(z * double(scaler));
-    outvector.z = float(x * double(scaler));
+    outvector[0] = float(y * double(scaler));
+    outvector[1] = float(z * double(scaler));
+    outvector[2] = float(x * double(scaler));
 
     return outvector;
 }

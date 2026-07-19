@@ -10,10 +10,10 @@
 
 #undef max
 
-vector3d
-POFTranslate(vector3d v)
+vec3_t< float >
+POFTranslate(vec3_t< float > v)
 {
-    v.x = -v.x;
+    v[0] = -v[0];
     return v;
 }
 
@@ -39,7 +39,7 @@ RebuildCleanPolygon(pcs_polygon &src)
     dst.texture_id = src.texture_id;
     dst.verts.resize(src.verts.size());
     dst.verts[0] = src.verts[0];
-    vector3d last_point = src.verts[0].point;
+    vec3_t< float > last_point = src.verts[0].point;
 
     for (unsigned int i = 1; i < src.verts.size(); i++) {
         if (i < src.verts.size() - 1) {
@@ -64,11 +64,13 @@ RebuildCleanPolygon(pcs_polygon &src)
 //****************************************************************************
 
 int
-PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
-              std::vector< pcs_polygon > &polygons,
-              std::unordered_map< vector3d, int > &norms,
-              std::unordered_map< vector3d, int > &verts, BSP_DefPoints &dpnts,
-              vector3d geo_center, int buffsize, int &error_flags)
+PackTreeInBSP(
+    bsp_tree_node *root, int offset, char *buffer,
+    std::vector< pcs_polygon > &polygons,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    BSP_DefPoints &dpnts, vec3_t< float > geo_center, int buffsize,
+    int &error_flags)
 {
     // ----------- error detection ---------------
     // abort if error detected
@@ -282,12 +284,12 @@ PackTreeInSLDC(bsp_tree_node *root, int offset, char *buffer, int bufsz)
 
         //write bbox
         memcpy((buffer + offset + size), (char *)&root->bound_min,
-               sizeof(vector3d));
-        size += sizeof(vector3d);
+               sizeof(vec3_t< float >));
+        size += sizeof(vec3_t< float >);
 
         memcpy((buffer + offset + size), (char *)&root->bound_max,
-               sizeof(vector3d));
-        size += sizeof(vector3d);
+               sizeof(vec3_t< float >));
+        size += sizeof(vec3_t< float >);
 
         // write polygon index list
         szt = root->poly_num.size();
@@ -324,12 +326,12 @@ PackTreeInSLDC(bsp_tree_node *root, int offset, char *buffer, int bufsz)
 
         //write bbox
         memcpy((buffer + offset + szt), (char *)&split.bound_min,
-               sizeof(vector3d));
-        szt += sizeof(vector3d);
+               sizeof(vec3_t< float >));
+        szt += sizeof(vec3_t< float >);
 
         memcpy((buffer + offset + szt), (char *)&split.bound_max,
-               sizeof(vector3d));
-        szt += sizeof(vector3d);
+               sizeof(vec3_t< float >));
+        szt += sizeof(vec3_t< float >);
 
         // write offsets
         memcpy((buffer + offset + szt), (char *)&split.front_offset, sizeof(int));
@@ -379,7 +381,8 @@ DebugPrintTree(bsp_tree_node *root, std::ostream &out)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 std::unique_ptr< bsp_tree_node >
-MakeTree(std::vector< pcs_polygon > &polygons, vector3d &Max, vector3d &Min)
+MakeTree(std::vector< pcs_polygon > &polygons, vec3_t< float > &Max,
+         vec3_t< float > &Min)
 {
     std::vector< int > polylist(polygons.size());
     for (unsigned int i = 0; i < polylist.size(); i++) {
@@ -388,8 +391,8 @@ MakeTree(std::vector< pcs_polygon > &polygons, vector3d &Max, vector3d &Min)
     MakeBound(Max, Min, polylist, polygons);
 
     // we want to give padding so as to not make the outermost bounding regions too tight
-    Max = Max + vector3d(0.1f, 0.1f, 0.1f);
-    Min = Min - vector3d(0.1f, 0.1f, 0.1f);
+    Max = Max + vec3_t< float >{ 0.1f, 0.1f, 0.1f };
+    Min = Min - vec3_t< float >{ 0.1f, 0.1f, 0.1f };
 
     if (polygons.empty()) {
         return std::unique_ptr< bsp_tree_node >((bsp_tree_node *)NULL);
@@ -445,8 +448,8 @@ GenerateTreeRecursion(std::vector< pcs_polygon > &polygons,
     }
     else {
         // we're a sortnorm
-        vector3d cmax = polygons[contained[0]].centeroid;
-        vector3d cmin = polygons[contained[0]].centeroid;
+        vec3_t< float > cmax = polygons[contained[0]].centeroid;
+        vec3_t< float > cmin = polygons[contained[0]].centeroid;
         for (std::vector< int >::iterator it = contained.begin() + 1;
              it < contained.end(); ++it) {
             ExpandBoundingBoxes(cmax, cmin, polygons[*it].centeroid);
@@ -470,26 +473,27 @@ GenerateTreeRecursion(std::vector< pcs_polygon > &polygons,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
-Bisect(const vector3d &cmax, const vector3d &cmin, vector3d &p_point,
-       vector3d &p_norm, const std::vector< pcs_polygon > &polygons,
-       std::vector< int > &contained, std::vector< int > &front,
-       std::vector< int > &back, vector3d *centera, vector3d *centerb)
+Bisect(const vec3_t< float > &cmax, const vec3_t< float > &cmin,
+       vec3_t< float > &p_point, vec3_t< float > &p_norm,
+       const std::vector< pcs_polygon > &polygons, std::vector< int > &contained,
+       std::vector< int > &front, std::vector< int > &back,
+       vec3_t< float > *centera, vec3_t< float > *centerb)
 {
     float x, y, z;
-    vector3d difference;
+    vec3_t< float > difference;
     if (centera == NULL || centerb == NULL) {
-        x = std::fabs(cmax.x - cmin.x);
-        y = std::fabs(cmax.y - cmin.y);
-        z = std::fabs(cmax.z - cmin.z);
+        x = std::fabs(cmax[0] - cmin[0]);
+        y = std::fabs(cmax[1] - cmin[1]);
+        z = std::fabs(cmax[2] - cmin[2]);
 
-        difference = vector3d(x, y, z);
+        difference = vec3_t< float >{ x, y, z };
         difference = difference / 2;
         p_point = cmin + (difference);
     }
     else {
-        x = std::fabs(centera->x - centerb->x);
-        y = std::fabs(centera->y - centerb->y);
-        z = std::fabs(centera->z - centerb->z);
+        x = std::fabs((*centera)[0] - (*centerb)[0]);
+        y = std::fabs((*centera)[1] - (*centerb)[1]);
+        z = std::fabs((*centera)[2] - (*centerb)[2]);
 
         difference = *centera + *centerb;
         p_point = difference / 2;
@@ -577,24 +581,27 @@ Euclidian: AX0, BY0, CZ0 + D = 0
   */
 
 float
-FindIntersection(vector3d &intersect, vector3d p1, vector3d p2,
-                 vector3d plane_point, vector3d plane_normal)
+FindIntersection(vec3_t< float > &intersect, vec3_t< float > p1,
+                 vec3_t< float > p2, vec3_t< float > plane_point,
+                 vec3_t< float > plane_normal)
 {
-    float den = plane_normal.x * (p1.x - p2.x) + plane_normal.y * (p1.y - p2.y) +
-                plane_normal.z * (p1.z - p2.z);
+    float den = plane_normal[0] * (p1[0] - p2[0]) +
+                plane_normal[1] * (p1[1] - p2[1]) +
+                plane_normal[2] * (p1[2] - p2[2]);
     if (den == 0)
         return 0.0; // perpendicular to the normal
-    float d = -(plane_point.x * plane_normal.x + plane_point.y * plane_normal.y +
-                plane_point.z * plane_normal.z);
-    float num = plane_normal.x * p1.x + plane_normal.y * p1.y +
-                plane_normal.z * p1.z + d;
+    float d = -(plane_point[0] * plane_normal[0] +
+                plane_point[1] * plane_normal[1] +
+                plane_point[2] * plane_normal[2]);
+    float num = plane_normal[0] * p1[0] + plane_normal[1] * p1[1] +
+                plane_normal[2] * p1[2] + d;
 
-    vector3d temp(p2 - p1);
+    vec3_t< float > temp(p2 - p1);
     temp = temp * (num / den);
     intersect = p1 + temp;
 
     //colinear check
-    //vector3d tempa = MakeUnitVector(p2-p1), tempb = MakeUnitVector(intersect-p1);
+    //vec3_t<float> tempa = MakeUnitVector(p2-p1), tempb = MakeUnitVector(intersect-p1);
     return (num / den);
 }
 
@@ -617,7 +624,7 @@ AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point)
 
 void
 SplitPolygon(std::vector< pcs_polygon > &polygons, int polynum,
-             vector3d plane_point, vector3d plane_normal,
+             vec3_t< float > plane_point, vec3_t< float > plane_normal,
              std::vector< pcs_polygon > &newpolys)
 {
     std::vector< pcs_polygon > splitpolys(2); // 0 = front vert, 1 = back vert
@@ -715,22 +722,25 @@ SplitPolygon(std::vector< pcs_polygon > &polygons, int polynum,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 float
-DistanceToPlane(vector3d point, vector3d plane_point, vector3d plane_normal)
+DistanceToPlane(vec3_t< float > point, vec3_t< float > plane_point,
+                vec3_t< float > plane_normal)
 {
-    float d = -(plane_point.x * plane_normal.x + plane_point.y * plane_normal.y +
-                plane_point.z * plane_normal.z);
+    float d = -(plane_point[0] * plane_normal[0] +
+                plane_point[1] * plane_normal[1] +
+                plane_point[2] * plane_normal[2]);
 
-    return (point.x * plane_normal.x + point.y * plane_normal.y +
-            point.z * plane_normal.z + d) /
-           sqrt(plane_normal.x * plane_normal.x +
-                plane_normal.y * plane_normal.y +
-                plane_normal.z * plane_normal.z);
+    return (point[0] * plane_normal[0] + point[1] * plane_normal[1] +
+            point[2] * plane_normal[2] + d) /
+           sqrt(plane_normal[0] * plane_normal[0] +
+                plane_normal[1] * plane_normal[1] +
+                plane_normal[2] * plane_normal[2]);
 }
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
-InFrontofPlane(vector3d point, vector3d plane_point, vector3d plane_normal)
+InFrontofPlane(vec3_t< float > point, vec3_t< float > plane_point,
+               vec3_t< float > plane_normal)
 {
     return DistanceToPlane(point, plane_point, plane_normal) >= 0;
 }
@@ -738,7 +748,8 @@ InFrontofPlane(vector3d point, vector3d plane_point, vector3d plane_normal)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
-Intersects(pcs_polygon &polygon, vector3d plane_point, vector3d plane_normal)
+Intersects(pcs_polygon &polygon, vec3_t< float > plane_point,
+           vec3_t< float > plane_normal)
 {
     if (polygon.verts.size() < 3)
         return false; // um.. this is a line not a polygon
@@ -761,8 +772,8 @@ Intersects(pcs_polygon &polygon, vector3d plane_point, vector3d plane_normal)
 
 // Please only call this on triangulated meshes.. that makes the rest of my coding easier
 void
-SplitIntersecting(std::vector< pcs_polygon > &polygons, vector3d plane_point,
-                  vector3d plane_normal)
+SplitIntersecting(std::vector< pcs_polygon > &polygons,
+                  vec3_t< float > plane_point, vec3_t< float > plane_normal)
 {
     std::vector< pcs_polygon > newpolys;
     unsigned int i;
@@ -782,10 +793,10 @@ SplitIntersecting(std::vector< pcs_polygon > &polygons, vector3d plane_point,
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-vector3d
+vec3_t< float >
 PolygonCenterFallback(pcs_polygon &polygon)
 {
-    vector3d empty;
+    vec3_t< float > empty;
 
     for (unsigned int i = 0; i < polygon.verts.size(); i++) {
         empty += polygon.verts[i].point;
@@ -797,18 +808,18 @@ PolygonCenterFallback(pcs_polygon &polygon)
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-vector3d
+vec3_t< float >
 PolygonCenter(pcs_polygon &polygon)
 {
     float TotalArea = 0, triarea;
-    vector3d Centroid, midpoint;
+    vec3_t< float > Centroid, midpoint;
 
     for (unsigned int i = 0; i < polygon.verts.size() - 2; i++) {
         midpoint = polygon.verts[i].point + polygon.verts[i + 1].point +
                    polygon.verts[i + 2].point;
         midpoint = midpoint / 3;
 
-        // Area of Triangle defined by P1, P2, P3 = vector3d(crossProduct(p2-p1, p3-p1)).magnitude()/2
+        // Area of Triangle defined by P1, P2, P3 = vec3_t<float>{crossProduct(p2-p1, p3-p1)}.magnitude()/2
 
         triarea = Magnitude(CrossProduct(
             polygon.verts[i + 1].point - polygon.verts[i].point,
@@ -830,14 +841,15 @@ PolygonCenter(pcs_polygon &polygon)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-BoundPolygon(vector3d &Max, vector3d &Min, int polygon,
+BoundPolygon(vec3_t< float > &Max, vec3_t< float > &Min, int polygon,
              std::vector< pcs_polygon > &polygons)
 {
     if (polygon < 0 || (unsigned)polygon > polygons.size() ||
         polygons[polygon].verts.size() < 1)
         return;
     Min = Max = polygons[polygon].verts[0].point;
-    vector3d minbuf(-0.01f, -0.01f, -0.01f), maxbuf(0.01f, 0.01f, 0.01f);
+    vec3_t< float > minbuf{ -0.01f, -0.01f, -0.01f };
+    vec3_t< float > maxbuf{ 0.01f, 0.01f, 0.01f };
     for (unsigned int i = 1; i < polygons[polygon].verts.size(); i++) {
         ExpandBoundingBoxes(Max, Min, polygons[polygon].verts[i].point);
     }
@@ -850,15 +862,16 @@ BoundPolygon(vector3d &Max, vector3d &Min, int polygon,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-MakeBound(vector3d &Max, vector3d &Min, std::vector< int > &polylist,
-          std::vector< pcs_polygon > &polygons)
+MakeBound(vec3_t< float > &Max, vec3_t< float > &Min,
+          std::vector< int > &polylist, std::vector< pcs_polygon > &polygons)
 {
     if (polylist.size() < 1 || polygons.size() < 1)
         return;
 
     BoundPolygon(Max, Min, polylist[0], polygons);
-    vector3d pmin, pmax, minbuf(-0.01f, -0.01f, -0.01f),
-        maxbuf(0.01f, 0.01f, 0.01f);
+    vec3_t< float > pmin, pmax;
+    vec3_t< float > minbuf{ -0.01f, -0.01f, -0.01f };
+    vec3_t< float > maxbuf{ 0.01f, 0.01f, 0.01f };
     for (unsigned int i = 1; i < polylist.size(); i++) {
         BoundPolygon(pmax, pmin, polylist[i], polygons);
         ExpandBoundingBoxes(Max, Min, pmax);
@@ -902,9 +915,11 @@ MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-MakeFlatPoly(BSP_FlatPoly &dst, pcs_polygon &src,
-             std::unordered_map< vector3d, int > &norms,
-             std::unordered_map< vector3d, int > &verts, BSP_DefPoints &dpnts)
+MakeFlatPoly(
+    BSP_FlatPoly &dst, pcs_polygon &src,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    BSP_DefPoints &dpnts)
 {
     dst.head.id = 2;
     dst.normal = src.norm;
@@ -913,7 +928,7 @@ MakeFlatPoly(BSP_FlatPoly &dst, pcs_polygon &src,
     dst.red = 0xFF;
 
     dst.verts.resize(dst.nverts);
-    std::vector< vector3d > vertices;
+    std::vector< vec3_t< float > > vertices;
     vertices.reserve(dst.nverts);
 
     for (unsigned int i = 0; i < (unsigned)dst.nverts; i++) {
@@ -934,15 +949,17 @@ MakeFlatPoly(BSP_FlatPoly &dst, pcs_polygon &src,
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-MakeTmapPoly(BSP_TmapPoly &dst, pcs_polygon &src,
-             std::unordered_map< vector3d, int > &norms,
-             std::unordered_map< vector3d, int > &verts, BSP_DefPoints &dpnts)
+MakeTmapPoly(
+    BSP_TmapPoly &dst, pcs_polygon &src,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &norms,
+    std::unordered_map< vec3_t< float >, int, vec3_hash_t< float > > &verts,
+    BSP_DefPoints &dpnts)
 {
     dst.head.id = 3;
     dst.normal = src.norm;
     dst.nverts = src.verts.size();
     dst.tmap_num = src.texture_id;
-    std::vector< vector3d > vertices;
+    std::vector< vec3_t< float > > vertices;
     vertices.reserve(dst.nverts);
 
     dst.verts.resize(dst.nverts);
@@ -1021,7 +1038,7 @@ TranslateFPoly(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
-    vector3d point, norm;
+    vec3_t< float > point, norm;
     pcs_polygon temp_poly;
 
     BSP_FlatPoly fpoly;
@@ -1061,7 +1078,7 @@ TranslateTPoly(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
-    vector3d point, norm;
+    vec3_t< float > point, norm;
 
     BSP_TmapPoly tpoly;
     pcs_polygon temp_poly;
@@ -1138,7 +1155,7 @@ InterpretSortNorm(unsigned int offset, unsigned char *data, BSP_DefPoints &point
 
 //#define __BSP_DEBUG_DRAWNORMS_
 void
-RenderBSP(unsigned int offset, unsigned char *data, vector3d obj_center)
+RenderBSP(unsigned int offset, unsigned char *data, vec3_t< float > obj_center)
 {
     BSP_BlockHeader blkhdr;
     unsigned char *curpos = data + offset;
@@ -1179,7 +1196,8 @@ RenderBSP(unsigned int offset, unsigned char *data, vector3d obj_center)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-RenderUntextured(unsigned int offset, unsigned char *data, vector3d obj_center)
+RenderUntextured(unsigned int offset, unsigned char *data,
+                 vec3_t< float > obj_center)
 {
     BSP_BlockHeader blkhdr;
     unsigned char *curpos = data + offset;
@@ -1191,8 +1209,8 @@ RenderUntextured(unsigned int offset, unsigned char *data, vector3d obj_center)
 
     // just rendering a point a line along the norm for now - just need center and normal
     glColor3f(0.5, 0.5, 1.0);
-    vector3d point = POFTranslate(fpoly.center);
-    vector3d norm = point + (POFTranslate(fpoly.normal) * 5);
+    vec3_t< float > point = POFTranslate(fpoly.center);
+    vec3_t< float > norm = point + (POFTranslate(fpoly.normal) * 5);
 
     glBegin(GL_POINTS);
     glVertex3fv((float *)&point);
@@ -1211,7 +1229,8 @@ RenderUntextured(unsigned int offset, unsigned char *data, vector3d obj_center)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-RenderTextured(unsigned int offset, unsigned char *data, vector3d obj_center)
+RenderTextured(unsigned int offset, unsigned char *data,
+               vec3_t< float > obj_center)
 {
     BSP_BlockHeader blkhdr;
     unsigned char *curpos = data + offset;
@@ -1224,8 +1243,8 @@ RenderTextured(unsigned int offset, unsigned char *data, vector3d obj_center)
     // just rendering a point a line along the norm for now - just need center and normal
 
     glColor3f(0.5, 0.5, 1.0);
-    vector3d point = POFTranslate(tpoly.center);
-    vector3d norm = point + (POFTranslate(tpoly.normal) * 5);
+    vec3_t< float > point = POFTranslate(tpoly.center);
+    vec3_t< float > norm = point + (POFTranslate(tpoly.normal) * 5);
 
     glBegin(GL_POINTS);
     glVertex3fv((float *)&point);
@@ -1244,7 +1263,8 @@ RenderTextured(unsigned int offset, unsigned char *data, vector3d obj_center)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-RenderSortnorm(unsigned int offset, unsigned char *data, vector3d obj_center)
+RenderSortnorm(unsigned int offset, unsigned char *data,
+               vec3_t< float > obj_center)
 {
     BSP_BlockHeader blkhdr;
     BSP_SortNorm snorm;
@@ -1286,7 +1306,7 @@ RenderSortnorm(unsigned int offset, unsigned char *data, vector3d obj_center)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-RenderBBox(unsigned int offset, unsigned char *data, vector3d obj_center)
+RenderBBox(unsigned int offset, unsigned char *data, vec3_t< float > obj_center)
 {
     BSP_BlockHeader blkhdr;
     BSP_BoundBox bbox;
@@ -1308,18 +1328,18 @@ RenderBBox(unsigned int offset, unsigned char *data, vector3d obj_center)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-OpenGL_RenderBox(vector3d min, vector3d max)
+OpenGL_RenderBox(vec3_t< float > min, vec3_t< float > max)
 {
-    vector3d points[8];
+    vec3_t< float > points[8];
 
-    points[0] = vector3d(max.x, max.y, max.z);
-    points[1] = vector3d(max.x, max.y, min.z);
-    points[2] = vector3d(min.x, max.y, min.z);
-    points[3] = vector3d(min.x, max.y, max.z);
-    points[4] = vector3d(max.x, min.y, max.z);
-    points[5] = vector3d(max.x, min.y, min.z);
-    points[6] = vector3d(min.x, min.y, min.z);
-    points[7] = vector3d(min.x, min.y, max.z);
+    points[0] = vec3_t< float >{ max[0], max[1], max[2] };
+    points[1] = vec3_t< float >{ max[0], max[1], min[2] };
+    points[2] = vec3_t< float >{ min[0], max[1], min[2] };
+    points[3] = vec3_t< float >{ min[0], max[1], max[2] };
+    points[4] = vec3_t< float >{ max[0], min[1], max[2] };
+    points[5] = vec3_t< float >{ max[0], min[1], min[2] };
+    points[6] = vec3_t< float >{ min[0], min[1], min[2] };
+    points[7] = vec3_t< float >{ min[0], min[1], max[2] };
 
     int polygons[6][4] = { { 3, 0, 4, 7 }, { 0, 1, 5, 4 }, { 0, 1, 2, 3 },
                            { 4, 5, 6, 7 }, { 1, 2, 6, 5 }, { 2, 3, 7, 6 } };
