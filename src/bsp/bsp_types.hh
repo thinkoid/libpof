@@ -1,8 +1,5 @@
-//****************************************************************************
-// BSPDataStructs.h
-// Author: Derek Meek [using Descent Developer Network reference materials]
+// -*- mode: c++; -*-
 // Structures for the BSP Data
-//****************************************************************************
 
 #include "geometry/vec3d.hh"
 #include <memory.h>
@@ -18,13 +15,11 @@ struct BSP_BlockHeader
     //0 - EOF, 1 - DEFPOINTS, 2 - FLATPOLY, 3 - IMAPPOLY, 4- SORTNORM, 5- BOUNDBOX
     int size; //number of bytes in this structure instance - dynamic
 
-    //---------------------------------------
     int Read(char *buffer);
     int Write(char *buffer);
     int MySize() { return 8; }
 };
 
-//********************************************************************************************************************
 
 struct vertdata
 {
@@ -47,7 +42,6 @@ struct BSP_DefPoints // 1 - Defines Verticies
 
     std::vector< geom::vec3_t< float > > normals;
 
-    //---------------------------------------
     BSP_DefPoints()
     {
         head.id = 0;
@@ -61,14 +55,12 @@ struct BSP_DefPoints // 1 - Defines Verticies
     int MySize();
 };
 
-//********************************************************************************************************************
 
 struct Flat_vertex
 {
     unsigned short vertnum; //these are indecies into the vertex arrays
     unsigned short normnum;
 
-    //---------------------------------------
     int Read(char *buffer);
     int Write(char *buffer);
     int MySize() { return 4; }
@@ -87,7 +79,6 @@ struct BSP_FlatPoly //2 - FLATPOLY - Flat (non-textured) polygon
     byte pad; //1		|44
     std::vector< Flat_vertex > verts;
 
-    //---------------------------------------
     int Read(char *buffer, BSP_BlockHeader hdr);
     int Write(char *buffer);
     int MySize() { return 44 + (4 * nverts); }
@@ -96,7 +87,6 @@ struct BSP_FlatPoly //2 - FLATPOLY - Flat (non-textured) polygon
     geom::vec3_t< float > MyCenter(std::vector< geom::vec3_t< float > > Verts);
 };
 
-//********************************************************************************************************************
 struct Tmap_vertex
 {
     unsigned short vertnum; //these are indecies into the vertex arrays
@@ -104,7 +94,6 @@ struct Tmap_vertex
     float u;
     float v;
 
-    //---------------------------------------
     int Read(char *buffer);
     int Write(char *buffer);
     int MySize() { return 12; }
@@ -120,7 +109,6 @@ struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
     int tmap_num; //4		|44		|40
     std::vector< Tmap_vertex > verts; //12 * nverts
 
-    //---------------------------------------
     int Read(char *buffer, BSP_BlockHeader hdr);
     int Write(char *buffer);
     int MySize() { return ((12 * nverts) + 44); }
@@ -129,7 +117,6 @@ struct BSP_TmapPoly //3 - TMAPPOLY - Textured polygons
     geom::vec3_t< float > MyCenter(std::vector< geom::vec3_t< float > > Verts);
 };
 
-//********************************************************************************************************************
 
 struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model recursively
 {
@@ -147,7 +134,6 @@ struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model r
     geom::vec3_t< float >
         max_bounding_box_point{}; //12	|80 of all polys under here
 
-    //---------------------------------------
     BSP_SortNorm()
         : reserved(0)
         , front_offset(0)
@@ -161,14 +147,12 @@ struct BSP_SortNorm //4 - SORTNORM - Sortnorms are planes that split the model r
     int MySize() { return 80; }
 };
 
-//********************************************************************************************************************
 struct BSP_BoundBox //5 - BOUNDBOX - Bounding boxes are used to speed up lighting and collision calculations.
 {
     BSP_BlockHeader head; //8	|8
     geom::vec3_t< float > min_point{}; //12	|20
     geom::vec3_t< float > max_point{}; //12	|32
 
-    //---------------------------------------
     int Read(char *buffer, BSP_BlockHeader hdr);
     int Write(char *buffer);
     int MySize() { return 32; }

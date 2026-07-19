@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #pragma once
 
 #include <wx/wx.h>

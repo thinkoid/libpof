@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "app/pcs2_cids.hh"
 #include "ui/text_ctrl.hh"
 

@@ -1,7 +1,5 @@
-//****************************************************************************
-//	pcs_pmf_cob.cpp
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format: COB Save/Load
-//****************************************************************************
 
 #include "model/pcs_file.hh"
 #include "cob/cob_handler.hh"
@@ -110,9 +108,7 @@ FindContainingPolygons(pcs_sobj &obj, geom::vec3_t< float > &point, int exclude)
     }
     return containers;
 }
-//****************************************************************************
 // Caligari Object Binary (COB) Loader
-//****************************************************************************
 
 // 0 on success
 // -1 on NO GROUPS
@@ -902,9 +898,7 @@ PCS_Model::LoadFromCOB(std::string filename, AsyncProgress *progress,
     return 0;
 }
 
-//****************************************************************************
 // Caligari Object Binary (COB) Saver
-//****************************************************************************
 
 void
 MakeStandardAxis(COB_Axis &local_Axis)

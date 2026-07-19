@@ -1,14 +1,4 @@
-/***************************************************************************
-   AsyncProgress.h  -  Asynchronus Progress Information passing interface
-                             -------------------
-
-    begin                : Nov 10, 2008
-    copyright            : (C) 2008 by Derek Meek
-    email                : kazan@cs.iastate.edu
-
-	Author(s)			 : Derek Meek
- ***************************************************************************/
-
+// -*- mode: c++; -*-
 // define this to enable the wxwidgets derived class of AsyncProgress
 #define ASYNCPROG_HAVE_WX_WIDGETS
 
@@ -114,9 +104,7 @@ private:
     virtual void real_Finish() = 0;
 };
 
-//*********************************************************************************************
 // wxWidgets deriviative - sends events to the monitoring event handler
-//*********************************************************************************************
 
 #if defined(ASYNCPROG_HAVE_WX_WIDGETS)
 
@@ -148,7 +136,6 @@ public:
     wxEvent *Clone() const { return new wxAsyncProgressStartEvt(*this); }
 };
 
-// --------------------------------------------------------------------------------------------
 
 class wxAsyncProgressEndEvt : public wxCommandEvent
 {
@@ -183,7 +170,6 @@ private:
     std::string msg;
 };
 
-// --------------------------------------------------------------------------------------------
 
 class wxAsyncProgressUpdateEvt : public wxCommandEvent
 {
@@ -222,7 +208,6 @@ private:
     std::string msg;
 };
 
-// --------------------------------------------------------------------------------------------
 // macros and typedefs
 typedef void (wxEvtHandler::*wxAsyncProgressStartEvtFunction)(
     wxAsyncProgressStartEvt &);
@@ -242,7 +227,6 @@ typedef void (wxEvtHandler::*wxAsyncProgressStartEvtFunction)(
                               wxAsyncProgressStartEvtHandler(fn),                \
                               (wxObject *)NULL),
 
-// --------------------------------------------------------------------------------------------
 typedef void (wxEvtHandler::*wxAsyncProgressEndEvtFunction)(
     wxAsyncProgressEndEvt &);
 
@@ -262,7 +246,6 @@ typedef void (wxEvtHandler::*wxAsyncProgressEndEvtFunction)(
                               wxAsyncProgressEndEvtHandler(fn),                  \
                               (wxObject *)NULL),
 
-// --------------------------------------------------------------------------------------------
 typedef void (wxEvtHandler::*wxAsyncProgressUpdateEvtFunction)(
     wxAsyncProgressUpdateEvt &);
 

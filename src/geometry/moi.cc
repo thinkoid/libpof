@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "geometry/moi.hh"
 #include <cmath>
 #include <vector>

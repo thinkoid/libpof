@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "geometry/transform.hh"
 
 #include <cassert>

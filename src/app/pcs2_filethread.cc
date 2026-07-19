@@ -1,8 +1,6 @@
-//****************************************************************************
-//	pcs2_filethread.cpp
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2
 //
-//****************************************************************************
 
 #include "app/pcs2_filethread.hh"
 #include "app/pcs2.hh"
@@ -125,7 +123,6 @@ wxPCS2SaveThread::Entry()
     return NULL;
 }
 
-//********************************************************************
 
 wxPCS2OpenThread::wxPCS2OpenThread(PCS_Model *ship, std::string filename,
                                    AsyncProgress *_progress, bool _owns_progress)

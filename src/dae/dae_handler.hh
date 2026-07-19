@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include <pugixml.hpp>
 
 #include <map>

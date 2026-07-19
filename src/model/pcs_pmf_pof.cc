@@ -1,7 +1,5 @@
-//****************************************************************************
-//	pcs_pmf_pof.cpp
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format: Load/Save function to POF
-//****************************************************************************
 
 #include <fstream>
 #include <cfloat>
@@ -15,9 +13,7 @@
 
 #include "app/pcs2.hh"
 
-//****************************************************************************
 // Parallax Object File (POF) Saver
-//****************************************************************************
 
 int
 PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
@@ -446,9 +442,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     return 0;
 }
 
-//****************************************************************************
 // Parallax Object File (POF) Loader
-//****************************************************************************
 
 int
 PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
@@ -859,9 +853,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     return 0;
 }
 
-//****************************************************************************
 // Parallax Object File (POF) Conversion Auxiliery Functions
-//****************************************************************************
 
 bool
 Neighbor(pcs_shield_triangle &face1, pcs_shield_triangle &face2)

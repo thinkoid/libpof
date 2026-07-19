@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include <memory>
 #include "geometry/transform.hh"
 #include <pugixml.hpp>

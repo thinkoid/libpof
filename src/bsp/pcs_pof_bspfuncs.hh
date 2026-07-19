@@ -1,7 +1,4 @@
-//****************************************************************************
-//	pcs_pof_bspfuncs.h
-//****************************************************************************
-
+// -*- mode: c++; -*-
 #pragma once
 
 #include <memory>
@@ -26,9 +23,7 @@ bool Neighbor(pcs_shield_triangle &face1, pcs_shield_triangle &face2);
 
 pcs_polygon RebuildCleanPolygon(pcs_polygon &src);
 
-//-----------------------------------------------
 // mesh and math functions
-//-----------------------------------------------
 void TriangulateMesh(std::vector< pcs_polygon > &polygons);
 void SplitPolygon(std::vector< pcs_polygon > &polygons, int polynum,
                   geom::vec3_t< float > plane_point,
@@ -48,9 +43,7 @@ bool InFrontofPlane(geom::vec3_t< float > point,
                     geom::vec3_t< float > plane_point,
                     geom::vec3_t< float > plane_normal);
 
-//-----------------------------------------------
 // code for writing a BSP from PMF -- new style
-//-----------------------------------------------
 
 enum node_type { SPLIT, POLY, INVALID };
 
@@ -82,9 +75,7 @@ struct bsp_tree_node
     bool counted;
 };
 
-//-----------------------------------------------
 // interfacable functions for generating the BSP tree/SLDC tree
-//-----------------------------------------------
 
 //shared
 std::unique_ptr< bsp_tree_node > MakeTree(std::vector< pcs_polygon > &polygons,
@@ -126,9 +117,7 @@ int PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
 int CalcSLDCTreeSize(bsp_tree_node *root);
 int PackTreeInSLDC(bsp_tree_node *root, int offset, char *buffer, int bufsz);
 
-//-----------------------------------------------
 // aux functions for generating the BSP tree
-//-----------------------------------------------
 std::unique_ptr< bsp_tree_node >
 GenerateTreeRecursion(std::vector< pcs_polygon > &polygons, std::vector< int > &);
 
@@ -147,9 +136,7 @@ void MakeBound(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min,
 
 void AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point);
 
-//-----------------------------------------------
 // functions for writing a BSP from PMF -- old style
-//-----------------------------------------------
 
 void MakeTmapPoly(BSP_TmapPoly &dst, pcs_polygon &src,
                   std::unordered_map< geom::vec3_t< float >, int,
@@ -165,9 +152,7 @@ void MakeFlatPoly(BSP_FlatPoly &dst, pcs_polygon &src,
                   BSP_DefPoints &dpnts);
 void MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist);
 
-//-----------------------------------------------
 // functions for reading a BSP into PMF
-//-----------------------------------------------
 
 void BSPTransPMF(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
                  std::vector< pcs_polygon > &polygons, unsigned int &upolys);
@@ -185,9 +170,7 @@ void InterpretSortNorm(unsigned int offset, unsigned char *data,
                        std::vector< pcs_polygon > &polygons,
                        unsigned int &upolys);
 
-//-----------------------------------------------
 // functions for rendering a BSP's sortnorms and BBoxes
-//-----------------------------------------------
 void RenderBSP(unsigned int offset, unsigned char *data,
                geom::vec3_t< float > obj_center);
 void RenderSortnorm(unsigned int offset, unsigned char *data,

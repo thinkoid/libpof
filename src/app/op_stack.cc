@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "app/pcs2.hh"
 #include "app/op_stack.hh"
 

@@ -1,8 +1,6 @@
-//****************************************************************************
-//	wxGL_PMFCanvas.cpp
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2 Renderer
 //
-//****************************************************************************
 
 #include "ui/gl_pmf_canvas.hh"
 #include "app/pcs2_cids.hh"
@@ -18,9 +16,7 @@
 
 DEFINE_EVENT_TYPE(OMNIPOINT_RAY_PICKED)
 
-//*******************************************************************************
 // wxGL_PMFCanvas Implementation
-//*******************************************************************************
 
 wxGL_PMFCanvas::wxGL_PMFCanvas(wxWindow *parent, main_panel *main, int id,
                                wxPoint pos, wxSize sz, PCS_Model &ship,
@@ -299,14 +295,12 @@ wxGL_PMFCanvas::Render()
     //rotation = geom::vec3_t<float>{33,-66,0};
     if (model.GetSOBJCount()) {
         radius = model.GetMaxRadius();
-        // --------------------------------------------------------
         glTranslatef(position[0], position[1], position[2]);
         // translate by autocentering point
         geom::vec3_t< float > acen = model.GetAutoCenter();
         //glRotatef(GlobalRotation[2], 0, 0, 1);
         glTranslatef(acen[0], acen[1], acen[2]);
 
-        // --------------------------------------------------------
         // Setup Lighting
         glEnable(GL_LIGHTING);
         GLfloat ambientLight[4];

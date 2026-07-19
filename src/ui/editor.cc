@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 //cpp for defineing things that were declaired in any of the headers
 
 #include "ui/chunk_editors.hh"

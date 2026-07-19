@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "ui/color_options_dlg.hh"
 #include <wx/colordlg.h>
 #include <wx/config.h>

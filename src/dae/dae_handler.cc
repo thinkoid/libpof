@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "dae/dae_handler.hh"
 #include "model/pcs_file.hh"
 #include "bsp/bsp_handler.hh"

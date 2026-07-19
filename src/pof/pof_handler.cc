@@ -1,8 +1,5 @@
-//****************************************************************************
-// POFHandler.cpp
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // Implentation of the POF Handler Functions
-//****************************************************************************
 
 #include <strings.h>
 
@@ -47,7 +44,6 @@ void write_to_file(std::ostream &out, const uint64_t &value);
 template<>
 void write_to_file(std::ostream &out, const int64_t &value);
 
-//**********************************************************************************************************************
 
 void
 POF::SLDC_SetTree(const std::vector< char > &sldc_tree)
@@ -63,7 +59,6 @@ POF::SLDC_SetTree(std::vector< char > &&sldc_tree)
     shield_collision.tree_data.swap(sldc_tree);
 }
 
-//**********************************************************************************************************************
 // non member functions
 /*std::string APStoString(std::string aps)
 {
@@ -90,7 +85,6 @@ std::string StringToAPS(std::string &str)
 
 }*/
 
-//**********************************************************************************************************************
 // Misc
 void
 POF::StatsToFile(std::ofstream &outfile)
@@ -196,7 +190,6 @@ POF::StatsToFile(std::ofstream &outfile)
     }
 }
 
-//**********************************************************************************************************************
 // File IO Functions
 
 std::string
@@ -219,7 +212,6 @@ Parse_BPOFstring(char *&localptr)
     return retval;
 }
 
-//****************************************************************************************************************
 
 void
 POF::Parse_Memory_PNT(int mode, char *buffer)
@@ -247,7 +239,6 @@ POF::Parse_Memory_PNT(int mode, char *buffer)
     }
 }
 
-//-----------------------------------------------------------------
 
 void
 POF::Parse_Memory_T(int mode, char *buffer)
@@ -290,7 +281,6 @@ POF::Parse_Memory_T(int mode, char *buffer)
     }
 }
 
-//-----------------------------------------------------------------
 
 void
 POF::Parse_Memory_OBJ2(char *buffer)
@@ -369,7 +359,6 @@ POF::Parse_Memory_OBJ2(char *buffer)
     objects.push_back(temp);
 }
 
-//-----------------------------------------------------------------
 
 void
 POF::Parse_Memory_DOCK(char *buffer)
@@ -422,7 +411,6 @@ POF::Parse_Memory_DOCK(char *buffer)
     }
 }
 
-//-----------------------------------------------------------------
 
 void
 POF::Parse_Memory_GLOW(char *buffer)
@@ -490,7 +478,6 @@ POF::Parse_Memory_GLOW(char *buffer)
     }
 }
 
-//-----------------------------------------------------------------
 
 void
 POF::Parse_Memory_FUEL(char *buffer)
@@ -538,7 +525,6 @@ POF::Parse_Memory_FUEL(char *buffer)
     }
 }
 
-//-----------------------------------------------------------------
 
 void
 POF::Parse_Memory_SHLD(char *buffer)
@@ -568,7 +554,6 @@ POF::Parse_Memory_SHLD(char *buffer)
     }
 }
 
-//-----------------------------------------------------------------
 
 void
 POF::Parse_Memory_EYE(char *buffer)
@@ -587,7 +572,6 @@ POF::Parse_Memory_EYE(char *buffer)
     }
 }
 
-//-----------------------------------------------------------------
 
 void
 POF::Parse_Memory_ACEN(char *buffer)
@@ -1597,7 +1581,6 @@ POF::ClearAllData()
     shield_collision = SLDC();
 }
 
-//**********************************************************************************************************************
 // These are the actual workhorse functions that will be aliased by the GPNT_ and MPNT_ functions
 // Mode 0 = Gun, 1 = missile
 
@@ -1611,7 +1594,6 @@ POF::PNT_Alias(int mode) //hehe
     return &gunpoints;
 }
 
-//------------------------------------------
 
 void
 POF::PNT_AddSlot(int mode)
@@ -1619,7 +1601,6 @@ POF::PNT_AddSlot(int mode)
     PNT_Alias(mode)->slots.push_back(slot());
 }
 
-//------------------------------------------
 
 bool
 POF::PNT_AddPoint(int mode, int slot, geom::vec3_t< float > point,
@@ -1636,7 +1617,6 @@ POF::PNT_AddPoint(int mode, int slot, geom::vec3_t< float > point,
     return true;
 }
 
-//------------------------------------------
 
 unsigned int
 POF::PNT_SlotCount(int mode)
@@ -1644,7 +1624,6 @@ POF::PNT_SlotCount(int mode)
     return PNT_Alias(mode)->slots.size();
 }
 
-//------------------------------------------
 
 unsigned int
 POF::PNT_PointCount(int mode, int slot)
@@ -1655,7 +1634,6 @@ POF::PNT_PointCount(int mode, int slot)
     return PNT_Alias(mode)->slots[slot].guns.size();
 }
 
-//------------------------------------------
 
 bool
 POF::PNT_DelSlot(int mode, int slot_num)
@@ -1680,7 +1658,6 @@ POF::PNT_DelPoint(int mode, int slot, int point)
     return true;
 }
 
-//------------------------------------------
 
 bool
 POF::PNT_EditPoint(int mode, int slot, int point_num, geom::vec3_t< float > point,
@@ -1698,7 +1675,6 @@ POF::PNT_EditPoint(int mode, int slot, int point_num, geom::vec3_t< float > poin
     return true;
 }
 
-//------------------------------------------
 
 bool
 POF::PNT_GetPoint(int mode, int slot, int point_num, geom::vec3_t< float > &point,
@@ -1716,7 +1692,6 @@ POF::PNT_GetPoint(int mode, int slot, int point_num, geom::vec3_t< float > &poin
     return true;
 }
 
-//**********************************************************************************************************************
 // These are the actual workhorse functions that will be aliased by the TGUN_ and TMIS_ functions
 // Mode 0 = Gun, 1 = missile
 
@@ -1741,7 +1716,6 @@ POF::T_Add_Bank(int mode, int sobj_parent, int sobj_par_phys,
     T_Alias(mode)->banks.push_back(nbank);
 }
 
-//------------------------------------------
 
 bool
 POF::T_Add_FirePoint(int mode, int bank, geom::vec3_t< float > pos)
@@ -1752,7 +1726,6 @@ POF::T_Add_FirePoint(int mode, int bank, geom::vec3_t< float > pos)
     return true;
 }
 
-//------------------------------------------
 
 bool
 POF::T_Edit_Bank(int mode, int bank, int sobj_parent, int sobj_par_phys,
@@ -1768,7 +1741,6 @@ POF::T_Edit_Bank(int mode, int bank, int sobj_parent, int sobj_par_phys,
     return true;
 }
 
-//------------------------------------------
 
 bool
 POF::T_Edit_FirePoint(int mode, int bank, int point, geom::vec3_t< float > pos)
@@ -1784,7 +1756,6 @@ POF::T_Edit_FirePoint(int mode, int bank, int point, geom::vec3_t< float > pos)
     return true;
 }
 
-//------------------------------------------
 
 bool
 POF::T_Del_FirePoint(int mode, int bank, int point)
@@ -1799,7 +1770,6 @@ POF::T_Del_FirePoint(int mode, int bank, int point)
     return true;
 }
 
-//------------------------------------------
 
 bool
 POF::T_Del_Bank(int mode, int bank)
@@ -1810,7 +1780,6 @@ POF::T_Del_Bank(int mode, int bank)
     return true;
 }
 
-//------------------------------------------
 
 unsigned int
 POF::T_Count_Banks(int mode)
@@ -1818,7 +1787,6 @@ POF::T_Count_Banks(int mode)
     return T_Alias(mode)->banks.size();
 }
 
-//------------------------------------------
 
 unsigned int
 POF::T_Count_Points(int mode, int bank)
@@ -1828,7 +1796,6 @@ POF::T_Count_Points(int mode, int bank)
     return T_Alias(mode)->banks[bank].position.size();
 }
 
-//------------------------------------------
 
 bool
 POF::T_Get_Bank(int mode, int bank, int &sobj_parent, int &sobj_par_phys,
@@ -1844,7 +1811,6 @@ POF::T_Get_Bank(int mode, int bank, int &sobj_parent, int &sobj_par_phys,
     return true;
 }
 
-//------------------------------------------
 
 bool
 POF::T_Get_FirePoint(int mode, int bank, int point, geom::vec3_t< float > &pos)
@@ -1860,7 +1826,6 @@ POF::T_Get_FirePoint(int mode, int bank, int point, geom::vec3_t< float > &pos)
     return true;
 }
 
-//**********************************************************************************************************************
 // Texture Functions
 int
 POF::TXTR_AddTexture(std::string texname)
@@ -1869,7 +1834,6 @@ POF::TXTR_AddTexture(std::string texname)
     return 0;
 }
 
-//----------------------------------------------
 
 bool
 POF::TXTR_DelTexture(int texture)
@@ -1878,7 +1842,6 @@ POF::TXTR_DelTexture(int texture)
     return true;
 }
 
-//----------------------------------------------
 
 int
 POF::TXTR_FindTexture(std::string texname)
@@ -1903,7 +1866,6 @@ POF::TXTR_FindTexture(std::string texname)
     return -1;
 }
 
-//----------------------------------------------
 bool
 POF::TXTR_Edit_Texture(int texture, std::string textname)
 {
@@ -1914,7 +1876,6 @@ POF::TXTR_Edit_Texture(int texture, std::string textname)
     return true;
 }
 
-//----------------------------------------------
 
 std::string
 POF::TXTR_GetTextures(int texture)
@@ -1925,7 +1886,6 @@ POF::TXTR_GetTextures(int texture)
     return StringToAPS(textures.tex_filename[texture]);
 }
 
-//**********************************************************************************************************************
 // Header Functions
 
 void
@@ -1941,7 +1901,6 @@ POF::HDR2_Set_Details(int num, std::vector< int > SOBJ_nums)
     header.sobj_detaillevels = SOBJ_nums;
 }
 
-//----------------------------------------------
 
 void
 POF::HDR2_Get_Debris(int &num, std::vector< int > &SOBJ_nums)
@@ -1956,7 +1915,6 @@ POF::HDR2_Set_Debris(int num, std::vector< int > SOBJ_nums)
     header.sobj_debris = SOBJ_nums;
 }
 
-//----------------------------------------------
 
 void
 POF::HDR2_Get_MomentInertia(float inertia[3][3])
@@ -1974,7 +1932,6 @@ POF::HDR2_Set_MomentInertia(float inertia[3][3])
             header.moment_inertia[i][j] = inertia[i][j];
 }
 
-//----------------------------------------------
 
 void
 POF::HDR2_Get_CrossSections(int &num, std::vector< cross_section > &sections)
@@ -1989,7 +1946,6 @@ POF::HDR2_Set_CrossSections(int num, std::vector< cross_section > sections)
     header.cross_sections = sections;
 }
 
-//----------------------------------------------
 
 void
 POF::HDR2_Get_Lights(int &num, std::vector< muzzle_light > &li)
@@ -2004,7 +1960,6 @@ POF::HDR2_Set_Lights(int num, const std::vector< muzzle_light > &li)
     header.lights = li;
 }
 
-//**********************************************************************************************************************
 // Object [OBJ2] Stuff
 int
 POF::OBJ2_Add(OBJ2 &obj)
@@ -2022,7 +1977,6 @@ POF::OBJ2_Add_SOBJ()
     return objects.size() - 1;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Del_SOBJ(int SOBJNum)
@@ -2031,7 +1985,6 @@ POF::OBJ2_Del_SOBJ(int SOBJNum)
     return true;
 }
 
-//----------------------------------------------
 
 unsigned int
 POF::OBJ2_Count()
@@ -2039,7 +1992,6 @@ POF::OBJ2_Count()
     return objects.size();
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_SOBJNum(int SOBJNum, int num)
@@ -2061,7 +2013,6 @@ POF::OBJ2_Get_SOBJNum(int SOBJNum, int &num)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_Radius(int SOBJNum, float rad)
@@ -2083,7 +2034,6 @@ POF::OBJ2_Get_Radius(int SOBJNum, float &rad)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_Parent(int SOBJNum, int parent)
@@ -2105,7 +2055,6 @@ POF::OBJ2_Get_Parent(int SOBJNum, int &parent)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_Offset(int SOBJNum, geom::vec3_t< float > offset)
@@ -2127,7 +2076,6 @@ POF::OBJ2_Get_Offset(int SOBJNum, geom::vec3_t< float > &offset)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_GeoCenter(int SOBJNum, geom::vec3_t< float > GeoCent)
@@ -2149,7 +2097,6 @@ POF::OBJ2_Get_GeoCenter(int SOBJNum, geom::vec3_t< float > &GeoCent)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_BoundingMin(int SOBJNum, geom::vec3_t< float > min)
@@ -2171,7 +2118,6 @@ POF::OBJ2_Get_BoundingMin(int SOBJNum, geom::vec3_t< float > &min)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_BoundingMax(int SOBJNum, geom::vec3_t< float > max)
@@ -2193,7 +2139,6 @@ POF::OBJ2_Get_BoundingMax(int SOBJNum, geom::vec3_t< float > &max)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_Name(int SOBJNum, std::string name)
@@ -2215,7 +2160,6 @@ POF::OBJ2_Get_Name(int SOBJNum, std::string &name)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_Props(int SOBJNum, std::string properties)
@@ -2237,7 +2181,6 @@ POF::OBJ2_Get_Props(int SOBJNum, std::string &properties)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_MoveType(int SOBJNum, int type)
@@ -2259,7 +2202,6 @@ POF::OBJ2_Get_MoveType(int SOBJNum, int &type)
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Set_MoveAxis(int SOBJNum, int axis)
@@ -2281,7 +2223,6 @@ POF::OBJ2_Get_MoveAxis(int SOBJNum, int &axis)
     return true;
 }
 
-//----------------------------------------------
 
 unsigned int
 POF::OBJ2_BSP_Datasize(int SOBJNum)
@@ -2291,7 +2232,6 @@ POF::OBJ2_BSP_Datasize(int SOBJNum)
     return objects[SOBJNum].bsp_data.size();
 }
 
-//----------------------------------------------
 
 bool
 POF::OBJ2_Get_BSPDataPtr(int SOBJNum, int &size, char *&bsp_data)
@@ -2326,7 +2266,6 @@ POF::OBJ2_Get_BSPData(int SOBJNum, std::vector< char > &bsp_data)
     return true;
 }
 
-//**********************************************************************************************************************
 //'SPCL' specials functions
 
 void
@@ -2342,7 +2281,6 @@ POF::SPCL_AddSpecial(std::string Name, std::string Properties,
     specials.special_points.push_back(npoint);
 }
 
-//----------------------------------------------
 
 bool
 POF::SPCL_DelSpecial(int num)
@@ -2353,7 +2291,6 @@ POF::SPCL_DelSpecial(int num)
     return true;
 }
 
-//----------------------------------------------
 
 unsigned int
 POF::SPCL_Count()
@@ -2361,7 +2298,6 @@ POF::SPCL_Count()
     return specials.special_points.size();
 }
 
-//----------------------------------------------
 
 bool
 POF::SPCL_Get_Special(int num, std::string &Name, std::string &Properties,
@@ -2377,7 +2313,6 @@ POF::SPCL_Get_Special(int num, std::string &Name, std::string &Properties,
     return true;
 }
 
-//----------------------------------------------
 
 bool
 POF::SPCL_Edit_Special(int num, std::string Name, std::string Properties,
@@ -2396,7 +2331,6 @@ POF::SPCL_Edit_Special(int num, std::string Name, std::string Properties,
     return true;
 }
 
-//**********************************************************************************************************************
 // DOCK Functions
 
 void
@@ -2562,7 +2496,6 @@ POF::DOCK_Del_Point(int dock, int point)
     return true;
 }
 
-//**********************************************************************************************************************
 // FUEL Functions
 
 void
@@ -2680,7 +2613,6 @@ POF::FUEL_Get_ThrusterProps(int thruster, std::string &properties)
     return true;
 }
 
-//**********************************************************************************************************************
 // SHLD Functions
 void
 POF::SHLD_Add_Vertex(geom::vec3_t< float > vert)
@@ -2793,7 +2725,6 @@ POF::SHLD_Del_Face(int face)
     return true;
 }
 
-//**********************************************************************************************************************
 // EYE Functions
 void
 POF::EYE_Add_Eye(int sobj_num, geom::vec3_t< float > offset,
@@ -2806,7 +2737,6 @@ POF::EYE_Add_Eye(int sobj_num, geom::vec3_t< float > offset,
     eyes.eye_positions.push_back(eye_temp);
 }
 
-//----------------------------------------------
 
 bool
 POF::EYE_Del_Eye(int eye)
@@ -2851,7 +2781,6 @@ POF::EYE_Edit_Eye(int eye, int sobj_num, geom::vec3_t< float > offset,
     return true;
 }
 
-//**********************************************************************************************************************
 // ACEN Functions
 
 bool
@@ -2886,7 +2815,6 @@ POF::ACEN_Get_acen()
     return autocentering.point;
 }
 
-//**********************************************************************************************************************
 // INSG Functions
 
 void
@@ -3132,7 +3060,6 @@ POF::INSG_Edit_Insig_Face(int insig, int face, const int vert_indecies[],
     return true;
 }
 
-//**********************************************************************************************************************
 // PATH Functions
 
 void
@@ -3304,7 +3231,6 @@ POF::PATH_Edit_Turret(int path, int vert, int turret, int sobj_number)
     return true;
 }
 
-//**********************************************************************************************************************
 
 // GLOW Functions
 
@@ -3434,7 +3360,6 @@ POF::GLOW_Get_Group(int group, int &disp_time, int &on_time, int &off_time,
     return true;
 }
 
-//**********************************************************************************************************************
 // PINF Functions
 
 void
@@ -3466,7 +3391,6 @@ POF::PINF_Get() const
     return parse_nul_separated_strings(pofinfo.strings);
 }
 
-//**********************************************************************************************************************
 
 /*
 void POFstring::operator=(const POFstring &rhs)

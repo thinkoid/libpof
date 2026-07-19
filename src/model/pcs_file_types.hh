@@ -1,7 +1,5 @@
-//****************************************************************************
-//	pcs_file_dstructs.h
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format data structures
-//****************************************************************************
 
 #pragma once
 
@@ -13,9 +11,7 @@
 #include <algorithm>
 #include <iostream>
 
-//****************************************************************************
 //shortcuts
-//****************************************************************************
 
 #define BFWrite(obj, type) out.write((char *)&(obj), sizeof(type));
 #define BFRead(obj, type) in.read((char *)&(obj), sizeof(type));
@@ -29,9 +25,7 @@
 void BF_ReadString(std::istream &in, std::string &retval);
 void BF_WriteString(std::ostream &out, std::string &str);
 
-//****************************************************************************
 // templates
-//****************************************************************************
 
 // these will be useful in many places
 template< class L2TYPE >
@@ -74,9 +68,7 @@ BF_ReadAdvVector(std::istream &in, std::vector< L5TYPE > &arr, int ver)
         arr[i].Read(in, ver);
 }
 
-//****************************************************************************
 // data structures
-//****************************************************************************
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 

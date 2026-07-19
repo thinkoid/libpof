@@ -1,8 +1,5 @@
-//****************************************************************************
-// COBHandler.cpp
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // Implementation of the COB Handler class
-//****************************************************************************
 
 #include "cob/cob_handler.hh"
 #include <algorithm>
@@ -34,7 +31,6 @@ COB_PolH::GetSize()
     return size;
 }
 
-//****************************************************************************************************************
 int
 COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
 {
@@ -248,7 +244,6 @@ COB::SaveCOB(std::ofstream &OutFile, bool isScene) //Binary Mode
     return 0;
 }
 
-//****************************************************************************************************************
 
 int
 COB::LoadCOB(std::string filename)
@@ -348,7 +343,6 @@ COB::LoadCOB(std::string filename)
     return 0; // No Error
 }
 
-//****************************************************************************************************************
 std::string
 Parse_COBBString(char *&localptr)
 {
@@ -369,7 +363,6 @@ Parse_COBBString(char *&localptr)
     return retval;
 }
 
-//****************************************************************************************************************
 
 COB_Lght
 COB::BinParse_Light(COB_ChunkHeader Head, char *buffer)
@@ -434,7 +427,6 @@ COB::BinParse_Light(COB_ChunkHeader Head, char *buffer)
     return MyLight;
 }
 
-//****************************************************************************************************************
 
 bool
 COB::BinParse_Material(COB_ChunkHeader Head, char *buffer, COB_Mat1 *mat)
@@ -505,7 +497,6 @@ COB::BinParse_Material(COB_ChunkHeader Head, char *buffer, COB_Mat1 *mat)
     return true;
 }
 
-//****************************************************************************************************************
 
 COB_PolH
 COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
@@ -583,7 +574,6 @@ COB::BinParse_Polys(COB_ChunkHeader Head, char *buffer)
     return polh;
 }
 
-//****************************************************************************************************************
 
 COB_Grou
 COB::BinParse_Grous(COB_ChunkHeader Head, char *buffer)
@@ -612,7 +602,6 @@ COB::BinParse_Grous(COB_ChunkHeader Head, char *buffer)
 
     return group;
 }
-//****************************************************************************************************************
 
 void
 COB::Add_Lght(COB_Lght Lght)
@@ -629,7 +618,6 @@ COB::Del_Lght(unsigned int index)
     return true;
 }
 
-//****************************************************************************************************************
 
 void
 COB::Add_Mat1(COB_Mat1 mat)
@@ -646,7 +634,6 @@ COB::Del_Mat1(unsigned int index)
     return true;
 }
 
-//****************************************************************************************************************
 
 void
 COB::Add_PolH(COB_PolH pol)
@@ -662,7 +649,6 @@ COB::Del_PolH(unsigned int index)
     polymodels.erase(polymodels.begin() + index);
     return true;
 }
-//****************************************************************************************************************
 
 void
 COB::Add_Grou(COB_Grou gru)
@@ -679,7 +665,6 @@ COB::Del_Grou(unsigned int index)
     return true;
 }
 
-//****************************************************************************************************************
 void
 FindParent_Grou(COB_Grou *groups, int num, int &index, int &type, int SearchId)
 {
@@ -722,7 +707,6 @@ FindParent_PolH(COB_PolH *Polhs, int num, int &index, int &type, int SearchId)
     }
 }
 
-//****************************************************************************************************************
 /*
 std::string APStoCOBString(std::string aps)
 {
@@ -746,7 +730,6 @@ std::string COBStringtoAPS(std::string cstr)
 }
 */
 
-//****************************************************************************************************************
 
 std::ostream &
 COB::WriteStats(std::ostream &os)
@@ -798,7 +781,6 @@ COB::WriteStats(std::ostream &os)
     return os;
 }
 
-//****************************************************************************************************************
 
 COB::~COB()
 {
@@ -814,7 +796,6 @@ COB::Reset()
     polymodels.clear();
 }
 
-//****************************************************************************************************************
 int
 COB::FindParentGrou(int ParentID)
 {
@@ -825,7 +806,6 @@ COB::FindParentGrou(int ParentID)
     return -1;
 }
 
-//****************************************************************************************************************
 
 std::string
 StripFileName(std::string_view fullname)
@@ -842,7 +822,6 @@ StripFileName(std::string_view fullname)
     return std::string(fullname.substr(start, end - start));
 }
 
-//****************************************************************************************************************
 
 int
 COB::FindMatchingMatl(int ParentID, int MatNum)
@@ -857,7 +836,6 @@ COB::FindMatchingMatl(int ParentID, int MatNum)
     return -1; //not found, probably a non-texture map texture went here, so we ignore this
 }
 
-//****************************************************************************************************************
 geom::vec3_t< float >
 TranslateToWorld(geom::vec3_t< float > point, COB_Matrix &matrix, COB_Axis &axis,
                  float scaler)

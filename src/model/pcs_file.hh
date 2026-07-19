@@ -1,5 +1,4 @@
-//****************************************************************************
-//	pcs_file.h
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format
 //  This is our internal project format
 //
@@ -10,7 +9,6 @@
 //
 //  We're only doing one level of indirection (array management)
 //  from the internal data, to the class, the GUI has raw access otherwise
-//****************************************************************************
 
 #pragma once
 
@@ -85,9 +83,7 @@ enum CHUNK {
 class PCS_Model
 {
 private:
-    //********************************************************************
     // Data saved to disk
-    //********************************************************************
     // ---- -------------------- ----
     // ----  Model Editing Data  ----
     // ---- -------------------- ----
@@ -119,9 +115,7 @@ private:
 
     bool has_fullsmoothing_data;
 
-    //********************************************************************
     // Data NOT saved to disk
-    //********************************************************************
 
     // ---- -------------------- ----
     // ----    Rendering Data    ----

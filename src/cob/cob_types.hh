@@ -1,9 +1,6 @@
-//****************************************************************************
-// COBDataStructs.h
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // Data Structures for reading/editing/writing COB files - my translations of Frank Krueger's example along with the official
 // documentation from Caligari
-//****************************************************************************
 
 #pragma once
 #include "geometry/vec3d.hh"
@@ -68,7 +65,6 @@ struct COB_Matrix
 
 // Chunks to Handle:
 
-//*************************************************************************************************************
 
 struct COB_Lght
 {
@@ -96,7 +92,6 @@ struct COB_Lght
     short falloff; // 0 -constant
 };
 
-//*************************************************************************************************************
 
 #define TXTR_OVERLAY 0x01 // (bit 0)
 #define TXTR_USE 0x02 // (bit 1)
@@ -135,7 +130,6 @@ struct COB_Mat1
     float V_reps; // 58 + length
 };
 
-//*************************************************************************************************************
 struct UV_Vert
 {
     float u;
@@ -197,7 +191,6 @@ struct COB_Unit
     short flag;
 };
 
-//*************************************************************************************************************
 
 struct COB_Scen
 {
@@ -217,5 +210,4 @@ struct COB_Scen
 	float fog_near_clip;
 	float fog_far_Clip;*/
 };
-//*************************************************************************************************************
 

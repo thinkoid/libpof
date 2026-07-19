@@ -1,4 +1,4 @@
-
+// -*- mode: c++; -*-
 #pragma once
 #include <wx/wx.h>
 #include "model/pcs_file.hh"

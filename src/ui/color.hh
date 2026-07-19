@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #pragma once
 #include "model/pcs_file.hh"
 #include <wx/colour.h>

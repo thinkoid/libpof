@@ -1,4 +1,4 @@
-// VPReader.cpp
+// -*- mode: c++; -*-
 // Derek Meek
 // For Reading Volition Packfiles associated with freespace 2
 
@@ -7,7 +7,6 @@
 #include <cstring>
 #include <fstream>
 
-//***********************************************************************************************************************
 
 std::string
 VolitionPackfileReader::FileName(int fileno)
@@ -49,7 +48,6 @@ VolitionPackfileReader::LoadVPDirectory()
     return HeaderData.direntries;
 }
 
-//***********************************************************************************************************************
 
 int
 VolitionPackfileReader::FindFileWild(std::string pattern, int start)
@@ -62,7 +60,6 @@ VolitionPackfileReader::FindFileWild(std::string pattern, int start)
     return -1;
 }
 
-//***********************************************************************************************************************
 
 int
 VolitionPackfileReader::FindFile(std::string filename)
@@ -75,7 +72,6 @@ VolitionPackfileReader::FindFile(std::string filename)
     return -1;
 }
 
-//***********************************************************************************************************************
 
 int
 VolitionPackfileReader::LoadFile(int fileno, std::vector< char > &membuffer)
@@ -99,7 +95,6 @@ VolitionPackfileReader::LoadFile(int fileno, std::vector< char > &membuffer)
     return Files[fileno].size;
 }
 
-//***********************************************************************************************************************
 
 bool
 VolitionPackfileReader::OpenFile(int fileno, std::ifstream &infile)
@@ -111,7 +106,6 @@ VolitionPackfileReader::OpenFile(int fileno, std::ifstream &infile)
     return true;
 }
 
-//***********************************************************************************************************************
 
 bool
 operator<(Read_VPDirent &lhs, Read_VPDirent &rhs)
@@ -119,7 +113,6 @@ operator<(Read_VPDirent &lhs, Read_VPDirent &rhs)
     return lhs.timestamp < rhs.timestamp;
 }
 
-//***********************************************************************************************************************
 
 bool
 operator>(Read_VPDirent &lhs, Read_VPDirent &rhs)

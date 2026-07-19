@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #pragma once
 #include "app/pcs2_cids.hh"
 #include "ui/editor.hh"

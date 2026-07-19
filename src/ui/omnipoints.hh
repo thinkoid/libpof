@@ -1,4 +1,4 @@
-
+// -*- mode: c++; -*-
 /*file for defineing omnipoints, omnipoints describe the graphicaly 
 editable protion of a chunck's data. it's a 2d array of vectors with
 position and optionaly radius and normal, and other flags (such as if 

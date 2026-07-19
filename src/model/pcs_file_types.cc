@@ -1,7 +1,5 @@
-//****************************************************************************
-//	pcs_file_dstructs.cpp
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format data structure functions
-//****************************************************************************
 
 #include <cfloat>
 #include <set>

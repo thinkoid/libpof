@@ -1,4 +1,4 @@
-// VPReader.h
+// -*- mode: c++; -*-
 // Derek Meek
 // For Reading Volition Packfiles associated with freespace 2
 

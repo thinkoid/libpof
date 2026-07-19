@@ -1,8 +1,5 @@
-//****************************************************************************
-// BSPHandler.h
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // BSP/IDTA Data Handler class
-//****************************************************************************
 
 #include "bsp/bsp_types.hh"
 #include <ios>
@@ -36,7 +33,6 @@ public:
     }
     //~BSP();
 
-    //--------------------------------
     std::string DataIn(char *buffer, int size);
     std::ostream &BSPDump(
         std::ostream &os); // dumps human readable BSP information into ostream;
@@ -51,7 +47,6 @@ public:
 
     int Count_TmapPolys() { return tpolys.size(); }
 
-    //--------------------------------
 
     void Add_BoundBox(BSP_BoundBox bound);
     bool Del_BoundBox(int index);

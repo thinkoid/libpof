@@ -1,8 +1,5 @@
-//****************************************************************************
-// BSPHandler.cpp
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // Implementation of the BSP Handler
-//****************************************************************************
 
 #include "bsp/bsp_handler.hh"
 #include <cstdio>
@@ -10,7 +7,6 @@
 #include <iostream>
 
 using namespace std;
-//********************************************************************************************************************
 
 std::string
 BSP::DataIn(char *buffer, int size)
@@ -263,7 +259,6 @@ BSP::DataIn(char *buffer, int size)
     return stats;
 }
 
-//********************************************************************************************************************
 
 std::ostream &
 BSP::BSPDump(
@@ -304,7 +299,6 @@ BSP::BSPDump(
     return os;
 }
 
-//********************************************************************************************************************
 
 void
 BSP::Add_BoundBox(BSP_BoundBox bound)
@@ -321,7 +315,6 @@ BSP::Del_BoundBox(int index)
     return true;
 }
 
-//********************************************************************************************************************
 
 void
 BSP::Add_DefPoints(BSP_DefPoints pnts)
@@ -338,7 +331,6 @@ BSP::Del_DefPoints(int index)
     return true;
 }
 
-//********************************************************************************************************************
 
 void
 BSP::Add_FlatPoly(BSP_FlatPoly fpol)
@@ -355,7 +347,6 @@ BSP::Del_FlatPoly(int index)
     return true;
 }
 
-//********************************************************************************************************************
 
 void
 BSP::Add_SortNorm(BSP_SortNorm sn)
@@ -372,7 +363,6 @@ BSP::Del_SortNorm(int index)
     return true;
 }
 
-//********************************************************************************************************************
 
 void
 BSP::Add_TmapPoly(BSP_TmapPoly tpol)

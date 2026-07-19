@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "ui/ogl_vertex_buffers.hh"
 #include "model/pcs_file.hh"
 #include "model/pcs_file_types.hh"

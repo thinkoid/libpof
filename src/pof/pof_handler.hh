@@ -1,8 +1,5 @@
-//****************************************************************************
-// POFHandler.h
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // Comment: The POF File handler header
-//****************************************************************************
 
 #include <iostream>
 
@@ -12,7 +9,6 @@
 
 #pragma once
 
-//****************************************************************************************************
 
 // Time to start writing the work horse of POF editing
 
@@ -302,7 +298,6 @@ public:
         return PNT_GetPoint(0, slot, point_num, point, norm);
     }
 
-    //---------------------------------------
     void MPNT_AddSlot() { PNT_AddSlot(1); }
 
     unsigned int MPNT_SlotCount() { return PNT_SlotCount(1); }
@@ -384,7 +379,6 @@ public:
         return T_Get_FirePoint(0, bank, point, pos);
     }
 
-    //---------------------------------------
 
     void TMIS_Add_Bank(int sobj_parent, int sobj_par_phys,
                        geom::vec3_t< float > normal)

@@ -1,3 +1,4 @@
+# -*- mode: meson; -*-
 project(
     'pcs2',
     ['c', 'cpp'],

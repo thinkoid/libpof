@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #pragma once
 #include "geometry/vec3d.hh"
 #include "model/pcs_file.hh"

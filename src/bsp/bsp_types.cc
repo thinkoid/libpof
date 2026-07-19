@@ -1,14 +1,10 @@
-//****************************************************************************
-// BSPDataStructs.cpp
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // Code for member functions;
-//****************************************************************************
 
 #include "bsp/bsp_types.hh"
 #include <memory.h>
 #include <cmath>
 
-//********************************************************************************************************************
 
 int
 BSP_BlockHeader::Read(char *buffer) // Binary mode!
@@ -34,7 +30,6 @@ BSP_BlockHeader::Write(char *buffer)
     return 8;
 }
 
-//********************************************************************************************************************
 
 int
 BSP_DefPoints::Read(char *buffer, BSP_BlockHeader hdr)
@@ -148,7 +143,6 @@ BSP_DefPoints::MySize()
             (sizeof(geom::vec3_t< float >) * (Collector + n_verts)));
 }
 
-//********************************************************************************************************************
 
 int
 Flat_vertex::Read(char *buffer)
@@ -174,7 +168,6 @@ Flat_vertex::Write(char *buffer)
     return 4;
 }
 
-//********************************************************************************************************************
 
 int
 BSP_FlatPoly::Read(char *buffer, BSP_BlockHeader hdr)
@@ -307,7 +300,6 @@ BSP_FlatPoly::Write(char *buffer)
             (sizeof(geom::vec3_t< float >) * 2));
 }
 
-//********************************************************************************************************************
 
 int
 Tmap_vertex::Read(char *buffer)
@@ -345,7 +337,6 @@ Tmap_vertex::Write(char *buffer)
     return ((sizeof(short) * 2) + (sizeof(float) * 2));
 }
 
-//********************************************************************************************************************
 
 int
 BSP_TmapPoly::Read(char *buffer, BSP_BlockHeader hdr)
@@ -459,7 +450,6 @@ BSP_TmapPoly::Write(char *buffer)
             (sizeof(geom::vec3_t< float >) * 2));
 }
 
-//********************************************************************************************************************
 
 int
 BSP_SortNorm::Read(char *buffer, BSP_BlockHeader hdr)
@@ -538,7 +528,6 @@ BSP_SortNorm::Write(char *buffer)
     return 72;
 }
 
-//********************************************************************************************************************
 
 int
 BSP_BoundBox::Read(char *buffer, BSP_BlockHeader hdr)
@@ -567,7 +556,6 @@ BSP_BoundBox::Write(char *buffer)
     return 30;
 }
 
-//********************************************************************************************************************
 
 bool
 operator==(BSP_TmapPoly &a, BSP_TmapPoly &b)

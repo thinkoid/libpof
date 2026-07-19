@@ -1,7 +1,4 @@
-//****************************************************************************
-//	pcs_pof_bspfuncs.cpp
-//****************************************************************************
-
+// -*- mode: c++; -*-
 #include "bsp/pcs_pof_bspfuncs.hh"
 #include <algorithm>
 #include <cmath>
@@ -59,9 +56,7 @@ RebuildCleanPolygon(pcs_polygon &src)
     dst.verts.resize(used);
     return dst;
 }
-//****************************************************************************
 // New BSP Functions... beware
-//****************************************************************************
 
 int
 PackTreeInBSP(bsp_tree_node *root, int offset, char *buffer,
@@ -885,9 +880,7 @@ MakeBound(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min,
     Min = Min + minbuf;
 }
 
-//****************************************************************************
 // BSP Functions... beware
-//****************************************************************************
 
 void
 MakeDefPoints(BSP_DefPoints &dpnts, std::vector< bsp_vert > &pntslist)
@@ -984,10 +977,8 @@ MakeTmapPoly(BSP_TmapPoly &dst, pcs_polygon &src,
     dst.head.size = dst.MySize();
 }
 
-//****************************************************************************
 // DIRTY BSP FUNCTIONS - DON'T READ OR YOU'LL HURT YOUR EYE! AAAARGGGGGHHHHHH
 // PARSING
-//****************************************************************************
 
 void
 BSPTransPMF(unsigned int offset, unsigned char *data, BSP_DefPoints &points,
@@ -1154,9 +1145,7 @@ InterpretSortNorm(unsigned int offset, unsigned char *data, BSP_DefPoints &point
     // No tail recursion on sortnorms
 }
 
-//-----------------------------------------------
 // functions for rendering a BSP's sortnorms and BBoxes
-//-----------------------------------------------
 
 //#define __BSP_DEBUG_DRAWNORMS_
 void

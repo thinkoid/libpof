@@ -1,8 +1,5 @@
-//****************************************************************************
-// COBHandler.h
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // Header for the COB Handler;
-//****************************************************************************
 
 #include <iostream>
 #include <fstream>
@@ -23,7 +20,6 @@ struct Norm_Struct
     int **FacetAngles;
 };
 
-// -------
 
 class COB
 {
@@ -165,7 +161,6 @@ void FindBoundBox(std::vector< geom::vec3_t< float > > &points,
 //bool Neighbor(shield_face &face1, shield_face &face2);
 //float XtoY(float x, float y);
 
-//-------------
 
 //std::string APStoCOBString(std::string aps);
 //std::string COBStringtoAPS(std::string cstr);

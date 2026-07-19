@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "geometry/matrix.hh"
 
 #include <cstddef>
@@ -66,7 +67,6 @@ matrix_4x4::multiply_rot(const geom::vec3_t< float > &point) const
     return retval;
 }
 
-//****************************************************************************
 
 m4x4
 m4x4::operator*(const m4x4 &rhv) const
@@ -137,7 +137,6 @@ matrix_4x4::set_position(const geom::vec3_t< float > &value)
     set_matrix_row(myMatrix, 3, value);
 }
 
-//****************************************************************************
 
 void
 matrix_4x4::RotateX(float xr)
@@ -209,7 +208,6 @@ matrix_4x4::Rotate(geom::vec3_t< float > rotation)
     RotateZ(rotation[2]);
 }
 
-//****************************************************************************
 
 void
 matrix_4x4::Scale(float sz)
@@ -231,7 +229,6 @@ matrix_4x4::Scale(geom::vec3_t< float > scale)
     myMatrix = myMatrix * transm;
 }
 
-//****************************************************************************
 
 void
 matrix_4x4::Translate(geom::vec3_t< float > trans)

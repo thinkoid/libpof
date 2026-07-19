@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 /*
 file for holding version information or anyhthing that MUST be recompiled every time
 for example anything that uses the __DATE__ or __TIME__ macros

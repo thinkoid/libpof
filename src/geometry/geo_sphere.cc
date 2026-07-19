@@ -1,4 +1,4 @@
-
+// -*- mode: c++; -*-
 #include "geometry/geo_sphere.hh"
 #include <GL/glu.h>
 

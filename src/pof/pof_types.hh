@@ -1,9 +1,6 @@
-//****************************************************************************
-// POFDataStructs.h
-// Author: Derek Meek
+// -*- mode: c++; -*-
 // Much of this file's basic data types have been plagerised from the Descent Network developer pages
 // then just translated to C++
-//****************************************************************************
 
 #include <iostream>
 
@@ -48,7 +45,6 @@ struct POFstring {
 };
 */
 
-//****************************************************************************************************
 
 /*  Chunk output priority
 1  TXTR
@@ -80,7 +76,6 @@ struct Chunk
 //char[4] file_id   // must be 'PSPO'
 //int version       // Major*100+Minor
 
-//****************************************************************************************************
 // Needed for HDR2
 struct cross_section
 {
@@ -134,7 +129,6 @@ struct HDR2
   (*) if there is no cross_section data, num_cross_sections is -1 instead of 0, as one would expect. 
 */
 
-//****************************************************************************************************
 //'TXTR' - A list of textures used on this ship.
 // DNet: The order they appear here is the number that a face uses to reference a particular texture.
 
@@ -144,7 +138,6 @@ struct TXTR
         tex_filename; // texture filename <string> type.. has int/char[]
 };
 
-//****************************************************************************************************
 //'PINF' - Miscellaneous info about the POF file, command line, etc.
 //Dnet: Contains a block of NULL-terminated strings. Just read chunk size bytes and stuff it into a string
 struct PINF
@@ -153,7 +146,6 @@ struct PINF
         strings; //a buffer that will contains sets of null-terminated strings
 };
 
-//****************************************************************************************************
 // Needed for PATH
 struct path_vert
 {
@@ -175,7 +167,6 @@ struct PATH
     std::vector< a_path > paths; //the paths
 };
 
-//****************************************************************************************************
 // needed for SPCL
 struct special_point
 {
@@ -191,7 +182,6 @@ struct SPCL
     std::vector< special_point > special_points; //the points
 };
 
-//****************************************************************************************************
 
 struct shield_face
 {
@@ -207,7 +197,6 @@ struct SHLD
     std::vector< shield_face > shield_faces;
 };
 
-//****************************************************************************************************
 
 //'SLDC' Shield Collision Tree chunk for FS2 Open
 struct SLDC_node_head //sz = 5
@@ -240,7 +229,6 @@ struct SLDC
     SLDC() { }
 };
 
-//****************************************************************************************************
 
 struct eye_pos
 {
@@ -255,7 +243,6 @@ struct EYE
     std::vector< eye_pos > eye_positions;
 };
 
-//****************************************************************************************************
 
 struct gun
 {
@@ -284,7 +271,6 @@ A "slot" is what you see in the loadout screen.
 
 */
 
-//****************************************************************************************************
 
 struct Turret_bank
 {
@@ -309,7 +295,6 @@ For multipart turrets, sobj_parent is the "barrel" of a turret,
 For single-part turrets, sobj_parent == sobj_parent_phys. 
 */
 
-//****************************************************************************************************
 // will be using struct gun for each point
 struct dock_point
 {
@@ -328,7 +313,6 @@ struct DOCK
 
 //DNet: Note: Properties if $name= found, then this is name. If name is cargo then this is a cargo bay.
 
-//****************************************************************************************************
 
 struct glow_point
 {
@@ -353,7 +337,6 @@ struct FUEL
     std::vector< thruster > thrusters;
 };
 
-//****************************************************************************************************
 
 //'OBJ2' (FreeSpace 2) - Data for a subobject.
 //DNet: Contains some info and a bunch of vertices and polygons in the form of a BSP tree or Octree depending on how
@@ -399,7 +382,6 @@ struct OBJ2
 
 //Note to me: that struct was too easy
 
-//****************************************************************************************************
 
 struct insg_face_point
 {
@@ -429,7 +411,6 @@ struct INSG
     std::vector< insig > insignias;
 };
 
-//****************************************************************************************************
 
 //'ACEN' - Auto-Centering info (FreeSpace 2 only)
 struct ACEN
@@ -437,7 +418,6 @@ struct ACEN
     geom::vec3_t< float > point{};
 };
 
-//****************************************************************************************************
 
 // GLOW chunk for defining hull running lights.
 // This is NOT a canonical chunk and is NOT a version 2117 chunk

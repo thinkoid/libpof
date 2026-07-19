@@ -1,3 +1,4 @@
+// -*- mode: c++; -*-
 #include "geometry/vec3d.hh"
 
 #include <cmath>
@@ -5,7 +6,6 @@
 
 namespace pof::geometry {
 
-//****************************************************************************************************************
 
 std::ostream &
 operator<<(std::ostream &os, const vec3_t< float > &vec)

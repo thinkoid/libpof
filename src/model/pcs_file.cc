@@ -1,7 +1,5 @@
-//****************************************************************************
-//	pcs_file.cpp
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format
-//****************************************************************************
 
 #include "ui/gl_extensions.hh"
 #include <GL/glu.h>
@@ -407,9 +405,7 @@ PCS_Model::filter_geometry(std::vector< pcs_polygon > &polys)
     if (var)                                                                     \
         vec[idx] = *var;
 
-//****************************************************************************
 // PCS Model File (PMF) Loader
-//****************************************************************************
 
 /*
 File Version History
@@ -533,9 +529,7 @@ PCS_Model::LoadFromPMF(std::string filename, AsyncProgress *progress)
     return 0;
 }
 
-//****************************************************************************
 // PCS Model File (PMF) Saver
-//****************************************************************************
 
 int
 PCS_Model::SaveToPMF(std::string filename, AsyncProgress *progress)
@@ -626,9 +620,7 @@ PCS_Model::SaveToPMF(std::string filename, AsyncProgress *progress)
     return 0;
 }
 
-//****************************************************************************
 // Resetter
-//****************************************************************************
 
 void
 PCS_Model::Reset()
@@ -676,9 +668,7 @@ PCS_Model::Reset()
     bsp_cache.clear();
 }
 
-//****************************************************************************
 // Accessors
-//****************************************************************************
 
 float
 PCS_Model::GetMaxRadius()
@@ -865,9 +855,7 @@ PCS_Model::GetLightCount()
     return light_arrays.size();
 }
 
-//****************************************************************************
 // Referencers (both Acc/Mod)
-//****************************************************************************
 
 int &
 PCS_Model::LOD(unsigned int idx)
@@ -987,9 +975,7 @@ PCS_Model::Light(unsigned int idx)
     return light_arrays[idx];
 }
 
-//****************************************************************************
 // Modifiers
-//****************************************************************************
 
 void
 PCS_Model::SetMaxRadius(float rad)

@@ -1,8 +1,6 @@
-//****************************************************************************
-//	pcs2.cpp
+// -*- mode: c++; -*-
 //	POF Constructor Suite 2 main
 //
-//****************************************************************************
 
 #include "app/pcs2.hh"
 #include "app/pcs2_cids.hh"
@@ -30,9 +28,7 @@ wxString PCS2_SUPPORTED_FORMATS = _(
     "All Supported Formats|*.cob;*.pmf;*.pof;*.scn;*.dae|Parallax Object Files (.pof)|*.pof|PCS2 Model File (.pmf)|*.pmf|Caligari Object Binary (.cob)|*.cob|Caligari Scene (.scn)|*.scn|Collada (.dae)|*.dae");
 //op_gl_funcs GLFunctions;
 
-//*******************************************************************************
 // XPM Resources
-//*******************************************************************************
 
 namespace xpms {
 
@@ -118,9 +114,7 @@ get_turret_name(int idx)
     return get_main_window()->get_model().SOBJ(parent).name;
 }
 
-//*******************************************************************************
 // PCS2_App Implementation
-//*******************************************************************************
 void set_editor_colors();
 
 bool
@@ -236,9 +230,7 @@ PCS2_App::OnExit()
 
 IMPLEMENT_APP(PCS2_App)
 
-//*******************************************************************************
 // PCS2_MainWindow Implementation
-//*******************************************************************************
 
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 

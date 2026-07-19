@@ -1,14 +1,4 @@
-/***************************************************************************
-   FileList.cpp  -  Directory list class
-                             -------------------
-
-    begin                : Oct 20, 2003
-    copyright            : (C) 2000-2003 by Derek Meek
-    email                : kazan@cs.iastate.edu
-
-	Author(s)				: Derek Meek
- ***************************************************************************/
-
+// -*- mode: c++; -*-
 #include "util/file_list.hh"
 
 #include "util/ascii_case.hh"
