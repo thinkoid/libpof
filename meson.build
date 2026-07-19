@@ -82,6 +82,8 @@ executable(
         'src/viewer/main.cpp',
         'src/viewer/document.cc',
         'src/viewer/pof_geometry.cc',
+        'src/viewer/pcx.cc',
+        'src/viewer/texture_loader.cc',
     ),
     viewer_gen,
     include_directories: include_directories('src'),

@@ -3,12 +3,11 @@
 
 #include "model/file.hh"
 
-#include <QByteArray>
 #include <QString>
-#include <QVector3D>
 
 #include <functional>
 #include <limits>
+#include <map>
 
 namespace pof::viewer {
 
@@ -18,46 +17,47 @@ namespace {
 constexpr int floats_per_vertex = 8;
 constexpr int vertex_stride = floats_per_vertex * int(sizeof(float));
 
+// A group under construction: its vertex bytes and running bounds.
+struct bucket_t
+{
+    QByteArray vertices;
+    QVector3D lo{ std::numeric_limits< float >::max(),
+                  std::numeric_limits< float >::max(),
+                  std::numeric_limits< float >::max() };
+    QVector3D hi{ std::numeric_limits< float >::lowest(),
+                  std::numeric_limits< float >::lowest(),
+                  std::numeric_limits< float >::lowest() };
+};
+
 void
-push_vertex(QByteArray &out, const pof::model::vertex_t &v,
+push_vertex(bucket_t &b, const pof::model::vertex_t &v,
             const geom::vec3_t< float > &offset)
 {
+    const float px = v.point[0] + offset[0];
+    const float py = v.point[1] + offset[1];
+    const float pz = v.point[2] + offset[2];
     const float data[floats_per_vertex] = {
-        v.point[0] + offset[0], v.point[1] + offset[1], v.point[2] + offset[2],
-        v.norm[0],              v.norm[1],              v.norm[2],
-        v.u,                    v.v,
+        px,        py,        pz,
+        v.norm[0], v.norm[1], v.norm[2],
+        v.u,       v.v,
     };
-    out.append(reinterpret_cast< const char * >(data), sizeof(data));
+    b.vertices.append(reinterpret_cast< const char * >(data), sizeof(data));
+    b.lo = QVector3D(qMin(b.lo.x(), px), qMin(b.lo.y(), py), qMin(b.lo.z(), pz));
+    b.hi = QVector3D(qMax(b.hi.x(), px), qMax(b.hi.y(), py), qMax(b.hi.z(), pz));
 }
 
 } // namespace
 
-pof_geometry_t::pof_geometry_t(QQuick3DObject *parent)
-    : QQuick3DGeometry(parent)
+std::vector< group_t >
+build_groups(pof::model::model_t &model)
 {
-}
-
-void
-pof_geometry_t::rebuild(pof::model::model_t &model)
-{
-    clear();
-
-    QByteArray vertices;
-    QVector3D lo(std::numeric_limits< float >::max(),
-                 std::numeric_limits< float >::max(),
-                 std::numeric_limits< float >::max());
-    QVector3D hi(std::numeric_limits< float >::lowest(),
-                 std::numeric_limits< float >::lowest(),
-                 std::numeric_limits< float >::lowest());
+    // Keyed by texture_id, insertion into std::map keeps a stable order.
+    std::map< int, bucket_t > buckets;
 
     const geom::vec3_t< float > autocenter = model.GetAutoCenter();
     const int nobj = model.GetSOBJCount();
     std::vector< bool > visited(nobj < 0 ? 0 : nobj, false);
 
-    // Walk one subobject's polygons plus its children, accumulating offsets
-    // down the tree -- mirrors the old renderer's RenderGeometryRecursive.
-    // Only the chosen LOD's subtree is emitted; the other detail levels and
-    // debris are separate roots and never reached.
     std::function< void(int, geom::vec3_t< float >) > emit =
         [&](int sobj, geom::vec3_t< float > parent_offset) {
             if (sobj < 0 || sobj >= nobj || visited[sobj])
@@ -72,19 +72,12 @@ pof_geometry_t::rebuild(pof::model::model_t &model)
                 const size_t n = poly.verts.size();
                 if (n < 3)
                     continue;
+                bucket_t &b = buckets[poly.texture_id];
                 // fan-triangulate the (convex) polygon: (0, k, k+1)
                 for (size_t k = 1; k + 1 < n; k++) {
-                    for (size_t idx : { size_t(0), k, k + 1 }) {
-                        const auto &v = poly.verts[idx];
-                        push_vertex(vertices, v, world);
-                        const QVector3D p(v.point[0] + world[0],
-                                          v.point[1] + world[1],
-                                          v.point[2] + world[2]);
-                        lo = QVector3D(qMin(lo.x(), p.x()), qMin(lo.y(), p.y()),
-                                       qMin(lo.z(), p.z()));
-                        hi = QVector3D(qMax(hi.x(), p.x()), qMax(hi.y(), p.y()),
-                                       qMax(hi.z(), p.z()));
-                    }
+                    push_vertex(b, poly.verts[0], world);
+                    push_vertex(b, poly.verts[k], world);
+                    push_vertex(b, poly.verts[k + 1], world);
                 }
             }
 
@@ -100,9 +93,33 @@ pof_geometry_t::rebuild(pof::model::model_t &model)
             }
         };
 
+    // LOD(0) is the highest-detail level's root subobject (detail_levels are
+    // ordered high->low). Note: NOT find_LOD_root(0) -- that takes a subobject
+    // index and walks up, so it lands on whatever LOD owns subobject 0.
     if (model.GetLODCount() >= 1)
-        emit(model.find_LOD_root(0), geom::vec3_t< float >{ 0, 0, 0 });
+        emit(model.LOD(0), geom::vec3_t< float >{ 0, 0, 0 });
 
+    std::vector< group_t > groups;
+    groups.reserve(buckets.size());
+    for (auto &[tex_id, b] : buckets) {
+        if (b.vertices.isEmpty())
+            continue;
+        groups.push_back(
+            group_t{ tex_id, std::move(b.vertices), b.lo, b.hi });
+    }
+    return groups;
+}
+
+pof_geometry_t::pof_geometry_t(QQuick3DObject *parent)
+    : QQuick3DGeometry(parent)
+{
+}
+
+void
+pof_geometry_t::set_data(const QByteArray &vertices, const QVector3D &lo,
+                         const QVector3D &hi)
+{
+    clear();
     setStride(vertex_stride);
     addAttribute(Attribute::PositionSemantic, 0, Attribute::F32Type);
     addAttribute(Attribute::NormalSemantic, 3 * sizeof(float),
@@ -113,7 +130,6 @@ pof_geometry_t::rebuild(pof::model::model_t &model)
     setVertexData(vertices);
     if (!vertices.isEmpty())
         setBounds(lo, hi);
-
     update();
 }
 

@@ -16,7 +16,7 @@ ApplicationWindow {
     // Material style + Dark theme/accent come from qtquickcontrols2.conf.
     font.pointSize: 14
 
-    // "surface" | "wireframe" (| "textured" -- not yet)
+    // "surface" | "wireframe" | "textured"
     property string renderMode: "surface"
 
     Shortcut {
@@ -52,6 +52,12 @@ ApplicationWindow {
                 checkable: true
                 checked: win.renderMode === "wireframe"
                 onClicked: win.renderMode = "wireframe"
+            }
+            PadButton {
+                text: "Textured"
+                checkable: true
+                checked: win.renderMode === "textured"
+                onClicked: win.renderMode = "textured"
             }
             Item {
                 Layout.fillWidth: true
@@ -116,13 +122,27 @@ ApplicationWindow {
             quadraticFade: 0.0
         }
 
-        Model {
-            id: ship
-            geometry: doc.geometry
-            materials: PrincipledMaterial {
-                baseColor: "#b9bec7"
-                roughness: 0.55
-                cullMode: Material.NoCulling
+        // One Model per texture group. Surface/wireframe show flat grey;
+        // textured mode maps each group's decoded bitmap (fed in from C++ as
+        // TextureData). Wireframe is a global SceneEnvironment overlay.
+        Repeater3D {
+            model: doc.groupCount
+            delegate: Model {
+                required property int index
+                readonly property var texData: doc.groupTextureData(index)
+                readonly property bool showTex: win.renderMode === "textured"
+                                                && texData !== null
+                geometry: doc.groupGeometry(index)
+                materials: PrincipledMaterial {
+                    cullMode: Material.NoCulling
+                    roughness: 0.6
+                    baseColor: showTex ? "#ffffff" : "#b9bec7"
+                    baseColorMap: showTex ? tex : null
+                }
+                Texture {
+                    id: tex
+                    textureData: texData
+                }
             }
         }
 
