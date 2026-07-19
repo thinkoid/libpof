@@ -56,6 +56,43 @@ pof_lib = static_library(
     cpp_args: cpp_args,
 )
 
+# ---- Qt Quick 3D viewer (pofview) ----
+# A barebone declarative viewer: loads a .pof/.pmf and shows it as a shaded
+# surface with orbit navigation. Feeds POF geometry to Quick3D through a
+# QQuick3DGeometry subclass; no OpenGL is authored here.
+qt6 = import('qt6')
+qt6_dep = dependency(
+    'qt6',
+    modules: ['Core', 'Gui', 'Qml', 'Quick', 'Quick3D'],
+)
+
+viewer_gen = qt6.preprocess(
+    moc_headers: files(
+        'src/viewer/document.hh',
+        'src/viewer/pof_geometry.hh',
+    ),
+    qresources: files('src/viewer/qml.qrc'),
+    include_directories: include_directories('src'),
+    dependencies: qt6_dep,
+)
+
+executable(
+    'pofview',
+    files(
+        'src/viewer/main.cpp',
+        'src/viewer/document.cc',
+        'src/viewer/pof_geometry.cc',
+    ),
+    viewer_gen,
+    include_directories: include_directories('src'),
+    dependencies: qt6_dep,
+    link_with: pof_lib,
+    # POF chunk types use `slots` as a field name; keep Qt's signals/slots/emit
+    # macros out of the way (the viewer uses Q_SIGNALS/Q_EMIT instead).
+    cpp_args: '-DQT_NO_KEYWORDS',
+    install: true,
+)
+
 # ---- tests ----
 
 file_list_test = executable(

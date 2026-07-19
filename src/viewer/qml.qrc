@@ -1,0 +1,6 @@
+<!-- POF viewer QML resources -->
+<RCC>
+    <qresource prefix="/">
+        <file>Main.qml</file>
+    </qresource>
+</RCC>
