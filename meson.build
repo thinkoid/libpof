@@ -28,63 +28,35 @@ cpp_args = cpp.get_supported_arguments(
     '-fext-numeric-literals',
 )
 
-pcs2_sources = files(
-    'src/app/async_progress.cc',
-    'src/app/op_stack.cc',
-    'src/app/pcs2.cc',
-    'src/app/pcs2_filethread.cc',
-    'src/bsp/types.cc',
-    'src/bsp/handler.cc',
+# The POF model library: reads/writes Parallax Object Files as pure geometry
+# data, free of any GUI or renderer. The Qt viewer links against this.
+# Parked (present but out of build): cob/, dae/, vp/, model/pmf_cob.cc,
+# model/pmf_dae.cc, geometry/geo_sphere.cc -- the format converters and the
+# GL-only geosphere, kept as the seed for future format work.
+pof_sources = files(
     'src/bsp/funcs.cc',
-    'src/cob/handler.cc',
-    'src/dae/handler.cc',
-    'src/geometry/geo_sphere.cc',
+    'src/bsp/handler.cc',
+    'src/bsp/types.cc',
     'src/geometry/matrix.cc',
     'src/geometry/transform.cc',
     'src/geometry/vec3d.cc',
     'src/model/file.cc',
-    'src/model/types.cc',
-    'src/model/pmf_cob.cc',
-    'src/model/pmf_dae.cc',
     'src/model/pmf_pof.cc',
+    'src/model/types.cc',
     'src/model/versions.cc',
     'src/pof/handler.cc',
-    'src/ui/color_options_dlg.cc',
-    'src/ui/combo.cc',
-    'src/ui/editor.cc',
-    'src/ui/gl_pmf_canvas.cc',
-    'src/ui/main_panel.cc',
-    'src/ui/ogl_vertex_buffers.cc',
-    'src/ui/pcs_pref.cc',
-    'src/ui/tex_ctrl.cc',
-    'src/ui/text_ctrl.cc',
-    'src/util/file_list.cc',
     'src/util/nul_strings.cc',
-    'src/vp/reader.cc',
 )
 
-pcs2_dependencies = [
-    boost_dep,
-    dependency('epoxy'),
-    dependency('gl'),
-    dependency('glu'),
-    dependency('ILU'),
-    dependency('pugixml'),
-    dependency(
-        'wxwidgets',
-        modules: ['core', 'base', 'gl', 'adv'],
-        version: '>=3.0.5',
-    ),
-]
-
-executable(
-    'pcs2',
-    pcs2_sources,
-    include_directories: include_directories('src', 'res'),
-    dependencies: pcs2_dependencies,
+pof_lib = static_library(
+    'pof',
+    pof_sources,
+    include_directories: include_directories('src'),
+    dependencies: boost_dep,
     cpp_args: cpp_args,
-    install: true,
 )
+
+# ---- tests ----
 
 file_list_test = executable(
     'file-list-test',

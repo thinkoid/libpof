@@ -173,18 +173,5 @@ void InterpretSortNorm(unsigned int offset, unsigned char *data,
                        std::vector< pof::model::polygon_t > &polygons,
                        unsigned int &upolys);
 
-// functions for rendering a BSP's sortnorms and BBoxes
-void RenderBSP(unsigned int offset, unsigned char *data,
-               geom::vec3_t< float > obj_center);
-void RenderSortnorm(unsigned int offset, unsigned char *data,
-                    geom::vec3_t< float > obj_center);
-void RenderBBox(unsigned int offset, unsigned char *data,
-                geom::vec3_t< float > obj_center);
-void RenderUntextured(unsigned int offset, unsigned char *data,
-                      geom::vec3_t< float > obj_center);
-void RenderTextured(unsigned int offset, unsigned char *data,
-                    geom::vec3_t< float > obj_center);
-void OpenGL_RenderBox(geom::vec3_t< float > min, geom::vec3_t< float > max);
-
 
 } // namespace pof::bsp

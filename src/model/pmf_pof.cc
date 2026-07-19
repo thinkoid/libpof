@@ -2,13 +2,16 @@
 //	POF Constructor Suite 2 File Format: Load/Save function to POF
 
 #include "model/file.hh"
+#include "model/versions.hh"
 #include "pof/handler.hh"
 #include "bsp/handler.hh"
 #include "bsp/funcs.hh"
-#include "app/pcs2.hh"
 
 #include <algorithm>
 #include <cfloat>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <memory>
 
@@ -65,7 +68,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
 
     // Sub object Consversion
 
-    wxLongLong time = wxGetLocalTimeMillis();
+    auto compile_start = std::chrono::steady_clock::now();
     bool bsp_compiled = false;
     header.max_radius = 0.0f;
     for (i = 0; i < subobjects.size(); i++) {
@@ -85,7 +88,9 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         poffile.OBJ2_Add(
             *obj); // takes over object management - including pointers
     }
-    time = wxGetLocalTimeMillis() - time;
+    long compile_ms = std::chrono::duration_cast< std::chrono::milliseconds >(
+                          std::chrono::steady_clock::now() - compile_start)
+                          .count();
 
     // we succeeded in compiling - let's cache the result
     can_bsp_cache = true;
@@ -96,14 +101,11 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
 
     int idx = GetModelInfoCount();
     char cstrtmp[256];
-    wxString strtmp = PCS2_VERSION;
     sprintf(
         cstrtmp,
         "PMFSaveToPOF: Compiled on %s with %s\nmax BSP depth was %d\nmost polys in a single node was %d\nTotal Compile time was %ldms, tree generation time was %ldms",
-        std::string(strtmp.mb_str()).c_str(),
-        std::string(PCS2_COMP_VERSION.mb_str()).c_str(), model_t::BSP_MAX_DEPTH,
-        model_t::BSP_NODE_POLYS, time.ToLong(),
-        model_t::BSP_TREE_TIME.ToLong());
+        PCS2_VERSION.c_str(), PCS2_COMP_VERSION.c_str(), model_t::BSP_MAX_DEPTH,
+        model_t::BSP_NODE_POLYS, compile_ms, model_t::BSP_TREE_TIME);
 
     bool found = false;
     for (i = 0; i < model_info.size() && !found; i++) {
@@ -518,7 +520,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
 
     can_bsp_cache = false;
     for (i = 0; i < model_info.size(); i++) {
-        if (strstr(model_info[i].c_str(), PCS2_COMP_VERSION.mb_str())) {
+        if (strstr(model_info[i].c_str(), PCS2_COMP_VERSION.c_str())) {
             can_bsp_cache = true;
             break;
         }

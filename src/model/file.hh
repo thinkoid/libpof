@@ -12,40 +12,15 @@
 
 #pragma once
 
-#include <wx/msgdlg.h>
-#include <wx/longlong.h>
-
 #include "geometry/vec3d.hh"
 #include "pof/handler.hh"
 
+#include "model/async_progress.hh"
 #include "model/types.hh"
+
+#include <cmath>
 #include <string>
 #include <vector>
-#include "ui/tex_ctrl.hh"
-#include <cmath>
-#include "app/async_progress.hh"
-
-//ogl error probe
-#define ERROR_CHECK                                                              \
-    {                                                                            \
-        GLenum err = glGetError();                                               \
-        if (err != GL_NO_ERROR) {                                                \
-            wxString fileline(                                                   \
-                wxString::Format(_("%s (%d)"), _(__FILE__), __LINE__));          \
-            wxMessageBox(wxString(_("Warning OGL reported \"")) +                \
-                             wxString(reinterpret_cast< const char * >(          \
-                                          gluErrorString(err)),                  \
-                                      wxConvUTF8) +                              \
-                             _("\" at ") + fileline +                            \
-                             _("\n please report this issue"),                   \
-                         _("OpenGL Error"));                                     \
-        }                                                                        \
-    }
-
-// forward dec
-class TextureControl;
-class model_editor_ctrl_base;
-struct omnipoints;
 
 #define PMF_VERSION 103
 #define PMF_MIN_VERSION 100
@@ -120,11 +95,8 @@ private:
     bool Wireframe;
     bool Textureless;
     bool highlight_active_model;
-    bool vbos_enabled;
 
     // priv funcs
-    void RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos);
-    void RenderGeometry_vertex_buffers(int sobj, TextureControl &tc);
     int FindTexture(std::string name);
 
     bool PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_compiled,
@@ -157,15 +129,9 @@ public:
         , active_submodel(0)
         , Wireframe(false)
         , Textureless(false)
-        , vbos_enabled(false)
         , draw_bsp(false)
     { }
-    ~model_t()
-    {
-        for (unsigned int i = 0; i < subobjects.size(); i++) {
-            subobjects[i].destroy_vertex_buffer();
-        }
-    }
+    ~model_t() { }
 
     // Renderer commands
     void Rcall_Wireframe(bool tf) { Wireframe = tf; }
@@ -175,7 +141,7 @@ public:
     //
 
     //statistic trackers
-    static wxLongLong BSP_TREE_TIME;
+    static long BSP_TREE_TIME; // cumulative BSP-compile time, milliseconds
     static unsigned int BSP_MAX_DEPTH;
     static unsigned int BSP_CUR_DEPTH;
     static unsigned int BSP_NODE_POLYS;
@@ -229,11 +195,6 @@ public:
     //int LoadFromASE(std::string filename, AsyncProgress* progress, float scaler);
     int SaveToDAE(std::string filename, AsyncProgress *progres, int helpers,
                   int props_as_helpers);
-
-    // Rendering
-    void Render(TextureControl &tc, bool use_vbos, bool highlight = false);
-    void draw_shields();
-    void draw_insignia(int lod, const omnipoints &omni, GLuint texture);
 
     // Accessors
     const header_data &get_header() { return header; }
@@ -352,16 +313,7 @@ public:
 
     //interface accessors
     std::vector< std::string > get_textures() { return textures; }
-    void set_textures(const std::vector< std::string > &t)
-    {
-        if (t.size() != textures.size()) {
-            textures = t;
-            make_vertex_buffers();
-        }
-        else {
-            textures = t;
-        }
-    }
+    void set_textures(const std::vector< std::string > &t) { textures = t; }
 
     std::vector< sobj_t > get_subobjects() { return subobjects; }
     void set_subobjects(const std::vector< sobj_t > &t) { subobjects = t; }
@@ -478,11 +430,6 @@ public:
         avg /= 6.0f;
         return avg;
     }
-
-    void
-    init_vertex_buffers(bool enabled); //sets up all vertex buffers for this model
-    void make_vertex_buffers(); //sets up all vertex buffers for this model
-    void make_vertex_buffer(int sobj); //sets up vertex buffers for a subobject
 };
 
 

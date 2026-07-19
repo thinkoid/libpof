@@ -1,9 +1,10 @@
 // -*- mode: c++; -*-
 #include "bsp/funcs.hh"
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstring>
 #include <limits>
-#include <wx/stopwatch.h>
 
 #undef max
 
@@ -389,12 +390,15 @@ MakeTree(std::vector< pof::model::polygon_t > &polygons, geom::vec3_t< float > &
         return std::unique_ptr< tree_node_t >((tree_node_t *)NULL);
     }
 
-    wxLongLong time = wxGetLocalTimeMillis();
+    auto time_start = std::chrono::steady_clock::now();
     pof::model::model_t::BSP_CUR_DEPTH = 0;
     std::unique_ptr< tree_node_t > node = GenerateTreeRecursion(polygons,
                                                                   polylist);
 
-    pof::model::model_t::BSP_TREE_TIME += (wxGetLocalTimeMillis() - time).ToLong();
+    pof::model::model_t::BSP_TREE_TIME +=
+        std::chrono::duration_cast< std::chrono::milliseconds >(
+            std::chrono::steady_clock::now() - time_start)
+            .count();
     return node;
 }
 
@@ -1013,7 +1017,6 @@ TranslateFPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
-    geom::vec3_t< float > point{}, norm{};
     pof::model::polygon_t temp_poly;
 
     flat_poly_t fpoly;
@@ -1052,8 +1055,6 @@ TranslateTPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
     block_header_t blkhdr;
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
-
-    geom::vec3_t< float > point{}, norm{};
 
     tmap_poly_t tpoly;
     pof::model::polygon_t temp_poly;
@@ -1122,208 +1123,6 @@ InterpretSortNorm(unsigned int offset, unsigned char *data, defpoints_t &points,
                     upolys); // continue traversal
 
     // No tail recursion on sortnorms
-}
-
-// functions for rendering a BSP's sortnorms and BBoxes
-
-//#define __BSP_DEBUG_DRAWNORMS_
-void
-RenderBSP(unsigned int offset, unsigned char *data,
-          geom::vec3_t< float > obj_center)
-{
-    block_header_t blkhdr;
-    unsigned char *curpos = data + offset;
-    //bound_box_t *bbox;
-
-    blkhdr.Read((char *)curpos);
-
-    switch (blkhdr.id) {
-    case 0: // End of Tree
-        break;
-
-    case 1: // DEFPOINTS
-        // skip, don't need the contents
-        RenderBSP(offset + blkhdr.size, data, obj_center); // continue traversal
-        break;
-
-    case 2: // Untextured Poly
-        RenderUntextured(offset, data, obj_center);
-        break;
-
-    case 3: // Textured Poly
-        RenderTextured(offset, data, obj_center);
-        break;
-
-    case 4: // Sortnorm
-        RenderSortnorm(offset, data, obj_center); // interpret and continue
-        break;
-
-    case 5: //boundbox
-        RenderBBox(offset, data, obj_center); // continue traversal
-        break;
-
-    default:
-        break;
-    }
-}
-
-
-void
-RenderUntextured(unsigned int offset, unsigned char *data,
-                 geom::vec3_t< float > obj_center)
-{
-    block_header_t blkhdr;
-    unsigned char *curpos = data + offset;
-    blkhdr.Read((char *)curpos);
-
-#if defined(__BSP_DEBUG_DRAWNORMS_)
-    flat_poly_t fpoly;
-    fpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
-
-    // just rendering a point a line along the norm for now - just need center and normal
-    glColor3f(0.5, 0.5, 1.0);
-    geom::vec3_t< float > point = POFTranslate(fpoly.center);
-    geom::vec3_t< float > norm = point + (POFTranslate(fpoly.normal) * 5);
-
-    glBegin(GL_POINTS);
-    glVertex3fv((float *)&point);
-    glEnd();
-
-    glBegin(GL_LINE_STRIP);
-    glVertex3fv((float *)&point);
-    glVertex3fv((float *)&norm);
-    glEnd();
-    // tail recurse
-    fpoly.Destroy();
-#endif
-    RenderBSP(offset + blkhdr.size, data, obj_center);
-}
-
-
-void
-RenderTextured(unsigned int offset, unsigned char *data,
-               geom::vec3_t< float > obj_center)
-{
-    block_header_t blkhdr;
-    unsigned char *curpos = data + offset;
-    blkhdr.Read((char *)curpos);
-
-#if defined(__BSP_DEBUG_DRAWNORMS_)
-    tmap_poly_t tpoly;
-    tpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
-
-    // just rendering a point a line along the norm for now - just need center and normal
-
-    glColor3f(0.5, 0.5, 1.0);
-    geom::vec3_t< float > point = POFTranslate(tpoly.center);
-    geom::vec3_t< float > norm = point + (POFTranslate(tpoly.normal) * 5);
-
-    glBegin(GL_POINTS);
-    glVertex3fv((float *)&point);
-    glEnd();
-
-    glBegin(GL_LINE_STRIP);
-    glVertex3fv((float *)&point);
-    glVertex3fv((float *)&norm);
-    glEnd();
-    // tail recurse
-    tpoly.Destroy();
-#endif
-    RenderBSP(offset + blkhdr.size, data, obj_center);
-}
-
-
-void
-RenderSortnorm(unsigned int offset, unsigned char *data,
-               geom::vec3_t< float > obj_center)
-{
-    block_header_t blkhdr;
-    sort_norm_t snorm;
-    unsigned char *curpos = data + offset;
-
-    blkhdr.Read((char *)curpos);
-
-    snorm.Read((char *)curpos + blkhdr.MySize(), blkhdr);
-
-    // draw a cube defined by the bounding region
-    glColor3f(1.0, 0.0, 0.0);
-    OpenGL_RenderBox(POFTranslate(snorm.min_bounding_box_point),
-                     POFTranslate(snorm.max_bounding_box_point));
-
-    // continue traversal
-    if (snorm.front_offset)
-        RenderBSP(offset + snorm.front_offset, data,
-                  obj_center); // continue traversal
-
-    if (snorm.back_offset)
-        RenderBSP(offset + snorm.back_offset, data,
-                  obj_center); // continue traversal
-
-    if (snorm.prelist_offset)
-        RenderBSP(offset + snorm.prelist_offset, data,
-                  obj_center); // continue traversal
-
-    if (snorm.postlist_offset)
-        RenderBSP(offset + snorm.postlist_offset, data,
-                  obj_center); // continue traversal
-
-    if (snorm.online_offset)
-        RenderBSP(offset + snorm.online_offset, data,
-                  obj_center); // continue traversal
-
-    // No tail recursion on sortnorms
-}
-
-
-void
-RenderBBox(unsigned int offset, unsigned char *data,
-           geom::vec3_t< float > obj_center)
-{
-    block_header_t blkhdr;
-    bound_box_t bbox;
-    unsigned char *curpos = data + offset;
-
-    blkhdr.Read((char *)curpos);
-    bbox.Read((char *)curpos + blkhdr.MySize(), blkhdr);
-
-    if (blkhdr.id != 5)
-        return;
-
-    glColor3f(0.0, 1.0, 0.0);
-    OpenGL_RenderBox(POFTranslate(bbox.min_point), POFTranslate(bbox.max_point));
-
-    // tail recurse
-    RenderBSP(offset + blkhdr.size, data, obj_center);
-}
-
-
-void
-OpenGL_RenderBox(geom::vec3_t< float > min, geom::vec3_t< float > max)
-{
-    geom::vec3_t< float > points[8]{};
-
-    points[0] = geom::vec3_t< float >{ max[0], max[1], max[2] };
-    points[1] = geom::vec3_t< float >{ max[0], max[1], min[2] };
-    points[2] = geom::vec3_t< float >{ min[0], max[1], min[2] };
-    points[3] = geom::vec3_t< float >{ min[0], max[1], max[2] };
-    points[4] = geom::vec3_t< float >{ max[0], min[1], max[2] };
-    points[5] = geom::vec3_t< float >{ max[0], min[1], min[2] };
-    points[6] = geom::vec3_t< float >{ min[0], min[1], min[2] };
-    points[7] = geom::vec3_t< float >{ min[0], min[1], max[2] };
-
-    int polygons[6][4] = { { 3, 0, 4, 7 }, { 0, 1, 5, 4 }, { 0, 1, 2, 3 },
-                           { 4, 5, 6, 7 }, { 1, 2, 6, 5 }, { 2, 3, 7, 6 } };
-
-    for (int i = 0; i < 6; i++) {
-        glBegin(GL_LINE_STRIP);
-        glVertex3fv((float *)&points[polygons[i][0]]);
-        glVertex3fv((float *)&points[polygons[i][1]]);
-        glVertex3fv((float *)&points[polygons[i][2]]);
-        glVertex3fv((float *)&points[polygons[i][3]]);
-        glVertex3fv((float *)&points[polygons[i][0]]);
-
-        glEnd();
-    }
 }
 
 } // namespace pof::bsp

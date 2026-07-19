@@ -1,36 +1,29 @@
 // -*- mode: c++; -*-
-/*
-file for holding version information or anyhthing that MUST be recompiled every time
-for example anything that uses the __DATE__ or __TIME__ macros
-it's sort of hacked into the project's preprocess step to compile this file 
-if it's been modified or not. this will ensure the date and time in the title bar is acurate
-*/
+// Version strings. This file must be recompiled every build so the __DATE__/
+// __TIME__ baked into PCS2_VERSION stays accurate (wired into the build step).
 
-#include <wx/wx.h>
-#include "app/pcs2.hh"
+#include "model/versions.hh"
 
-wxString _BUILD_TIME_ = wxString(__DATE__, wxConvUTF8) + _(" ") +
-                        wxString(__TIME__, wxConvUTF8);
-
+namespace {
+const std::string build_time = std::string(__DATE__) + " " + __TIME__;
 #ifdef PUBLIC_RELEASE
-wxString BUILD_TYPE = _("Stable");
-wxString BUILD_VER = _("2.0");
+const std::string build_type = "Stable";
+const std::string build_ver = "2.0";
 #else
-wxString BUILD_TYPE = _("Alpha");
-wxString BUILD_VER = _("2.1");
+const std::string build_type = "Alpha";
+const std::string build_ver = "2.1";
 #endif
+} // namespace
 
 #ifdef _DEBUG
-wxString PCS2_VERSION = _("PCS ") + BUILD_VER + _(" ") + BUILD_TYPE +
-                        _(" Debug(") + _BUILD_TIME_ + _(")");
+const std::string PCS2_VERSION =
+    "PCS " + build_ver + " " + build_type + " Debug(" + build_time + ")";
+#elif defined(PUBLIC_RELEASE)
+const std::string PCS2_VERSION =
+    "PCS " + build_ver + " " + build_type + " (" + build_time + ")";
 #else
-
-#ifdef PUBLIC_RELEASE
-wxString PCS2_VERSION = _("PCS ") + BUILD_VER + _(" ") + BUILD_TYPE + _(" (") +
-                        _BUILD_TIME_ + _(")");
-#else
-wxString PCS2_VERSION = _("PCS ") + BUILD_VER + _(" ") + BUILD_TYPE +
-                        _(" Release(") + _BUILD_TIME_ + _(")");
+const std::string PCS2_VERSION =
+    "PCS " + build_ver + " " + build_type + " Release(" + build_time + ")";
 #endif
 
-#endif
+const std::string PCS2_COMP_VERSION = "PCS 2.0 Compiler Version 2 Final";

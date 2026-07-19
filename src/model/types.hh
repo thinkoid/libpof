@@ -5,11 +5,10 @@
 
 #include "geometry/vec3d.hh"
 #include "geometry/transform.hh"
-#include <string>
-#include "ui/ogl_vertex_buffers.hh"
 
 #include <algorithm>
 #include <iostream>
+#include <string>
 
 //shortcuts
 
@@ -186,19 +185,9 @@ struct sobj_t
                                        bounding_box_max_point, geometric_center);
     }
 
-    /*
-OGL vertex buffer stuf!
-		*/
-
-    std::vector< ogl_vertex_buffer > vertex_buffer;
-    std::vector< ogl_vertex_buffer > line_vertex_buffer; //for outlineing
-
     void Transform(model_t &model, int idx, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation, bool transform_pivot,
                    bool fixed_pivot);
-
-    void make_vertex_buffer(int tid, int texture_slot); // Sets up a vertex buffer
-    void destroy_vertex_buffer(); //frees all the stuff
 
 private:
     void TransformBefore(model_t &model, int idx);
