@@ -4,7 +4,7 @@
 #include "ui/main_panel.hh"
 #include "ui/chunk_editors.hh"
 #include "app/pcs2_filethread.hh"
-#include "vp/vp_reader.hh"
+#include "vp/reader.hh"
 #include <wx/mimetype.h>
 #include <wx/process.h>
 #include "app/async_progress.hh"
@@ -1362,7 +1362,7 @@ main_panel::open_texture_externaly(wxString filename)
         file = filename.AfterLast(':');
 
         filename = wxFileName::CreateTempFileName(_(""));
-        VolitionPackfileReader::ReadFromVP(std::string(vp_file.mb_str()),
+        pof::vp::reader_t::read_from_vp(std::string(vp_file.mb_str()),
                                            std::string(file.mb_str()),
                                            std::string(filename.mb_str()));
     }

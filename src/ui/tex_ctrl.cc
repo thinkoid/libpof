@@ -2,7 +2,7 @@
 #include "ui/tex_ctrl.hh"
 #include "util/ascii_case.hh"
 #include "util/file_list.hh"
-#include "vp/vp_reader.hh"
+#include "vp/reader.hh"
 #include <IL/il.h>
 #include <IL/ilu.h>
 #include <filesystem>
@@ -462,12 +462,12 @@ TextureControl::SearchAVP(std::string &vp, std::string &filename, size_t &size,
                           std::vector< char > &buffer, std::string &rfname,
                           size_t searchpos)
 {
-    VolitionPackfileReader VPR(vp);
-    int fileno = VPR.FindFileWild(filename + ".*", (int)searchpos);
+    pof::vp::reader_t VPR(vp);
+    int fileno = VPR.find_file_wild(filename + ".*", (int)searchpos);
     if (fileno != -1) {
-        rfname = vp + ":" + VPR.GetInfo((int)fileno).filename;
-        filename = VPR.FileName((int)fileno);
-        size = VPR.LoadFile((int)fileno, buffer);
+        rfname = vp + ":" + VPR.get_info((int)fileno).filename;
+        filename = VPR.file_name((int)fileno);
+        size = VPR.load_file((int)fileno, buffer);
         return fileno;
     }
     return -1;

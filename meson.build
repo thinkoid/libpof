@@ -60,7 +60,7 @@ pcs2_sources = files(
     'src/ui/text_ctrl.cc',
     'src/util/file_list.cc',
     'src/util/nul_strings.cc',
-    'src/vp/vp_reader.cc',
+    'src/vp/reader.cc',
 )
 
 pcs2_dependencies = [
