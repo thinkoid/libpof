@@ -6,7 +6,6 @@
 #include "util/ascii_case.hh"
 #include "model/pcs_file.hh"
 #include "bsp/funcs.hh"
-using namespace pof::bsp;
 #include <algorithm>
 #include <fstream>
 #include <set>
@@ -15,15 +14,17 @@ using namespace pof::bsp;
 #include "ui/omnipoints.hh"
 #include <wx/msgdlg.h>
 
-unsigned int PCS_Model::BSP_MAX_DEPTH = 0;
-unsigned int PCS_Model::BSP_CUR_DEPTH = 0;
-unsigned int PCS_Model::BSP_NODE_POLYS = 1;
-bool PCS_Model::BSP_COMPILE_ERROR = false;
-wxLongLong PCS_Model::BSP_TREE_TIME = 0;
+namespace pof::model {
+
+unsigned int model_t::BSP_MAX_DEPTH = 0;
+unsigned int model_t::BSP_CUR_DEPTH = 0;
+unsigned int model_t::BSP_NODE_POLYS = 1;
+bool model_t::BSP_COMPILE_ERROR = false;
+wxLongLong model_t::BSP_TREE_TIME = 0;
 
 //splits the poly at position I into two seperate polyogns, along the ith and jth vert
 bool
-PCS_Model::split_poly(std::vector< pcs_polygon > &polys, int I, int i, int j)
+model_t::split_poly(std::vector< polygon_t > &polys, int I, int i, int j)
 {
     if (i > j) {
         //for simplicities sake i will be less than j
@@ -46,8 +47,8 @@ PCS_Model::split_poly(std::vector< pcs_polygon > &polys, int I, int i, int j)
 
     polys.push_back(polys[I]);
     //make a copy of the poly
-    pcs_polygon &split1 = polys[I];
-    pcs_polygon &split2 = polys[polys.size() - 1];
+    polygon_t &split1 = polys[I];
+    polygon_t &split2 = polys[polys.size() - 1];
 
     //then remove the uneeded verts from the first and second
     int h;
@@ -146,11 +147,11 @@ full_angle(geom::vec3_t< float > A, geom::vec3_t< float > B,
 }
 
 void
-interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
+interconect_poly_on_verts(std::vector< polygon_t > &polys, int i,
                           std::vector< unsigned int > &concaves,
                           geom::vec3_t< float > &pnorm)
 {
-    pcs_polygon &poly = polys[i];
+    polygon_t &poly = polys[i];
     const unsigned int psize = polys[i].verts.size();
 
     if (concaves.size() == 1) {
@@ -166,10 +167,10 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
 
         //probly
 
-        if (PCS_Model::split_poly(polys, i, concaves[0],
+        if (model_t::split_poly(polys, i, concaves[0],
                                   (concaves[0] + poly.verts.size() / 2) %
                                       poly.verts.size())) {
-            PCS_Model::filter_polygon(polys, i);
+            model_t::filter_polygon(polys, i);
             //the first split poly will be in the same place as the one we passed
         }
     }
@@ -225,8 +226,8 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
 
         //if we found a good pair make the split,
         if (s < concaves.size()) {
-            if (PCS_Model::split_poly(polys, i, concaves[s], concaves[t])) {
-                PCS_Model::filter_polygon(polys, i);
+            if (model_t::split_poly(polys, i, concaves[s], concaves[t])) {
+                model_t::filter_polygon(polys, i);
                 //the first split poly will be in the same place as the one we passed
             }
         }
@@ -284,8 +285,8 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
             }
             if (s < concaves.size()) {
                 //we found a good split so make it
-                if (PCS_Model::split_poly(polys, i, concaves[s], t)) {
-                    PCS_Model::filter_polygon(polys, i);
+                if (model_t::split_poly(polys, i, concaves[s], t)) {
+                    model_t::filter_polygon(polys, i);
                     //the first split poly will be in the same place as the one we passed
                 }
             }
@@ -301,13 +302,13 @@ interconect_poly_on_verts(std::vector< pcs_polygon > &polys, int i,
 
 //fixes concave polygons
 void
-PCS_Model::filter_polygon(std::vector< pcs_polygon > &polys, int i)
+model_t::filter_polygon(std::vector< polygon_t > &polys, int i)
 {
     if (polys[i].verts.size() < 4)
         return;
     //no need
 
-    pcs_polygon &poly = polys[i];
+    polygon_t &poly = polys[i];
 
     unsigned int psize = polys[i].verts.size();
 
@@ -392,7 +393,7 @@ PCS_Model::filter_polygon(std::vector< pcs_polygon > &polys, int i)
 }
 
 void
-PCS_Model::filter_geometry(std::vector< pcs_polygon > &polys)
+model_t::filter_geometry(std::vector< polygon_t > &polys)
 {
     for (unsigned int i = 0; i < polys.size(); i++) {
         filter_polygon(polys, i);
@@ -415,7 +416,7 @@ File Version History
 103: Save correct BSP cache
 */
 int
-PCS_Model::LoadFromPMF(std::string filename, AsyncProgress *progress)
+model_t::LoadFromPMF(std::string filename, AsyncProgress *progress)
 //PMF = PCS Model File
 {
     this->Reset();
@@ -533,7 +534,7 @@ PCS_Model::LoadFromPMF(std::string filename, AsyncProgress *progress)
 // PCS Model File (PMF) Saver
 
 int
-PCS_Model::SaveToPMF(std::string filename, AsyncProgress *progress)
+model_t::SaveToPMF(std::string filename, AsyncProgress *progress)
 // PMF = PCS Model File
 {
     progress->setTarget(17);
@@ -624,7 +625,7 @@ PCS_Model::SaveToPMF(std::string filename, AsyncProgress *progress)
 // Resetter
 
 void
-PCS_Model::Reset()
+model_t::Reset()
 {
     //leaveing this here in case other code uses it, it needs to be something
     active_submodel = 0;
@@ -672,23 +673,21 @@ PCS_Model::Reset()
 // Accessors
 
 float
-PCS_Model::GetMaxRadius()
+model_t::GetMaxRadius()
 {
     return header.max_radius;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 float
-PCS_Model::GetMass()
+model_t::GetMass()
 {
     return header.mass;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::GetMOI(std::vector< float > &tensor)
+model_t::GetMOI(std::vector< float > &tensor)
 // float[3][3]
 {
     for (int i = 0; i < 3; i++)
@@ -696,162 +695,142 @@ PCS_Model::GetMOI(std::vector< float > &tensor)
             tensor[(3 * i) + j] = header.MOI[i][j];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 geom::vec3_t< float >
-PCS_Model::GetMinBounding()
+model_t::GetMinBounding()
 {
     return header.min_bounding;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 geom::vec3_t< float >
-PCS_Model::GetMaxBounding()
+model_t::GetMaxBounding()
 {
     return header.max_bounding;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 geom::vec3_t< float >
-PCS_Model::GetCenterOfMass()
+model_t::GetCenterOfMass()
 {
     return header.mass_center;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 geom::vec3_t< float >
-PCS_Model::GetAutoCenter()
+model_t::GetAutoCenter()
 {
     return autocentering;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 std::string &
-PCS_Model::ModelInfo(unsigned int idx)
+model_t::ModelInfo(unsigned int idx)
 {
     return model_info[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetLODCount()
+model_t::GetLODCount()
 {
     return header.detail_levels.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetDebrisCount()
+model_t::GetDebrisCount()
 {
     return header.debris_pieces.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetCrossSectCount()
+model_t::GetCrossSectCount()
 {
     return header.cross_sections.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetTexturesCount()
+model_t::GetTexturesCount()
 {
     return textures.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetSOBJCount()
+model_t::GetSOBJCount()
 {
     return subobjects.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetEyeCount()
+model_t::GetEyeCount()
 {
     return eyes.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetSpecialCount()
+model_t::GetSpecialCount()
 {
     return special.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetWeaponCount()
+model_t::GetWeaponCount()
 {
     return weapons.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetTurretCount()
+model_t::GetTurretCount()
 {
     return turrets.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetDockingCount()
+model_t::GetDockingCount()
 {
     return docking.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetThrusterCount()
+model_t::GetThrusterCount()
 {
     return thrusters.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetShldTriCount()
+model_t::GetShldTriCount()
 {
     return shield_mesh.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetInsigniaCount()
+model_t::GetInsigniaCount()
 {
     return insignia.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetPathCount()
+model_t::GetPathCount()
 {
     return ai_paths.size();
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::GetLightCount()
+model_t::GetLightCount()
 {
     return light_arrays.size();
 }
@@ -859,119 +838,105 @@ PCS_Model::GetLightCount()
 // Referencers (both Acc/Mod)
 
 int &
-PCS_Model::LOD(unsigned int idx)
+model_t::LOD(unsigned int idx)
 {
     return header.detail_levels[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int &
-PCS_Model::Debris(unsigned int idx)
+model_t::Debris(unsigned int idx)
 {
     return header.debris_pieces[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_crs_sect &
-PCS_Model::CrossSect(unsigned int idx)
+crs_sect_t &
+model_t::CrossSect(unsigned int idx)
 {
     return header.cross_sections[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 std::string &
-PCS_Model::Texture(unsigned int idx)
+model_t::Texture(unsigned int idx)
 {
     return textures[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_sobj &
-PCS_Model::SOBJ(unsigned int idx)
+sobj_t &
+model_t::SOBJ(unsigned int idx)
 {
     return subobjects[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_eye_pos &
-PCS_Model::Eye(unsigned int idx)
+eye_pos_t &
+model_t::Eye(unsigned int idx)
 {
     return eyes[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_special &
-PCS_Model::Special(unsigned int idx)
+special_t &
+model_t::Special(unsigned int idx)
 {
     return special[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_slot &
-PCS_Model::Weapon(unsigned int idx)
+slot_t &
+model_t::Weapon(unsigned int idx)
 {
     return weapons[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_turret &
-PCS_Model::Turret(unsigned int idx)
+turret_t &
+model_t::Turret(unsigned int idx)
 {
     return turrets[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_dock_point &
-PCS_Model::Dock(unsigned int idx)
+dock_point_t &
+model_t::Dock(unsigned int idx)
 {
     return docking[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_thruster &
-PCS_Model::Thruster(unsigned int idx)
+thruster_t &
+model_t::Thruster(unsigned int idx)
 {
     return thrusters[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_shield_triangle &
-PCS_Model::ShldTri(unsigned int idx)
+shield_triangle_t &
+model_t::ShldTri(unsigned int idx)
 {
     return shield_mesh[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_insig &
-PCS_Model::Insignia(unsigned int idx)
+insig_t &
+model_t::Insignia(unsigned int idx)
 {
     return insignia[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_path &
-PCS_Model::Path(unsigned int idx)
+path_t &
+model_t::Path(unsigned int idx)
 {
     return ai_paths[idx];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-pcs_glow_array &
-PCS_Model::Light(unsigned int idx)
+glow_array_t &
+model_t::Light(unsigned int idx)
 {
     return light_arrays[idx];
 }
@@ -979,23 +944,21 @@ PCS_Model::Light(unsigned int idx)
 // Modifiers
 
 void
-PCS_Model::SetMaxRadius(float rad)
+model_t::SetMaxRadius(float rad)
 {
     header.max_radius = rad;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetMass(float mass)
+model_t::SetMass(float mass)
 {
     this->header.mass = mass;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetMOI(float tensor[3][3])
+model_t::SetMOI(float tensor[3][3])
 // float[3][3]
 {
     for (int i = 0; i < 3; i++)
@@ -1003,42 +966,37 @@ PCS_Model::SetMOI(float tensor[3][3])
             header.MOI[i][j] = tensor[i][j];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetMinBounding(const geom::vec3_t< float > &bnd)
+model_t::SetMinBounding(const geom::vec3_t< float > &bnd)
 {
     header.min_bounding = bnd;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetMaxBounding(const geom::vec3_t< float > &bnd)
+model_t::SetMaxBounding(const geom::vec3_t< float > &bnd)
 {
     header.max_bounding = bnd;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetCenterOfMass(const geom::vec3_t< float > &cnt)
+model_t::SetCenterOfMass(const geom::vec3_t< float > &cnt)
 {
     header.mass_center = cnt;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetAutoCenter(const geom::vec3_t< float > &cnt)
+model_t::SetAutoCenter(const geom::vec3_t< float > &cnt)
 {
     autocentering = cnt;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddModelInfo(std::string info)
+model_t::AddModelInfo(std::string info)
 {
     /*unsigned int idx = model_info.size();
 	model_info.resize(idx+1);
@@ -1046,18 +1004,16 @@ PCS_Model::AddModelInfo(std::string info)
     model_info.push_back(info);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetModelInfo(unsigned int idx, std::string info)
+model_t::SetModelInfo(unsigned int idx, std::string info)
 {
     model_info[idx] = info;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddLOD(int sobj)
+model_t::AddLOD(int sobj)
 {
     /*	unsigned int idx = header.detail_levels.size();
 	header.detail_levels.resize(idx+1);
@@ -1065,18 +1021,16 @@ PCS_Model::AddLOD(int sobj)
     header.detail_levels.push_back(sobj);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelLOD(unsigned int idx)
+model_t::DelLOD(unsigned int idx)
 {
     header.detail_levels.erase(header.detail_levels.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddDebris(int sobj)
+model_t::AddDebris(int sobj)
 {
     /*	unsigned int idx = header.debris_pieces.size();
 	header.debris_pieces.resize(idx+1);
@@ -1084,34 +1038,30 @@ PCS_Model::AddDebris(int sobj)
     header.debris_pieces.push_back(sobj);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelDebris(unsigned int idx)
+model_t::DelDebris(unsigned int idx)
 {
     header.debris_pieces.erase(header.debris_pieces.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddCrossSect(pcs_crs_sect *cs)
+model_t::AddCrossSect(crs_sect_t *cs)
 {
     PCS_ADD_TO_VEC(header.cross_sections, cs)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelCrossSect(unsigned int idx)
+model_t::DelCrossSect(unsigned int idx)
 {
     header.cross_sections.erase(header.cross_sections.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::maybeAddTexture(std::string txt)
+model_t::maybeAddTexture(std::string txt)
 {
     const auto texture = std::ranges::find(textures, txt);
     if (texture != textures.end())
@@ -1121,10 +1071,9 @@ PCS_Model::maybeAddTexture(std::string txt)
     return index;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddTextures(std::string txt)
+model_t::AddTextures(std::string txt)
 {
     //unsigned int idx = textures.size();
     //textures.resize(idx+1);
@@ -1132,26 +1081,24 @@ PCS_Model::AddTextures(std::string txt)
     textures.push_back(txt);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelTextures(unsigned int idx)
+model_t::DelTextures(unsigned int idx)
 {
     textures.erase(textures.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddSOBJ(pcs_sobj *obj)
+model_t::AddSOBJ(sobj_t *obj)
 {
-    pmf_bsp_cache cache;
+    bsp_cache_t cache;
     cache.decache();
     bsp_cache.push_back(cache);
     if (obj)
         subobjects.push_back(*obj);
     else {
-        pcs_sobj empty;
+        sobj_t empty;
         subobjects.push_back(empty);
     }
     if (vbos_enabled) {
@@ -1161,10 +1108,9 @@ PCS_Model::AddSOBJ(pcs_sobj *obj)
     }
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelSOBJ(int idx)
+model_t::DelSOBJ(int idx)
 {
     //we have to push down every reference to every subobject after this one
     //and mark each reference to this one as -1 (none, or root) or just erase it, or reparent it
@@ -1247,10 +1193,9 @@ PCS_Model::DelSOBJ(int idx)
     subobjects.erase(subobjects.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::SetObjectChanged(unsigned int idx)
+model_t::SetObjectChanged(unsigned int idx)
 {
     if (idx >= subobjects.size())
         return;
@@ -1262,180 +1207,159 @@ PCS_Model::SetObjectChanged(unsigned int idx)
         bsp_cache[idx].changed = true;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddEye(pcs_eye_pos *eye)
+model_t::AddEye(eye_pos_t *eye)
 {
     PCS_ADD_TO_VEC(eyes, eye)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelEye(unsigned int idx)
+model_t::DelEye(unsigned int idx)
 {
     eyes.erase(eyes.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddSpecial(pcs_special *spcl)
+model_t::AddSpecial(special_t *spcl)
 {
     PCS_ADD_TO_VEC(special, spcl)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelSpecial(unsigned int idx)
+model_t::DelSpecial(unsigned int idx)
 {
     special.erase(special.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddWeapon(pcs_slot *weap)
+model_t::AddWeapon(slot_t *weap)
 {
     PCS_ADD_TO_VEC(weapons, weap)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelWeapon(unsigned int idx)
+model_t::DelWeapon(unsigned int idx)
 {
     weapons.erase(weapons.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddTurret(pcs_turret *trrt)
+model_t::AddTurret(turret_t *trrt)
 {
     turrets.push_back(*trrt);
     //	PCS_ADD_TO_VEC(turrets, trrt)
     //was getting an invalid allocation size with this for some reason
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelTurret(unsigned int idx)
+model_t::DelTurret(unsigned int idx)
 {
     turrets.erase(turrets.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddDocking(pcs_dock_point *dock)
+model_t::AddDocking(dock_point_t *dock)
 {
     PCS_ADD_TO_VEC(docking, dock)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelDocking(unsigned int idx)
+model_t::DelDocking(unsigned int idx)
 {
     docking.erase(docking.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddThruster(pcs_thruster *thrust)
+model_t::AddThruster(thruster_t *thrust)
 {
     PCS_ADD_TO_VEC(thrusters, thrust)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelThruster(unsigned int idx)
+model_t::DelThruster(unsigned int idx)
 {
     thrusters.erase(thrusters.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddShldTri(pcs_shield_triangle *stri)
+model_t::AddShldTri(shield_triangle_t *stri)
 {
     PCS_ADD_TO_VEC(shield_mesh, stri)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelShldTri(unsigned int idx)
+model_t::DelShldTri(unsigned int idx)
 {
     shield_mesh.erase(shield_mesh.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddInsignia(pcs_insig *insig)
+model_t::AddInsignia(insig_t *insig)
 {
     PCS_ADD_TO_VEC(insignia, insig)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelInsignia(unsigned int idx)
+model_t::DelInsignia(unsigned int idx)
 {
     insignia.erase(insignia.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddPath(pcs_path *path)
+model_t::AddPath(path_t *path)
 {
     PCS_ADD_TO_VEC(ai_paths, path)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelPath(unsigned int idx)
+model_t::DelPath(unsigned int idx)
 {
     ai_paths.erase(ai_paths.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::AddLight(pcs_glow_array *lights)
+model_t::AddLight(glow_array_t *lights)
 {
     PCS_ADD_TO_VEC(light_arrays, lights)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::DelLight(unsigned int idx)
+model_t::DelLight(unsigned int idx)
 {
     light_arrays.erase(light_arrays.begin() + idx);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::Calculate_Smoothing_Data(int &sobjs_comp)
+model_t::Calculate_Smoothing_Data(int &sobjs_comp)
 {
     std::vector< std::vector< int > >
         covertals; // other polygons that share a vertex with us
     unsigned int i, j, k, l, m, cvc;
     bool tBool; //, afKill;
     geom::vec3_t< float > tvect{}; //, *vects;
-    pcs_sobj *sobj;
-    //pcs_polygon *polA, *polB;
+    sobj_t *sobj;
+    //polygon_t *polA, *polB;
     if (has_fullsmoothing_data)
         return;
 
@@ -1542,10 +1466,9 @@ PCS_Model::Calculate_Smoothing_Data(int &sobjs_comp)
     has_fullsmoothing_data = true;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::draw_shields()
+model_t::draw_shields()
 {
     glDisable(GL_TEXTURE_2D);
     glEnable(GL_LIGHTING);
@@ -1593,10 +1516,9 @@ PCS_Model::draw_shields()
     glDepthMask(GL_TRUE);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::draw_insignia(int lod, const omnipoints &omni, GLuint texture)
+model_t::draw_insignia(int lod, const omnipoints &omni, GLuint texture)
 {
     if (Wireframe) {
         return;
@@ -1631,10 +1553,10 @@ PCS_Model::draw_insignia(int lod, const omnipoints &omni, GLuint texture)
     }
 
     for (unsigned int i = 0; i < insignia.size(); i++) {
-        pcs_insig &insig = insignia[i];
+        insig_t &insig = insignia[i];
         if (lod == insig.lod) {
             for (unsigned int j = 0; j < insig.faces.size(); j++) {
-                pcs_insig_face &face = insig.faces[j];
+                insig_face_t &face = insig.faces[j];
                 glBegin(GL_POLYGON);
                 for (unsigned int k = 0; k < 3; k++) {
                     geom::vec3_t< float > offsetted(face.verts[k] + insig.offset);
@@ -1678,10 +1600,9 @@ PCS_Model::draw_insignia(int lod, const omnipoints &omni, GLuint texture)
     glDepthMask(GL_TRUE);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::Render(TextureControl &tc, bool use_vbos, bool highlight)
+model_t::Render(TextureControl &tc, bool use_vbos, bool highlight)
 {
     if (header.detail_levels.size() < 1)
         return; // nothing to do
@@ -1705,10 +1626,9 @@ PCS_Model::Render(TextureControl &tc, bool use_vbos, bool highlight)
     }
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
+model_t::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
 {
     bool vertex_buffers = gl_supports_vertex_buffer_objects();
     const bool multitexture = gl_supports_multitexture();
@@ -1747,7 +1667,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
 		glMaterialfv( GL_FRONT_AND_BACK, GL_AMBIENT, light_zero );
 		glMaterialfv( GL_FRONT_AND_BACK, GL_EMISSION, light_zero );
 	*/
-        std::vector< pcs_polygon > &polygons = subobjects[sobj].polygons;
+        std::vector< polygon_t > &polygons = subobjects[sobj].polygons;
         // render geometry
         int tex_id = -1, glow_tex_id = -1, shine_tex_id = -1;
         glColor4f(1.0, 1.0, 1.0, 1.0); // clear any color
@@ -1923,7 +1843,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
 
         //highlight active model
         if (highlight_active_model && sobj == active_submodel) {
-            OpenGL_RenderBox(
+            pof::bsp::OpenGL_RenderBox(
                 subobjects[sobj].bounding_box_min_point_overridden
                     ? subobjects[sobj].bounding_box_min_point_override
                     : subobjects[sobj].bounding_box_min_point,
@@ -1971,7 +1891,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
 		gluSphere(quadratic,subobjects[sobj].radius,32,32);
 		gluDeleteQuadric(quadratic);				// Delete Quadratic - Free Resources*/
 
-        RenderBSP(0, (unsigned char *)&bsp_cache[sobj].bsp_data.front(),
+        pof::bsp::RenderBSP(0, (unsigned char *)&bsp_cache[sobj].bsp_data.front(),
                   subobjects[sobj].geometric_center);
     }
 
@@ -1982,7 +1902,7 @@ PCS_Model::RenderGeometryRecursive(int sobj, TextureControl &tc, bool use_vbos)
 }
 
 void
-PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
+model_t::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
 {
     const bool multitexture = gl_supports_multitexture();
     // Prep for rendering the geometry
@@ -2150,7 +2070,7 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
         else
             glColor4ubv((GLubyte *)get_SOBJ_color().col);
         if (highlight_active_model && active_submodel == sobj)
-            OpenGL_RenderBox(
+            pof::bsp::OpenGL_RenderBox(
                 subobjects[sobj].bounding_box_min_point_overridden
                     ? subobjects[sobj].bounding_box_min_point_override
                     : subobjects[sobj].bounding_box_min_point,
@@ -2231,10 +2151,9 @@ PCS_Model::RenderGeometry_vertex_buffers(int sobj, TextureControl &tc)
     ERROR_CHECK;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 geom::vec3_t< float >
-PCS_Model::OffsetFromParent(int ObjNum)
+model_t::OffsetFromParent(int ObjNum)
 {
     geom::vec3_t< float > RetVal{};
     int parnum;
@@ -2248,10 +2167,9 @@ PCS_Model::OffsetFromParent(int ObjNum)
     }
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 int
-PCS_Model::FindTexture(std::string name)
+model_t::FindTexture(std::string name)
 {
     for (unsigned int i = 0; i < textures.size(); i++)
         if (textures[i] == name)
@@ -2260,7 +2178,7 @@ PCS_Model::FindTexture(std::string name)
 }
 
 geom::mat3_t< float >
-PCS_Model::moi_recalculate(int Xres, int Zres)
+model_t::moi_recalculate(int Xres, int Zres)
 {
     float xw = (header.max_bounding[0] - header.min_bounding[0]) / (Xres);
     float zw = (header.max_bounding[2] - header.min_bounding[2]) / (Zres);
@@ -2288,7 +2206,7 @@ PCS_Model::moi_recalculate(int Xres, int Zres)
 }
 
 geom::mat3_t< float >
-PCS_Model::moi_recalculate(float X, float Z, float xw, float zw)
+model_t::moi_recalculate(float X, float Z, float xw, float zw)
 {
     std::vector< geom::vec3_t< float > > cpoints;
     if (!moi_colide(cpoints, X, Z))
@@ -2304,7 +2222,7 @@ PCS_Model::moi_recalculate(float X, float Z, float xw, float zw)
 }
 
 geom::mat3_t< float >
-PCS_Model::moi_recalculate(float X, float Z, float xw, float zw, float Y,
+model_t::moi_recalculate(float X, float Z, float xw, float zw, float Y,
                            float dy)
 {
     geom::mat3_t< float > ret{};
@@ -2328,7 +2246,7 @@ PCS_Model::moi_recalculate(float X, float Z, float xw, float zw, float Y,
 }
 
 geom::vec3_t< float >
-poly_min(pcs_polygon &poly)
+poly_min(polygon_t &poly)
 {
     geom::vec3_t< float > ret{};
     ret = poly.verts[0].point;
@@ -2345,7 +2263,7 @@ poly_min(pcs_polygon &poly)
 }
 
 geom::vec3_t< float >
-poly_max(pcs_polygon &poly)
+poly_max(polygon_t &poly)
 {
     geom::vec3_t< float > ret{};
     ret = poly.verts[0].point;
@@ -2363,7 +2281,7 @@ poly_max(pcs_polygon &poly)
 
 bool
 point_face(const geom::vec3_t< float > &point,
-           const std::vector< pcs_vertex > &verts,
+           const std::vector< vertex_t > &verts,
            const geom::vec3_t< float > &normal)
 {
     std::vector< geom::vec3_t< float > > v(verts.size());
@@ -2374,12 +2292,12 @@ point_face(const geom::vec3_t< float > &point,
 }
 
 bool
-PCS_Model::moi_colide(std::vector< geom::vec3_t< float > > &cpoints, float x,
+model_t::moi_colide(std::vector< geom::vec3_t< float > > &cpoints, float x,
                       float z)
 {
-    pcs_sobj &model = subobjects[header.detail_levels[0]];
+    sobj_t &model = subobjects[header.detail_levels[0]];
     for (unsigned int i = 0; i < model.polygons.size(); i++) {
-        pcs_polygon &poly = model.polygons[i];
+        polygon_t &poly = model.polygons[i];
         geom::vec3_t< float > min = poly_min(poly);
         geom::vec3_t< float > max = poly_max(poly);
         if (x > max[0] || x < min[0])
@@ -2415,14 +2333,14 @@ PCS_Model::moi_colide(std::vector< geom::vec3_t< float > > &cpoints, float x,
 }
 
 void
-PCS_Model::Transform(const geom::transform_t &transform,
+model_t::Transform(const geom::transform_t &transform,
                      const geom::vec3_t< float > &translation)
 {
     std::set< int > dock_paths;
     header.min_bounding = geom::vec3_t< float >{ FLT_MAX, FLT_MAX, FLT_MAX };
     header.max_bounding = geom::vec3_t< float >{ -FLT_MAX, -FLT_MAX, -FLT_MAX };
     header.max_radius = 0.0f;
-    for (std::vector< pcs_sobj >::iterator it = subobjects.begin();
+    for (std::vector< sobj_t >::iterator it = subobjects.begin();
          it < subobjects.end(); ++it) {
         if (it->parent_sobj == -1) {
             it->Transform(*this, (int)(it - subobjects.begin()), transform,
@@ -2433,15 +2351,15 @@ PCS_Model::Transform(const geom::transform_t &transform,
         header.min_bounding = geom::vec3_t< float >{ 0.0f, 0.0f, 0.0f };
         header.max_bounding = geom::vec3_t< float >{ 0.0f, 0.0f, 0.0f };
     }
-    for (std::vector< pcs_special >::iterator it = special.begin();
+    for (std::vector< special_t >::iterator it = special.begin();
          it < special.end(); ++it) {
         it->Transform(*this, transform, translation);
     }
-    for (std::vector< pcs_slot >::iterator it = weapons.begin();
+    for (std::vector< slot_t >::iterator it = weapons.begin();
          it < weapons.end(); ++it) {
         it->Transform(transform, translation);
     }
-    for (std::vector< pcs_dock_point >::iterator it = docking.begin();
+    for (std::vector< dock_point_t >::iterator it = docking.begin();
          it < docking.end(); ++it) {
         it->Transform(*this, transform, translation);
         for (std::vector< int >::iterator jt = it->paths.begin();
@@ -2449,19 +2367,19 @@ PCS_Model::Transform(const geom::transform_t &transform,
             dock_paths.insert(*jt);
         }
     }
-    for (std::vector< pcs_thruster >::iterator it = thrusters.begin();
+    for (std::vector< thruster_t >::iterator it = thrusters.begin();
          it < thrusters.end(); ++it) {
         it->Transform(transform, translation);
     }
-    for (std::vector< pcs_shield_triangle >::iterator it = shield_mesh.begin();
+    for (std::vector< shield_triangle_t >::iterator it = shield_mesh.begin();
          it < shield_mesh.end(); ++it) {
         it->Transform(*this, transform, translation);
     }
-    for (std::vector< pcs_insig >::iterator it = insignia.begin();
+    for (std::vector< insig_t >::iterator it = insignia.begin();
          it < insignia.end(); ++it) {
         it->Transform(transform, translation);
     }
-    for (std::vector< pcs_path >::iterator it = ai_paths.begin();
+    for (std::vector< path_t >::iterator it = ai_paths.begin();
          it < ai_paths.end(); ++it) {
         if (it->parent.empty() &&
             dock_paths.find((int)(it - ai_paths.begin())) != dock_paths.end()) {
@@ -2476,3 +2394,5 @@ PCS_Model::Transform(const geom::transform_t &transform,
     header.max_bounding_override = transform * header.max_bounding_override +
                                    translation;
 }
+
+} // namespace pof::model

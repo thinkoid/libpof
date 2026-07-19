@@ -500,7 +500,7 @@ EVT_wxAsyncProgressStartEvt(OPEN_FILE_PROGRESS_MESSAGER, main_panel::open_progba
 
     //copy all decendents of subobject number copied_sobj
     //to model with parent_new being copied_sobj's place in model
-    void copy_child_subobjects(PCS_Model &model, int parent_new, int copied_sobj)
+    void copy_child_subobjects(pof::model::model_t &model, int parent_new, int copied_sobj)
 {
     for (int i = 0; i < model.GetSOBJCount(); i++) {
         if (model.SOBJ(i).parent_sobj == copied_sobj) {
@@ -555,7 +555,7 @@ main_panel::on_cpy_sobj(wxCommandEvent &event)
         for (int i = 0; i < model.GetTurretCount(); i++) {
             if (model.Turret(i).sobj_parent == model.get_active_model()) {
                 model.AddTurret(&model.Turret(i));
-                pcs_turret &active_turret = model.Turret(model.GetTurretCount() -
+                pof::model::turret_t &active_turret = model.Turret(model.GetTurretCount() -
                                                          1);
                 if (active_turret.sobj_parent == active_turret.sobj_par_phys) {
                     active_turret.sobj_par_phys = active_turret.sobj_parent =
@@ -589,7 +589,7 @@ main_panel::on_cpy_sobj(wxCommandEvent &event)
 //delete all decendents of subobject number del_sobj
 //returns the first (position in the array) deleted object
 int
-delete_child_subobjects(PCS_Model &model, int del_sobj)
+delete_child_subobjects(pof::model::model_t &model, int del_sobj)
 {
     int ret = INT_MAX;
     for (unsigned int i = 0; (int)i < model.GetSOBJCount(); i++) {
@@ -669,12 +669,12 @@ main_panel::on_del_sobj(wxCommandEvent &event)
 }
 
 void
-remap_texture_ids(pcs_sobj &sobj, std::vector< std::string > &textures,
+remap_texture_ids(pof::model::sobj_t &sobj, std::vector< std::string > &textures,
                   const std::vector< std::string > &other_textures,
                   std::map< std::string, int > &texture_map,
                   std::vector< int > &texture_id_map)
 {
-    for (std::vector< pcs_polygon >::iterator it = sobj.polygons.begin();
+    for (std::vector< pof::model::polygon_t >::iterator it = sobj.polygons.begin();
          it < sobj.polygons.end(); ++it) {
         if (it->texture_id != -1) {
             if (texture_id_map[it->texture_id] == -1) {
@@ -692,7 +692,7 @@ remap_texture_ids(pcs_sobj &sobj, std::vector< std::string > &textures,
 }
 
 void
-copy_subobjects(PCS_Model &destination, PCS_Model &source, int sobj, int parent,
+copy_subobjects(pof::model::model_t &destination, pof::model::model_t &source, int sobj, int parent,
                 bool children, bool turret, bool path,
                 std::vector< std::string > &textures,
                 const std::vector< std::string > &other_textures,
@@ -766,7 +766,7 @@ main_panel::on_load_chunk(wxCommandEvent &event)
     if (fdlg.ShowModal() != wxID_OK)
         return;
 
-    PCS_Model import_model;
+    pof::model::model_t import_model;
 
     if (!LoadImportModel(std::string(fdlg.GetPath().mb_str()), &import_model))
         return;
@@ -882,7 +882,7 @@ main_panel::on_load_chunk(wxCommandEvent &event)
 }
 
 void
-main_panel::import_sobj_metadata(PCS_Model &import_model)
+main_panel::import_sobj_metadata(pof::model::model_t &import_model)
 {
     typedef std::map< std::string, int > NameIdMap;
     NameIdMap local_map;
@@ -890,10 +890,10 @@ main_panel::import_sobj_metadata(PCS_Model &import_model)
         local_map[model.SOBJ(i).name] = i;
     }
     for (int i = 0; i < import_model.GetSOBJCount(); i++) {
-        pcs_sobj &sobj = import_model.SOBJ(i);
+        pof::model::sobj_t &sobj = import_model.SOBJ(i);
         NameIdMap::iterator it = local_map.find(sobj.name);
         if (it != local_map.end()) {
-            pcs_sobj &local_sobj = model.SOBJ(it->second);
+            pof::model::sobj_t &local_sobj = model.SOBJ(it->second);
             local_sobj.properties = sobj.properties;
             local_sobj.movement_type = sobj.movement_type;
             local_sobj.movement_axis = sobj.movement_axis;
@@ -902,16 +902,16 @@ main_panel::import_sobj_metadata(PCS_Model &import_model)
 }
 
 void
-main_panel::import_turrets(PCS_Model &import_model)
+main_panel::import_turrets(pof::model::model_t &import_model)
 {
     typedef std::map< std::string, int > NameIdMap;
     NameIdMap local_map;
     for (int i = 0; i < model.GetSOBJCount(); i++) {
         local_map[model.SOBJ(i).name] = i;
     }
-    std::vector< pcs_turret > turrets;
+    std::vector< pof::model::turret_t > turrets;
     for (int i = 0; i < import_model.GetTurretCount(); i++) {
-        pcs_turret &import_turret = import_model.Turret(i);
+        pof::model::turret_t &import_turret = import_model.Turret(i);
         if (import_turret.sobj_parent > 0 &&
             import_turret.sobj_parent < import_model.GetSOBJCount() &&
             import_turret.sobj_par_phys > 0 &&
@@ -930,7 +930,7 @@ main_panel::import_turrets(PCS_Model &import_model)
                 local_phys_parent = jt->second;
             }
             if (local_phys_parent != -1 && local_parent != -1) {
-                pcs_turret turret(import_turret);
+                pof::model::turret_t turret(import_turret);
                 turret.sobj_parent = local_parent;
                 turret.sobj_par_phys = local_phys_parent;
                 turrets.push_back(turret);
@@ -995,7 +995,7 @@ main_panel::Destroy()
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 bool
-main_panel::LoadImportModel(std::string filename, PCS_Model *import_model)
+main_panel::LoadImportModel(std::string filename, pof::model::model_t *import_model)
 {
     AsyncProgress *prog_messenger(
         new wxAsyncProgress(this, OPEN_IMPORT_PROGRESS_MESSAGER));
@@ -1070,7 +1070,7 @@ main_panel::LoadImportModel(std::string filename, PCS_Model *import_model)
 void
 main_panel::global_import(std::string filename)
 {
-    PCS_Model import_model;
+    pof::model::model_t import_model;
 
     if (!LoadImportModel(filename, &import_model))
         return;
@@ -1096,7 +1096,7 @@ main_panel::global_import(std::string filename)
 void
 main_panel::ImportGeometry(std::string filename)
 {
-    PCS_Model import_model;
+    pof::model::model_t import_model;
 
     if (!LoadImportModel(filename, &import_model))
         return;
@@ -1118,7 +1118,7 @@ main_panel::ImportGeometry(std::string filename)
                         : static_cast< int >(texture - txts.begin());
     }
 
-    pcs_sobj tSobj;
+    pof::model::sobj_t tSobj;
 
     std::map< int, int > sobjIDs;
 
@@ -1237,7 +1237,7 @@ main_panel::open_progbar_end(wxAsyncProgressEndEvt &event)
     control_panel->Destroy();
     control_panel = NULL;
     control_sizer->Add(
-        control_panel = new model_editor_ctrl< header_data, header_ctrl >(
+        control_panel = new model_editor_ctrl< pof::model::header_data, header_ctrl >(
             control_pane, model, HDR2),
         1.0, wxEXPAND);
     control_panel->set_data(model);
@@ -1933,13 +1933,13 @@ main_panel::on_tree_selection(wxTreeEvent &event)
         switch (id.type) {
         case HDR2:
             control_sizer->Add(
-                control_panel = new model_editor_ctrl< header_data, header_ctrl >(
+                control_panel = new model_editor_ctrl< pof::model::header_data, header_ctrl >(
                     control_pane, model, HDR2),
                 1.0, wxEXPAND);
             break;
         case SOBJ:
             control_sizer->Add(
-                control_panel = new model_editor_ctrl< pcs_sobj, SOBJ_ctrl >(
+                control_panel = new model_editor_ctrl< pof::model::sobj_t, SOBJ_ctrl >(
                     control_pane, model, SOBJ, mod_n),
                 1.0, wxEXPAND);
             break;
@@ -1953,61 +1953,61 @@ main_panel::on_tree_selection(wxTreeEvent &event)
         case WEAP:
         case GPNT:
             control_sizer->Add(
-                control_panel = new model_editor_ctrl< std::vector< pcs_slot >,
+                control_panel = new model_editor_ctrl< std::vector< pof::model::slot_t >,
                                                        WPNT_ctrl< GUN > >(
                     control_pane, model, GPNT),
                 1.0, wxEXPAND);
             break;
         case MPNT:
             control_sizer->Add(
-                control_panel = new model_editor_ctrl< std::vector< pcs_slot >,
+                control_panel = new model_editor_ctrl< std::vector< pof::model::slot_t >,
                                                        WPNT_ctrl< MISSILE > >(
                     control_pane, model, MPNT),
                 1.0, wxEXPAND);
             break;
         case DOCK:
             control_sizer->Add(control_panel = new model_editor_ctrl<
-                                   std::vector< pcs_dock_point >, DOCK_ctrl >(
+                                   std::vector< pof::model::dock_point_t >, DOCK_ctrl >(
                                    control_pane, model, DOCK),
                                1.0, wxEXPAND);
             break;
         case SPCL:
             control_sizer->Add(
                 control_panel =
-                    new model_editor_ctrl< std::vector< pcs_special >, SPCL_ctrl >(
+                    new model_editor_ctrl< std::vector< pof::model::special_t >, SPCL_ctrl >(
                         control_pane, model, SPCL),
                 1.0, wxEXPAND);
             break;
         case EYE:
             control_sizer->Add(
                 control_panel =
-                    new model_editor_ctrl< std::vector< pcs_eye_pos >, EYE_ctrl >(
+                    new model_editor_ctrl< std::vector< pof::model::eye_pos_t >, EYE_ctrl >(
                         control_pane, model, EYE),
                 1.0, wxEXPAND);
             break;
         case FUEL:
             control_sizer->Add(control_panel = new model_editor_ctrl<
-                                   std::vector< pcs_thruster >, FUEL_ctrl >(
+                                   std::vector< pof::model::thruster_t >, FUEL_ctrl >(
                                    control_pane, model, FUEL),
                                1.0, wxEXPAND);
             break;
         case TGUN:
             control_sizer->Add(
                 control_panel =
-                    new model_editor_ctrl< std::vector< pcs_turret >, TGUN_ctrl >(
+                    new model_editor_ctrl< std::vector< pof::model::turret_t >, TGUN_ctrl >(
                         control_pane, model, TGUN),
                 1.0, wxEXPAND);
             break;
         case GLOW:
             control_sizer->Add(control_panel = new model_editor_ctrl<
-                                   std::vector< pcs_glow_array >, GLOW_ctrl >(
+                                   std::vector< pof::model::glow_array_t >, GLOW_ctrl >(
                                    control_pane, model, GLOW),
                                1.0, wxEXPAND);
             break;
         case PATH:
             control_sizer->Add(
                 control_panel =
-                    new model_editor_ctrl< std::vector< pcs_path >, PATH_ctrl >(
+                    new model_editor_ctrl< std::vector< pof::model::path_t >, PATH_ctrl >(
                         control_pane, model, PATH),
                 1.0, wxEXPAND);
             break;
@@ -2028,20 +2028,20 @@ main_panel::on_tree_selection(wxTreeEvent &event)
         case SHLD:
             control_sizer->Add(
                 control_panel =
-                    new model_editor_ctrl< std::vector< pcs_shield_triangle >,
+                    new model_editor_ctrl< std::vector< pof::model::shield_triangle_t >,
                                            SHLD_ctrl >(control_pane, model, SHLD),
                 1.0, wxEXPAND);
             break;
         case INSG:
             control_sizer->Add(
                 control_panel =
-                    new model_editor_ctrl< std::vector< pcs_insig >, INSG_ctrl >(
+                    new model_editor_ctrl< std::vector< pof::model::insig_t >, INSG_ctrl >(
                         control_pane, model, INSG),
                 1.0, wxEXPAND);
             break;
         default:
             control_sizer->Add(
-                control_panel = new model_editor_ctrl< header_data, header_ctrl >(
+                control_panel = new model_editor_ctrl< pof::model::header_data, header_ctrl >(
                     control_pane, model, HDR2),
                 1.0, wxEXPAND);
             break;
@@ -2094,7 +2094,7 @@ main_panel::tree_begin_drag(wxTreeEvent &event)
 }
 
 int
-find_weapon(std::vector< pcs_slot > wep, int a, int type)
+find_weapon(std::vector< pof::model::slot_t > wep, int a, int type)
 {
     int l = -1;
     bool any = false;

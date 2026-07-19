@@ -32,10 +32,10 @@ public:
     { }
 
     //populates the control with data from the model
-    virtual void set_data(PCS_Model &model) = 0;
+    virtual void set_data(pof::model::model_t &model) = 0;
 
     //applies the data in the control to the model
-    virtual void apply_data(PCS_Model &model) = 0;
+    virtual void apply_data(pof::model::model_t &model) = 0;
 
     virtual void set_item(const std::vector< int > &coord) = 0;
     virtual std::vector< int > get_item() = 0;
@@ -85,13 +85,13 @@ public:
 
 //editor_ctrl specific functions
 
-//void set_data(PCS_Model &model)
+//void set_data(pof::model::model_t &model)
 //		-	this function is responsable for getting the data
 //			structure from the passed model
 //if you did everything right this will be little more than
 //set_value(model.get_the_data_you_want());
 
-//void apply_data(PCS_Model &model)
+//void apply_data(pof::model::model_t &model)
 //		-	this function is responsable for setting the data
 //			from the control into the model
 //if you did everything right this will be little more than
@@ -130,10 +130,10 @@ public:
     virtual ~editor_ctrl() { }
 
     //populates the control with data from the model
-    virtual void set_data(PCS_Model &model) = 0;
+    virtual void set_data(pof::model::model_t &model) = 0;
 
     //applies the data in the control to the model
-    virtual void apply_data(PCS_Model &model) = 0;
+    virtual void apply_data(pof::model::model_t &model) = 0;
 
     virtual void set_item(const std::vector< int > &coord) = 0;
     virtual std::vector< int > get_item() = 0;
@@ -171,7 +171,7 @@ public:
     void fix_buttons() { conrol_panel->fix_buttons(); }
     void reset_undo() { conrol_panel->reset_undo(); }
 
-    model_editor_ctrl(wxWindow *parent, PCS_Model &model, CHUNK Type)
+    model_editor_ctrl(wxWindow *parent, pof::model::model_t &model, CHUNK Type)
         : model_editor_ctrl_base(parent, Type)
         , conrol_panel(NULL)
     {
@@ -189,7 +189,7 @@ public:
     }
 
     //Special for sobj or anything that might need an additional int
-    model_editor_ctrl(wxWindow *parent, PCS_Model &model, CHUNK Type, int item)
+    model_editor_ctrl(wxWindow *parent, pof::model::model_t &model, CHUNK Type, int item)
         : model_editor_ctrl_base(parent, Type)
         , conrol_panel(NULL)
     {
@@ -208,10 +208,10 @@ public:
     }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { conrol_panel->set_data(model); }
+    void set_data(pof::model::model_t &model) { conrol_panel->set_data(model); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { conrol_panel->apply_data(model); }
+    void apply_data(pof::model::model_t &model) { conrol_panel->apply_data(model); }
 
     void set_item(const std::vector< int > &coord)
     {

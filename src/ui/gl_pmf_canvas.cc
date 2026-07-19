@@ -23,7 +23,7 @@ DEFINE_EVENT_TYPE(OMNIPOINT_RAY_PICKED)
 // wxGL_PMFCanvas Implementation
 
 wxGL_PMFCanvas::wxGL_PMFCanvas(wxWindow *parent, main_panel *main, int id,
-                               wxPoint pos, wxSize sz, PCS_Model &ship,
+                               wxPoint pos, wxSize sz, pof::model::model_t &ship,
                                int *attriblist)
     : wxGLCanvas(parent, id, attriblist, pos, sz, 0, _("GLCanvas"))
     , omni_selected_list(-1)

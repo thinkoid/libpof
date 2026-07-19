@@ -10,8 +10,10 @@
 #include <utility>
 #include <vector>
 
-// Defined in model/pcs_file_types.hh; only pointers are needed here.
-struct pcs_sobj;
+// Forward-declared; only pointers are needed here.
+namespace pof::model {
+struct sobj_t;
+}
 
 namespace pof::dae {
 
@@ -86,8 +88,8 @@ std::string write_vector3d(geom::vec3_t< float > vec,
                            geom::vec3_t< float > scale = geom::vec3_t< float >{
                                1, 1, 1 });
 geom::vec3_t< float > absolute_to_relative(geom::vec3_t< float > vec,
-                                           pcs_sobj *subobj,
-                                           std::vector< pcs_sobj * > *subobjs);
+                                           pof::model::sobj_t *subobj,
+                                           std::vector< pof::model::sobj_t * > *subobjs);
 std::string int_to_string(int i);
 void add_accessor(pugi::xml_node element, std::string source, int count,
                   bool uv = false);

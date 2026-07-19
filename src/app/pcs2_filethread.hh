@@ -12,12 +12,12 @@
 class wxPCS2SaveThread : public wxThread
 {
 private:
-    PCS_Model *model;
+    pof::model::model_t *model;
     AsyncProgress *progress;
     std::string target_file;
 
 public:
-    wxPCS2SaveThread(PCS_Model *ship, std::string filename,
+    wxPCS2SaveThread(pof::model::model_t *ship, std::string filename,
                      AsyncProgress *_progress);
 
     virtual void *Entry();
@@ -28,13 +28,13 @@ public:
 class wxPCS2OpenThread : public wxThread
 {
 private:
-    PCS_Model *model;
+    pof::model::model_t *model;
     AsyncProgress *progress;
     std::string target_file;
     bool owns_progress;
 
 public:
-    wxPCS2OpenThread(PCS_Model *ship, std::string filename,
+    wxPCS2OpenThread(pof::model::model_t *ship, std::string filename,
                      AsyncProgress *_progress, bool _owns_progress = true);
 
     virtual void *Entry();

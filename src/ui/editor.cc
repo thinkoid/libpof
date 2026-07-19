@@ -16,12 +16,12 @@ DEFINE_EVENT_TYPE(SUBOBJECT_UPDATE)
 DEFINE_EVENT_TYPE(UNDO_ENABLE)
 DEFINE_EVENT_TYPE(REDO_ENABLE)
 
-BEGIN_EVENT_TABLE(path_array_ctrl, resizeable_array_ctrl< pcs_path >)
+BEGIN_EVENT_TABLE(path_array_ctrl, resizeable_array_ctrl< pof::model::path_t >)
 EVT_COMMAND(wxID_ANY, ARRAY_NEW, path_array_ctrl::on_new)
 EVT_COMMAND(wxID_ANY, ARRAY_DEL, path_array_ctrl::on_delete)
 END_EVENT_TABLE()
 
-BEGIN_EVENT_TABLE(PATH_ctrl, editor_ctrl< std::vector< pcs_path > >)
+BEGIN_EVENT_TABLE(PATH_ctrl, editor_ctrl< std::vector< pof::model::path_t > >)
 EVT_BUTTON(PATH_AUTO_GEN, PATH_ctrl::on_auto_gen)
 END_EVENT_TABLE()
 
@@ -34,7 +34,7 @@ EVT_BUTTON(CONVERGE_OK, convergence_calculator::on_ok)
 EVT_BUTTON(CONVERGE_CANCEL, convergence_calculator::on_cancel)
 END_EVENT_TABLE()
 
-BEGIN_EVENT_TABLE(SOBJ_ctrl, editor_ctrl< pcs_sobj >)
+BEGIN_EVENT_TABLE(SOBJ_ctrl, editor_ctrl< pof::model::sobj_t >)
 EVT_CHECKBOX(BSP_DRAW, SOBJ_ctrl::on_BSP_render_change)
 END_EVENT_TABLE()
 
@@ -46,7 +46,7 @@ BEGIN_EVENT_TABLE(float_button_ctrl, float_ctrl)
 EVT_BUTTON(BUTTON_CTRL_BUTTON, float_button_ctrl::on_click)
 END_EVENT_TABLE()
 
-BEGIN_EVENT_TABLE(insignia_ctrl, editor< pcs_insig >)
+BEGIN_EVENT_TABLE(insignia_ctrl, editor< pof::model::insig_t >)
 EVT_BUTTON(INSG_PROJECT, insignia_ctrl::on_project)
 END_EVENT_TABLE()
 

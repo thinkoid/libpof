@@ -6,7 +6,7 @@
 #include "ui/primitive_ctrl.hh"
 #include "model/pcs_file.hh"
 
-class SHLD_ctrl : public editor_ctrl< std::vector< pcs_shield_triangle > >
+class SHLD_ctrl : public editor_ctrl< std::vector< pof::model::shield_triangle_t > >
 {
     string_disp *info;
 
@@ -14,7 +14,7 @@ public:
     static color selected_item;
 
     SHLD_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_shield_triangle > >(parent, _("Shields"))
+        : editor_ctrl< std::vector< pof::model::shield_triangle_t > >(parent, _("Shields"))
     {
         //add controls
         add_control(info = new string_disp(this, _("Shield Info")), 0, wxEXPAND);
@@ -24,7 +24,7 @@ public:
     virtual ~SHLD_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_shield_triangle > &t)
+    void set_value(const std::vector< pof::model::shield_triangle_t > &t)
     {
         data = t;
         info->set_value(
@@ -33,13 +33,13 @@ public:
     }
 
     //return's the control's value
-    std::vector< pcs_shield_triangle > get_value() { return data; }
+    std::vector< pof::model::shield_triangle_t > get_value() { return data; }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_shield_mesh()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_shield_mesh()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_shield_mesh(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_shield_mesh(get_value()); }
 
     void set_item(const std::vector< int > &coord) { }
 
@@ -60,8 +60,8 @@ public:
     void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
-        std::vector< pcs_shield_triangle > shields = get_value();
-        for (std::vector< pcs_shield_triangle >::iterator it = shields.begin();
+        std::vector< pof::model::shield_triangle_t > shields = get_value();
+        for (std::vector< pof::model::shield_triangle_t >::iterator it = shields.begin();
              it < shields.end(); ++it) {
             it->Transform(get_main_window()->get_model(), transform, translation);
         }

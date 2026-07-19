@@ -4,7 +4,7 @@
 #include "ui/glow_points.hh"
 
 //control for thruster bank
-class thruster_bank_point_ctrl : public editor< pcs_thruster >
+class thruster_bank_point_ctrl : public editor< pof::model::thruster_t >
 {
 protected:
     string_ctrl *properties;
@@ -13,7 +13,7 @@ protected:
 public:
     thruster_bank_point_ctrl(wxWindow *parent, wxString Title,
                              int orient = wxVERTICAL)
-        : editor< pcs_thruster >(parent, orient, Title)
+        : editor< pof::model::thruster_t >(parent, orient, Title)
     {
         //add controls
         std::vector< std::string > op;
@@ -27,16 +27,16 @@ public:
 
     virtual ~thruster_bank_point_ctrl(void) { };
 
-    void set_value(const pcs_thruster &t)
+    void set_value(const pof::model::thruster_t &t)
     {
         properties->set_value(t.properties);
         points->set_value(t.points);
     }
 
     //return's the control's value
-    pcs_thruster get_value()
+    pof::model::thruster_t get_value()
     {
-        pcs_thruster t;
+        pof::model::thruster_t t;
         t.properties = properties->get_value();
         t.points = points->get_value();
         return t;
@@ -52,7 +52,7 @@ public:
     void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
-        pcs_thruster thruster = get_value();
+        pof::model::thruster_t thruster = get_value();
         thruster.Transform(transform, translation);
         set_value(thruster);
     }
@@ -60,12 +60,12 @@ public:
 
 //control for an array of glowpoints
 class thruster_bank_array_ctrl
-    : public type_array_ctrl< pcs_thruster, thruster_bank_point_ctrl >
+    : public type_array_ctrl< pof::model::thruster_t, thruster_bank_point_ctrl >
 {
 public:
     thruster_bank_array_ctrl(wxWindow *parent, wxString Title,
                              int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_thruster, thruster_bank_point_ctrl >(
+        : type_array_ctrl< pof::model::thruster_t, thruster_bank_point_ctrl >(
               parent, Title, _(""), wxVERTICAL, wxEXPAND, ARRAY_LIST)
     { }
 
@@ -73,7 +73,7 @@ public:
 };
 
 //the chunk's editor
-class FUEL_ctrl : public editor_ctrl< std::vector< pcs_thruster > >
+class FUEL_ctrl : public editor_ctrl< std::vector< pof::model::thruster_t > >
 {
     thruster_bank_array_ctrl *thrusters;
 
@@ -83,7 +83,7 @@ public:
     static color unselected;
 
     FUEL_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_thruster > >(parent, _("Thrusters"))
+        : editor_ctrl< std::vector< pof::model::thruster_t > >(parent, _("Thrusters"))
     {
         //add controls
         add_control(thrusters = new thruster_bank_array_ctrl(this, _("")), 0,
@@ -94,20 +94,20 @@ public:
     virtual ~FUEL_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_thruster > &t)
+    void set_value(const std::vector< pof::model::thruster_t > &t)
     {
         data = t;
         thrusters->set_value(t);
     }
 
     //return's the control's value
-    std::vector< pcs_thruster > get_value() { return thrusters->get_value(); }
+    std::vector< pof::model::thruster_t > get_value() { return thrusters->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_thrusters()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_thrusters()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_thrusters(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_thrusters(get_value()); }
     void set_item(const std::vector< int > &coord)
     {
         if (coord[0] > -1 && coord[0] < (int)thrusters->get_size())
@@ -124,7 +124,7 @@ public:
     omnipoints get_omnipoints()
     {
         omnipoints o;
-        std::vector< pcs_thruster > pnt = get_value();
+        std::vector< pof::model::thruster_t > pnt = get_value();
         o.point.resize(pnt.size());
         for (unsigned int i = 0; i < pnt.size(); i++) {
             o.point[i].resize(pnt[i].points.size());
@@ -143,7 +143,7 @@ public:
 
     void set_omnipoints(const omnipoints &points)
     {
-        std::vector< pcs_thruster > temp = get_value();
+        std::vector< pof::model::thruster_t > temp = get_value();
         if (temp.size() != points.point.size())
             return;
 

@@ -97,7 +97,7 @@ class main_panel : public wxPanel
     wxButton *transform_chunk_btn;
 
     // editor data
-    PCS_Model model;
+    pof::model::model_t model;
 
     //external controls, generaly owned by the main frame
     wxStatusBar *pstatus; // our parents status bar, we manage the size of it
@@ -109,11 +109,11 @@ class main_panel : public wxPanel
 
     void ImportGeometry(std::string filename);
     void SignalModelChange(std::string filename, bool skipProgdlg = false);
-    bool LoadImportModel(std::string filename, PCS_Model *import_model);
+    bool LoadImportModel(std::string filename, pof::model::model_t *import_model);
 
     void global_import(std::string filename);
-    void import_turrets(PCS_Model &import_model);
-    void import_sobj_metadata(PCS_Model &import_model);
+    void import_turrets(pof::model::model_t &import_model);
+    void import_sobj_metadata(pof::model::model_t &import_model);
 
     //when a new model is loaded this will
     //erase the exsisting tree and make a new one

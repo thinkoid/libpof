@@ -143,13 +143,13 @@ public:
 
 //control for a type of weapon points
 class weapon_point_type_ctrl
-    : public type_array_ctrl< std::vector< pcs_hardpoint >,
+    : public type_array_ctrl< std::vector< pof::model::hardpoint_t >,
                               weapon_hard_point_array_ctrl >
 {
 public:
     weapon_point_type_ctrl(wxWindow *parent, wxString Title, wxString subtitle,
                            int orient = wxHORIZONTAL)
-        : type_array_ctrl< std::vector< pcs_hardpoint >,
+        : type_array_ctrl< std::vector< pof::model::hardpoint_t >,
                            weapon_hard_point_array_ctrl >(
               parent, subtitle, _("Point"), wxVERTICAL, wxEXPAND, ARRAY_LIST)
     { }
@@ -160,7 +160,7 @@ public:
 /*
 //control for both types of weapon points
 class weapon_point_both_type_ctrl :
-	public type_static_array_ctrl<std::vector<std::vector<pcs_slot> >,weapon_point_type_ctrl>
+	public type_static_array_ctrl<std::vector<std::vector<pof::model::slot_t> >,weapon_point_type_ctrl>
 {
 public:
 	weapon_point_both_type_ctrl(wxWindow*parent, int x, int y, int w, int h, wxString Title, wxString subtitle, int orient = wxHORIZONTAL)
@@ -170,19 +170,19 @@ public:
 
 	virtual~weapon_point_both_type_ctrl(){}
 
-	void set_large_value(const std::vector<pcs_slot>&t)
+	void set_large_value(const std::vector<pof::model::slot_t>&t)
 	{
-		std::vector<std::vector<pcs_slot> > temp;
+		std::vector<std::vector<pof::model::slot_t> > temp;
 		temp.resize(2);
 		for(int i = 0; i<t.size();i++){
 			temp[t[i].type] = t[i];
 		}
 		set_value(temp);
 	}
-	std::vector<pcs_slot>get_large_value()
+	std::vector<pof::model::slot_t>get_large_value()
 	{
-		std::vector<std::vector<pcs_slot> > temp = get_value();
-		std::vector<pcs_slot> ret = temp[0];
+		std::vector<std::vector<pof::model::slot_t> > temp = get_value();
+		std::vector<pof::model::slot_t> ret = temp[0];
 		for(int i = 0; i<temp[1].size();i++){
 			ret.push_back(temp[1][i]);
 		}
@@ -193,7 +193,7 @@ public:
 
 //the chunk's editor
 template< int slot_type >
-class WPNT_ctrl : public editor_ctrl< std::vector< pcs_slot > >
+class WPNT_ctrl : public editor_ctrl< std::vector< pof::model::slot_t > >
 {
     weapon_point_type_ctrl *wpn;
 
@@ -203,7 +203,7 @@ public:
     static color unselected;
 
     WPNT_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_slot > >(parent, _("Weapon Points"))
+        : editor_ctrl< std::vector< pof::model::slot_t > >(parent, _("Weapon Points"))
     {
         //add controls
         add_control(wpn = new weapon_point_type_ctrl(this, _("Gunpoint"),
@@ -215,10 +215,10 @@ public:
     virtual ~WPNT_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_slot > &t)
+    void set_value(const std::vector< pof::model::slot_t > &t)
     {
         data = t;
-        std::vector< std::vector< pcs_hardpoint > > temp;
+        std::vector< std::vector< pof::model::hardpoint_t > > temp;
         for (unsigned int i = 0; i < data.size(); i++) {
             if (data[i].type == slot_type)
                 temp.push_back(data[i].muzzles);
@@ -227,7 +227,7 @@ public:
     }
 
     //return's the control's value
-    std::vector< pcs_slot > get_value()
+    std::vector< pof::model::slot_t > get_value()
     {
         //because we just HAD to make an array of something a seperate class
         //remove all the exsisting points of our type
@@ -239,7 +239,7 @@ public:
                 i++;
             }
         }
-        std::vector< std::vector< pcs_hardpoint > > temp = wpn->get_value();
+        std::vector< std::vector< pof::model::hardpoint_t > > temp = wpn->get_value();
         data.resize(temp.size());
         for (unsigned int i = 0; i < temp.size(); i++) {
             data[i].muzzles = temp[i];
@@ -249,12 +249,12 @@ public:
     }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_weapons()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_weapons()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model)
+    void apply_data(pof::model::model_t &model)
     {
-        std::vector< pcs_slot > ret = get_value();
+        std::vector< pof::model::slot_t > ret = get_value();
         for (int i = 0; i < model.GetWeaponCount(); i++) {
             if (model.get_weapons()[i].type != slot_type) {
                 ret.push_back(model.get_weapons()[i]);
@@ -276,7 +276,7 @@ public:
     omnipoints get_omnipoints()
     {
         omnipoints o;
-        std::vector< pcs_slot > pnt = get_value();
+        std::vector< pof::model::slot_t > pnt = get_value();
         o.point.resize(pnt.size());
         for (unsigned int i = 0; i < pnt.size(); i++) {
             o.point[i].resize(pnt[i].muzzles.size());
@@ -294,7 +294,7 @@ public:
 
     void set_omnipoints(const omnipoints &points)
     {
-        std::vector< pcs_slot > temp = get_value();
+        std::vector< pof::model::slot_t > temp = get_value();
         if (temp.size() != points.point.size())
             return;
 
@@ -326,7 +326,7 @@ public:
     {
         std::vector< int > items = get_item();
         if (items[0] != -1) {
-            std::vector< pcs_slot > guns = get_value();
+            std::vector< pof::model::slot_t > guns = get_value();
             guns[items[0]].Transform(transform, translation);
             set_value(guns);
         }
@@ -336,13 +336,13 @@ public:
 /*
 //both chunk's editor
 class WPNT_ctrl2
-	:public editor_ctrl<std::vector<pcs_slot> >
+	:public editor_ctrl<std::vector<pof::model::slot_t> >
 {
 	weapon_point_both_type_ctrl*wpn;
 
 public:
 	WPNT_ctrl(wxWindow*parent)
-		:editor_ctrl<std::vector<pcs_slot> >(parent, "Weapon Points")
+		:editor_ctrl<std::vector<pof::model::slot_t> >(parent, "Weapon Points")
 	{
 		//add controls
 		add_control(wpn=new weapon_point_both_type_ctrl(this,0,0,90,260,"Type",""),0,wxEXPAND );
@@ -352,9 +352,9 @@ public:
 	virtual~WPNT_ctrl(){}
 
 	//set's the control's value
-	void set_value(const std::vector<pcs_slot>&t){
+	void set_value(const std::vector<pof::model::slot_t>&t){
 		data=t;
-		std::vector<std::vector<pcs_hardpoint> > temp;
+		std::vector<std::vector<pof::model::hardpoint_t> > temp;
 		for(int i = 0; i<data.size(); i++){
 			if(data[i].type == slot_type)
 			temp.push_back(data[i].muzzles);
@@ -363,7 +363,7 @@ public:
 	}
 
 	//return's the control's value
-	std::vector<pcs_slot> get_value(){
+	std::vector<pof::model::slot_t> get_value(){
 		//because we just HAD to make an array of something a seperate class
 		//remove all the exsisting points of our type
 		for(int i = 0; i<data.size();){
@@ -373,7 +373,7 @@ public:
 				i++;
 			}
 		}
-		std::vector<std::vector<pcs_hardpoint> > temp = wpn->get_value();
+		std::vector<std::vector<pof::model::hardpoint_t> > temp = wpn->get_value();
 		data.resize(temp.size());
 		for(int i = 0; i<temp.size(); i++){
 			data[i].muzzles = temp[i];
@@ -383,12 +383,12 @@ public:
 	}
 
 	//populates the control with data from the model
-	void set_data(PCS_Model &model){
+	void set_data(pof::model::model_t &model){
 		set_value(model.get_weapons());
 	}
 
 	//applies the data in the control to the model
-	void apply_data(PCS_Model &model){
+	void apply_data(pof::model::model_t &model){
 		model.set_weapons(get_value());
 	}
 };*/

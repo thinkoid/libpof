@@ -24,10 +24,10 @@ operator==(const vertex_t &one, const vertex_t &two)
 }
 
 
-pcs_polygon
-RebuildCleanPolygon(pcs_polygon &src)
+pof::model::polygon_t
+RebuildCleanPolygon(pof::model::polygon_t &src)
 {
-    pcs_polygon dst;
+    pof::model::polygon_t dst;
 
     if (src.verts.size() < 3)
         return dst; // not really a valid polygon
@@ -60,7 +60,7 @@ RebuildCleanPolygon(pcs_polygon &src)
 
 int
 PackTreeInBSP(tree_node_t *root, int offset, char *buffer,
-              std::vector< pcs_polygon > &polygons,
+              std::vector< pof::model::polygon_t > &polygons,
               std::unordered_map< geom::vec3_t< float >, int,
                                   decltype(&geom::hash_of< float >) > &norms,
               std::unordered_map< geom::vec3_t< float >, int,
@@ -203,7 +203,7 @@ PackTreeInBSP(tree_node_t *root, int offset, char *buffer,
 
 
 int
-CalculateTreeSize(tree_node_t *root, std::vector< pcs_polygon > &polygons)
+CalculateTreeSize(tree_node_t *root, std::vector< pof::model::polygon_t > &polygons)
 {
     if (root == NULL)
         return 8; // size of a BSP EOF
@@ -372,7 +372,7 @@ DebugPrintTree(tree_node_t *root, std::ostream &out)
 
 
 std::unique_ptr< tree_node_t >
-MakeTree(std::vector< pcs_polygon > &polygons, geom::vec3_t< float > &Max,
+MakeTree(std::vector< pof::model::polygon_t > &polygons, geom::vec3_t< float > &Max,
          geom::vec3_t< float > &Min)
 {
     std::vector< int > polylist(polygons.size());
@@ -390,11 +390,11 @@ MakeTree(std::vector< pcs_polygon > &polygons, geom::vec3_t< float > &Max,
     }
 
     wxLongLong time = wxGetLocalTimeMillis();
-    PCS_Model::BSP_CUR_DEPTH = 0;
+    pof::model::model_t::BSP_CUR_DEPTH = 0;
     std::unique_ptr< tree_node_t > node = GenerateTreeRecursion(polygons,
                                                                   polylist);
 
-    PCS_Model::BSP_TREE_TIME += (wxGetLocalTimeMillis() - time).ToLong();
+    pof::model::model_t::BSP_TREE_TIME += (wxGetLocalTimeMillis() - time).ToLong();
     return node;
 }
 
@@ -402,7 +402,7 @@ MakeTree(std::vector< pcs_polygon > &polygons, geom::vec3_t< float > &Max,
 class polylist_comparator
 {
 public:
-    polylist_comparator(const std::vector< pcs_polygon > *polygons_in,
+    polylist_comparator(const std::vector< pof::model::polygon_t > *polygons_in,
                         int axis_in)
         : polygons(polygons_in)
         , axis(axis_in)
@@ -413,19 +413,19 @@ public:
     }
 
 private:
-    const std::vector< pcs_polygon > *polygons;
+    const std::vector< pof::model::polygon_t > *polygons;
     int axis;
 };
 
 std::unique_ptr< tree_node_t >
-GenerateTreeRecursion(std::vector< pcs_polygon > &polygons,
+GenerateTreeRecursion(std::vector< pof::model::polygon_t > &polygons,
                       std::vector< int > &contained)
 {
-    PCS_Model::BSP_CUR_DEPTH++;
-    if (PCS_Model::BSP_MAX_DEPTH < PCS_Model::BSP_CUR_DEPTH)
-        PCS_Model::BSP_MAX_DEPTH = PCS_Model::BSP_CUR_DEPTH;
-    if (PCS_Model::BSP_CUR_DEPTH > 500) {
-        PCS_Model::BSP_COMPILE_ERROR = true;
+    pof::model::model_t::BSP_CUR_DEPTH++;
+    if (pof::model::model_t::BSP_MAX_DEPTH < pof::model::model_t::BSP_CUR_DEPTH)
+        pof::model::model_t::BSP_MAX_DEPTH = pof::model::model_t::BSP_CUR_DEPTH;
+    if (pof::model::model_t::BSP_CUR_DEPTH > 500) {
+        pof::model::model_t::BSP_COMPILE_ERROR = true;
         return std::unique_ptr< tree_node_t >(
             (tree_node_t *)NULL); //WHOA wtf infinite recursion!
     }
@@ -456,7 +456,7 @@ GenerateTreeRecursion(std::vector< pcs_polygon > &polygons,
             node->back = GenerateTreeRecursion(polygons, back);
         }
     }
-    PCS_Model::BSP_CUR_DEPTH--;
+    pof::model::model_t::BSP_CUR_DEPTH--;
     return node;
 }
 
@@ -464,7 +464,7 @@ GenerateTreeRecursion(std::vector< pcs_polygon > &polygons,
 bool
 Bisect(const geom::vec3_t< float > &cmax, const geom::vec3_t< float > &cmin,
        geom::vec3_t< float > &p_point, geom::vec3_t< float > &p_norm,
-       const std::vector< pcs_polygon > &polygons, std::vector< int > &contained,
+       const std::vector< pof::model::polygon_t > &polygons, std::vector< int > &contained,
        std::vector< int > &front, std::vector< int > &back,
        geom::vec3_t< float > *centera, geom::vec3_t< float > *centerb)
 {
@@ -510,8 +510,8 @@ Bisect(const geom::vec3_t< float > &cmax, const geom::vec3_t< float > &cmin,
     polylist_comparator comparator(&polygons, axis);
     std::sort(contained.begin(), contained.end(), comparator);
     int median = contained.size() / 2;
-    const pcs_polygon &before = polygons[contained[median - 1]];
-    const pcs_polygon &after = polygons[contained[median]];
+    const pof::model::polygon_t &before = polygons[contained[median - 1]];
+    const pof::model::polygon_t &after = polygons[contained[median]];
     float split = (before.centeroid[axis] + after.centeroid[axis]) / 2;
     p_point[axis] = split;
     front.assign(contained.begin(), contained.begin() + median);
@@ -521,9 +521,9 @@ Bisect(const geom::vec3_t< float > &cmax, const geom::vec3_t< float > &cmin,
 
 
 void
-TriangulateMesh(std::vector< pcs_polygon > &polygons)
+TriangulateMesh(std::vector< pof::model::polygon_t > &polygons)
 {
-    std::vector< pcs_polygon > temp, new_polygons;
+    std::vector< pof::model::polygon_t > temp, new_polygons;
     unsigned int oldsize, i, j;
     for (i = 0; i < polygons.size(); i++) {
         if (polygons[i].verts.size() > 3) {
@@ -594,7 +594,7 @@ FindIntersection(geom::vec3_t< float > &intersect, geom::vec3_t< float > p1,
 
 
 void
-AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point)
+AddIfNotInList(std::vector< pof::model::vertex_t > &list, pof::model::vertex_t &point)
 {
     int idx;
     for (unsigned int i = 0; i < list.size(); i++) {
@@ -608,16 +608,16 @@ AddIfNotInList(std::vector< pcs_vertex > &list, pcs_vertex &point)
 
 
 void
-SplitPolygon(std::vector< pcs_polygon > &polygons, int polynum,
+SplitPolygon(std::vector< pof::model::polygon_t > &polygons, int polynum,
              geom::vec3_t< float > plane_point,
              geom::vec3_t< float > plane_normal,
-             std::vector< pcs_polygon > &newpolys)
+             std::vector< pof::model::polygon_t > &newpolys)
 {
-    std::vector< pcs_polygon > splitpolys(2); // 0 = front vert, 1 = back vert
+    std::vector< pof::model::polygon_t > splitpolys(2); // 0 = front vert, 1 = back vert
     std::vector< int > pairs;
-    std::vector< pcs_vertex > points;
+    std::vector< pof::model::vertex_t > points;
     pairs.resize(polygons[polynum].verts.size() * 2);
-    pcs_vertex temp;
+    pof::model::vertex_t temp;
     unsigned int i, j = 0;
     float uvdelta;
 
@@ -731,7 +731,7 @@ InFrontofPlane(geom::vec3_t< float > point, geom::vec3_t< float > plane_point,
 
 
 bool
-Intersects(pcs_polygon &polygon, geom::vec3_t< float > plane_point,
+Intersects(pof::model::polygon_t &polygon, geom::vec3_t< float > plane_point,
            geom::vec3_t< float > plane_normal)
 {
     if (polygon.verts.size() < 3)
@@ -754,11 +754,11 @@ Intersects(pcs_polygon &polygon, geom::vec3_t< float > plane_point,
 
 // Please only call this on triangulated meshes.. that makes the rest of my coding easier
 void
-SplitIntersecting(std::vector< pcs_polygon > &polygons,
+SplitIntersecting(std::vector< pof::model::polygon_t > &polygons,
                   geom::vec3_t< float > plane_point,
                   geom::vec3_t< float > plane_normal)
 {
-    std::vector< pcs_polygon > newpolys;
+    std::vector< pof::model::polygon_t > newpolys;
     unsigned int i;
     for (i = 0; i < polygons.size(); i++) {
         if (Intersects(polygons[i], plane_point, plane_normal)) {
@@ -776,7 +776,7 @@ SplitIntersecting(std::vector< pcs_polygon > &polygons,
 
 
 geom::vec3_t< float >
-PolygonCenterFallback(pcs_polygon &polygon)
+PolygonCenterFallback(pof::model::polygon_t &polygon)
 {
     geom::vec3_t< float > empty{};
 
@@ -790,7 +790,7 @@ PolygonCenterFallback(pcs_polygon &polygon)
 
 
 geom::vec3_t< float >
-PolygonCenter(pcs_polygon &polygon)
+PolygonCenter(pof::model::polygon_t &polygon)
 {
     float TotalArea = 0, triarea;
     geom::vec3_t< float > Centroid{}, midpoint{};
@@ -822,7 +822,7 @@ PolygonCenter(pcs_polygon &polygon)
 
 void
 BoundPolygon(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min, int polygon,
-             std::vector< pcs_polygon > &polygons)
+             std::vector< pof::model::polygon_t > &polygons)
 {
     if (polygon < 0 || (unsigned)polygon > polygons.size() ||
         polygons[polygon].verts.size() < 1)
@@ -842,7 +842,7 @@ BoundPolygon(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min, int polygon
 
 void
 MakeBound(geom::vec3_t< float > &Max, geom::vec3_t< float > &Min,
-          std::vector< int > &polylist, std::vector< pcs_polygon > &polygons)
+          std::vector< int > &polylist, std::vector< pof::model::polygon_t > &polygons)
 {
     if (polylist.size() < 1 || polygons.size() < 1)
         return;
@@ -891,7 +891,7 @@ MakeDefPoints(defpoints_t &dpnts, std::vector< vertex_t > &pntslist)
 
 
 void
-MakeFlatPoly(flat_poly_t &dst, pcs_polygon &src,
+MakeFlatPoly(flat_poly_t &dst, pof::model::polygon_t &src,
              std::unordered_map< geom::vec3_t< float >, int,
                                  decltype(&geom::hash_of< float >) > &norms,
              std::unordered_map< geom::vec3_t< float >, int,
@@ -925,7 +925,7 @@ MakeFlatPoly(flat_poly_t &dst, pcs_polygon &src,
 
 
 void
-MakeTmapPoly(tmap_poly_t &dst, pcs_polygon &src,
+MakeTmapPoly(tmap_poly_t &dst, pof::model::polygon_t &src,
              std::unordered_map< geom::vec3_t< float >, int,
                                  decltype(&geom::hash_of< float >) > &norms,
              std::unordered_map< geom::vec3_t< float >, int,
@@ -961,7 +961,7 @@ MakeTmapPoly(tmap_poly_t &dst, pcs_polygon &src,
 
 void
 BSPTransPMF(unsigned int offset, unsigned char *data, defpoints_t &points,
-            std::vector< pcs_polygon > &polygons, unsigned int &upolys)
+            std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys)
 {
     block_header_t blkhdr;
     unsigned char *curpos = data + offset;
@@ -1007,14 +1007,14 @@ BSPTransPMF(unsigned int offset, unsigned char *data, defpoints_t &points,
 
 void
 TranslateFPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
-               std::vector< pcs_polygon > &polygons, unsigned int &upolys)
+               std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys)
 {
     block_header_t blkhdr;
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
     geom::vec3_t< float > point{}, norm{};
-    pcs_polygon temp_poly;
+    pof::model::polygon_t temp_poly;
 
     flat_poly_t fpoly;
     fpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
@@ -1047,7 +1047,7 @@ TranslateFPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
 
 void
 TranslateTPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
-               std::vector< pcs_polygon > &polygons, unsigned int &upolys)
+               std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys)
 {
     block_header_t blkhdr;
     unsigned char *curpos = data + offset;
@@ -1056,7 +1056,7 @@ TranslateTPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
     geom::vec3_t< float > point{}, norm{};
 
     tmap_poly_t tpoly;
-    pcs_polygon temp_poly;
+    pof::model::polygon_t temp_poly;
 
     tpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
     // 2^32-1 = 4294967295
@@ -1091,7 +1091,7 @@ TranslateTPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
 
 void
 InterpretSortNorm(unsigned int offset, unsigned char *data, defpoints_t &points,
-                  std::vector< pcs_polygon > &polygons, unsigned int &upolys)
+                  std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys)
 {
     block_header_t blkhdr;
     sort_norm_t snorm;

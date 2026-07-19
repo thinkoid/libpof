@@ -103,8 +103,8 @@ find_by_id(const char *type, const char *id, const pugi::xml_document &doc)
 }
 
 geom::vec3_t< float >
-relative_to_absolute(geom::vec3_t< float > vec, const pcs_sobj *subobj,
-                     const std::vector< pcs_sobj * > &subobjs)
+relative_to_absolute(geom::vec3_t< float > vec, const pof::model::sobj_t *subobj,
+                     const std::vector< pof::model::sobj_t * > &subobjs)
 {
     while (subobj->parent_sobj != -1) {
         vec += subobj->offset;
@@ -115,8 +115,8 @@ relative_to_absolute(geom::vec3_t< float > vec, const pcs_sobj *subobj,
 }
 
 geom::vec3_t< float >
-relative_to_absolute(geom::vec3_t< float > vec, const pcs_sobj *subobj,
-                     PCS_Model *model)
+relative_to_absolute(geom::vec3_t< float > vec, const pof::model::sobj_t *subobj,
+                     pof::model::model_t *model)
 {
     while (subobj->parent_sobj != -1) {
         vec += subobj->offset;
@@ -139,7 +139,7 @@ find_helper(pugi::xml_node parent)
 }
 }
 
-handler_t::handler_t(string filename_in, PCS_Model *model_in,
+handler_t::handler_t(string filename_in, pof::model::model_t *model_in,
                        AsyncProgress *progress_in, bool mirror_x_axis,
                        bool mirror_y_axis, bool mirror_z_axis)
     : filename(filename_in)
@@ -184,7 +184,7 @@ handler_t::populate(void)
     pugi::xml_node scene =
         root.child("COLLADA").child("library_visual_scenes").child("visual_scene");
     vector< int > lods;
-    vector< pcs_slot > guns, missiles;
+    vector< pof::model::slot_t > guns, missiles;
     string name;
     map< string, pugi::xml_node > detail, debris;
     model->SetMass(-1);
@@ -417,8 +417,8 @@ void
 handler_t::process_dockpoint(pugi::xml_node &dockpoint_helper)
 {
     model->AddDocking();
-    pcs_dock_point *dockpoint = &model->Dock(model->GetDockingCount() - 1);
-    pcs_hardpoint temp;
+    pof::model::dock_point_t *dockpoint = &model->Dock(model->GetDockingCount() - 1);
+    pof::model::hardpoint_t temp;
     for (auto helper : dockpoint_helper.children("node")) {
         if (!ascii_istarts_with(get_name(helper), "helper")) {
             temp.norm = fix_axes(up, get_rotation(helper));
@@ -430,7 +430,7 @@ handler_t::process_dockpoint(pugi::xml_node &dockpoint_helper)
 }
 
 void
-handler_t::process_poly_group(pugi::xml_node &element, pcs_sobj *subobj,
+handler_t::process_poly_group(pugi::xml_node &element, pof::model::sobj_t *subobj,
                                geom::transform_t rotation,
                                const std::map< string, string > &symbol_to_id)
 {
@@ -548,7 +548,7 @@ handler_t::process_sobj_helpers(pugi::xml_node &element, int current_sobj_id,
 }
 
 void
-handler_t::process_special_helpers(pugi::xml_node &element, pcs_special *special,
+handler_t::process_special_helpers(pugi::xml_node &element, pof::model::special_t *special,
                                     geom::transform_t rotation)
 {
     pugi::xml_node helper_parent = find_helper(element);
@@ -578,7 +578,7 @@ handler_t::process_special_helpers(pugi::xml_node &element, pcs_special *special
 
 void
 handler_t::process_dock_helpers(pugi::xml_node &element,
-                                 pcs_dock_point *dockpoint)
+                                 pof::model::dock_point_t *dockpoint)
 {
     pugi::xml_node props = find_node(element, "user_properties");
     if (props) {
@@ -646,7 +646,7 @@ handler_t::process_sobj_vec(pugi::xml_node &element, geom::transform_t rotation,
 
 void
 handler_t::process_sobj_rotate(pugi::xml_node &element,
-                                geom::transform_t rotation, pcs_sobj *sobj,
+                                geom::transform_t rotation, pof::model::sobj_t *sobj,
                                 bool speed)
 {
     rotation = get_rotation(element, rotation);
@@ -695,8 +695,8 @@ handler_t::process_thrusters(pugi::xml_node &element, string name,
 {
     offset = get_translation(element, rotation_matrix) + offset;
     rotation_matrix = get_rotation(element, rotation_matrix);
-    pcs_thruster thruster;
-    pcs_thrust_glow glow;
+    pof::model::thruster_t thruster;
+    pof::model::thrust_glow_t glow;
     if (name.size() > 0 && strlen(name.c_str()) > 0) {
         if (name[0] == '$') {
             thruster.properties = string("$engine_subsystem=") + name;
@@ -720,7 +720,7 @@ void
 handler_t::process_firepoints(pugi::xml_node &element, int parent, int arm,
                                geom::transform_t rotation_matrix)
 {
-    pcs_turret turret;
+    pof::model::turret_t turret;
     turret.sobj_parent = parent;
     turret.sobj_par_phys = arm;
     turret.turret_normal = {};
@@ -750,14 +750,14 @@ handler_t::process_firepoints(pugi::xml_node &element, int parent, int arm,
 void
 handler_t::process_path(pugi::xml_node &element, string parent,
                          geom::transform_t rotation_matrix,
-                         geom::vec3_t< float > offset, pcs_dock_point *dockpoint)
+                         geom::vec3_t< float > offset, pof::model::dock_point_t *dockpoint)
 {
-    pcs_path path;
+    pof::model::path_t path;
     path.name = string("$") + get_name(element).c_str();
     trim_extra_spaces(path.name);
     path.parent = parent;
-    std::multimap< std::string, pcs_pvert > ordered_paths;
-    pcs_pvert vert;
+    std::multimap< std::string, pof::model::pvert_t > ordered_paths;
+    pof::model::pvert_t vert;
 
     for (auto path_node : element.children("node")) {
         vert.pos = get_translation(path_node, rotation_matrix) + offset;
@@ -780,9 +780,9 @@ handler_t::process_glowpoints(pugi::xml_node &element, int parent,
                                geom::transform_t rotation_matrix,
                                geom::vec3_t< float > offset)
 {
-    pcs_glow_array glowbank;
+    pof::model::glow_array_t glowbank;
     glowbank.obj_parent = parent;
-    pcs_thrust_glow glow;
+    pof::model::thrust_glow_t glow;
     for (auto glow_node : element.children()) {
         if (text_equals(glow_node.name(), "node")) {
             if (ascii_istarts_with(get_name(glow_node), "helper")) {
@@ -808,7 +808,7 @@ handler_t::process_glowpoints(pugi::xml_node &element, int parent,
 }
 
 void
-handler_t::process_glowpoints_properties(pcs_glow_array &glowbank)
+handler_t::process_glowpoints_properties(pof::model::glow_array_t &glowbank)
 {
     std::stringstream stream(glowbank.properties);
     std::string temp;
@@ -907,7 +907,7 @@ void
 handler_t::subsystem_handler(pugi::xml_node &helper, bool isSubsystem)
 {
     model->AddSpecial();
-    pcs_special *special = &model->Special(model->GetSpecialCount() - 1);
+    pof::model::special_t *special = &model->Special(model->GetSpecialCount() - 1);
     geom::transform_t rot = get_rotation(helper);
     special->name = "$";
     if (isSubsystem) {
@@ -952,7 +952,7 @@ handler_t::shield_handler(pugi::xml_node &helper)
     inputs_t inputs(mesh);
     int position = 0;
     // add each polygon
-    pcs_shield_triangle shield_bit;
+    pof::model::shield_triangle_t shield_bit;
     for (int j = 0; j < num_polies; j++) {
         geom::vec3_t< float > common_vertex = fix_axes(inputs.position(position),
                                                        rotation);
@@ -975,7 +975,7 @@ handler_t::shield_handler(pugi::xml_node &helper)
 void
 handler_t::process_insignia(pugi::xml_node &element)
 {
-    pcs_insig insignia;
+    pof::model::insig_t insignia;
     string name = get_name(element);
     insignia.lod = 0;
     if (name.length() >= 10) {
@@ -1137,7 +1137,7 @@ handler_t::get_translation(const pugi::xml_node &element,
 }
 
 void
-handler_t::process_vector3d(geom::vec3_t< float > vec, pcs_sobj *subobj)
+handler_t::process_vector3d(geom::vec3_t< float > vec, pof::model::sobj_t *subobj)
 {
     if (subobj != NULL) {
         if (vec[0] > subobj->bounding_box_max_point[0]) {
@@ -1187,8 +1187,8 @@ handler_t::process_vector3d(geom::vec3_t< float > vec, pcs_sobj *subobj)
 }
 
 geom::vec3_t< float >
-absolute_to_relative(geom::vec3_t< float > vec, pcs_sobj *subobj,
-                     vector< pcs_sobj * > *subobjs)
+absolute_to_relative(geom::vec3_t< float > vec, pof::model::sobj_t *subobj,
+                     vector< pof::model::sobj_t * > *subobjs)
 {
     while (subobj->parent_sobj != -1) {
         vec += subobj->offset * -1;
@@ -1512,15 +1512,15 @@ handler_t::get_rotation(const pugi::xml_node &element, geom::transform_t old)
     return old;
 }
 
-pcs_slot
+pof::model::slot_t
 handler_t::process_gunbank(pugi::xml_node &element, int type)
 {
-    pcs_slot bank;
+    pof::model::slot_t bank;
     bank.type = type;
-    pcs_hardpoint temp;
+    pof::model::hardpoint_t temp;
     geom::transform_t rot = get_rotation(element);
     geom::vec3_t< float > translation = get_translation(element);
-    std::multimap< std::string, pcs_hardpoint > ordered_gunpoints;
+    std::multimap< std::string, pof::model::hardpoint_t > ordered_gunpoints;
 
     for (auto helper : element.children("node")) {
         temp.norm = fix_axes(up, get_rotation(helper, rot));
@@ -1533,18 +1533,18 @@ handler_t::process_gunbank(pugi::xml_node &element, int type)
     return bank;
 }
 
-pcs_eye_pos
+pof::model::eye_pos_t
 handler_t::process_eyepoint(pugi::xml_node &helper, geom::transform_t transform,
                              int subobj_idx)
 {
-    pcs_eye_pos result;
+    pof::model::eye_pos_t result;
     result.normal = fix_axes(up, get_rotation(helper, transform));
     result.sobj_offset = get_translation(helper, transform);
     result.sobj_number = subobj_idx;
     return result;
 }
 
-saver_t::saver_t(string name, PCS_Model *model_in, int helpers_in,
+saver_t::saver_t(string name, pof::model::model_t *model_in, int helpers_in,
                    int props_as_helpers_in, AsyncProgress *progress_in)
 {
     this->model = model_in;
@@ -1736,7 +1736,7 @@ saver_t::get_subobj(int idx, string *name)
     if (subobjs[idx])
         return;
     pugi::xml_node subobj;
-    pcs_sobj &sobj = model->SOBJ(idx);
+    pof::model::sobj_t &sobj = model->SOBJ(idx);
     if (sobj.parent_sobj == -1) {
         subobj = scene.append_child("node");
     }
@@ -1763,7 +1763,7 @@ saver_t::get_subobj(int idx, string *name)
     }
 
     // split up polies by texture...
-    vector< vector< pcs_polygon * > > polies;
+    vector< vector< pof::model::polygon_t * > > polies;
     polies.resize(num_textures + 1);
     vector< unsigned int > counters;
     counters.resize(num_textures + 1, 0);
@@ -1798,7 +1798,7 @@ saver_t::get_subobj(int idx, string *name)
 void
 saver_t::add_sobj_helpers(int idx)
 {
-    pcs_sobj &sobj = model->SOBJ(idx);
+    pof::model::sobj_t &sobj = model->SOBJ(idx);
     pugi::xml_node subobj = subobjs[idx];
     pugi::xml_node helper = add_helper(subobj, sobj.properties);
     if (sobj.movement_type == 1 && sobj.movement_axis != ANONE) {
@@ -1858,7 +1858,7 @@ saver_t::add_sobj_helpers(int idx)
 }
 
 pugi::xml_node
-saver_t::get_polygroups(vector< vector< pcs_polygon * > > polies, string name,
+saver_t::get_polygroups(vector< vector< pof::model::polygon_t * > > polies, string name,
                          pugi::xml_node &node)
 {
     pugi::xml_node result = geoms.append_child("geometry");
@@ -2027,7 +2027,7 @@ saver_t::add_turret_fps()
 {
     pugi::xml_node element;
     stringstream name;
-    pcs_turret *turret;
+    pof::model::turret_t *turret;
     pugi::xml_node helper;
     for (int i = 0; i < model->GetTurretCount(); i++) {
         turret = &model->Turret(i);
@@ -2064,7 +2064,7 @@ saver_t::add_docks()
     pugi::xml_node element;
     pugi::xml_node group;
     stringstream name;
-    pcs_dock_point *dockpoint;
+    pof::model::dock_point_t *dockpoint;
     for (int i = 0; i < model->GetDockingCount(); i++) {
         dockpoint = &model->Dock(i);
         name.str("");
@@ -2093,7 +2093,7 @@ saver_t::add_thrusters()
 {
     pugi::xml_node element;
     stringstream name;
-    pcs_thruster *thruster;
+    pof::model::thruster_t *thruster;
     pugi::xml_node helper;
     string engine_name;
     geom::vec3_t< float > offset{}, scale_vec{};
@@ -2131,7 +2131,7 @@ saver_t::add_guns()
 {
     pugi::xml_node element;
     stringstream name;
-    pcs_slot *gunbank;
+    pof::model::slot_t *gunbank;
     pugi::xml_node group;
     int guns = 0;
     int missiles = 0;
@@ -2176,7 +2176,7 @@ void
 saver_t::add_eyes()
 {
     for (int i = 0; i < model->GetEyeCount(); i++) {
-        pcs_eye_pos &eye = model->Eye(i);
+        pof::model::eye_pos_t &eye = model->Eye(i);
         stringstream name;
         name << "eyepoint" << setfill('0') << setw(2) << (i + 1);
         pugi::xml_node element;
@@ -2198,7 +2198,7 @@ saver_t::add_subsystems()
     pugi::xml_node element;
     pugi::xml_node translate;
     stringstream name;
-    pcs_special *subsys;
+    pof::model::special_t *subsys;
     geom::vec3_t< float > scale_vec{};
     for (int i = 0; i < model->GetSpecialCount(); i++) {
         subsys = &model->Special(i);
@@ -2243,7 +2243,7 @@ saver_t::add_shield()
     geom.append_attribute("name") = "shield-geometry";
     vector< float > vert, norm;
     vector< int > ref, size;
-    pcs_shield_triangle tri;
+    pof::model::shield_triangle_t tri;
     for (int i = 0; i < model->GetShldTriCount(); i++) {
         tri = model->ShldTri(i);
         if (norm_map.find(tri.face_normal) == norm_map.end()) {
@@ -2297,7 +2297,7 @@ saver_t::add_shield()
 void
 saver_t::add_paths()
 {
-    pcs_path *path;
+    pof::model::path_t *path;
     pugi::xml_node element;
     pugi::xml_node translate;
     pugi::xml_node helper;
@@ -2337,8 +2337,8 @@ saver_t::add_paths()
 void
 saver_t::add_glows()
 {
-    pcs_glow_array glows;
-    pcs_thrust_glow glow;
+    pof::model::glow_array_t glows;
+    pof::model::thrust_glow_t glow;
     string name;
     pugi::xml_node element;
     pugi::xml_node glowpoint;
@@ -2379,11 +2379,11 @@ saver_t::add_insignia()
     int vert_idx = 0, uv_idx = 0;
     vector< int > counts(model->GetLODCount(), 1);
 
-    pcs_insig insignia;
+    pof::model::insig_t insignia;
     stringstream name;
     pugi::xml_node element;
     pugi::xml_node translate;
-    pcs_insig_face face;
+    pof::model::insig_face_t face;
     for (int i = 0; i < model->GetInsigniaCount(); i++) {
         insignia = model->Insignia(i);
         name.str("");

@@ -34,10 +34,10 @@ public:
     std::vector< std::string > get_value() { return coments->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_model_info()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_model_info()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_model_info(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_model_info(get_value()); }
 
     void set_item(const std::vector< int > &coord) { }
     std::vector< int > get_item() { return std::vector< int >(); };

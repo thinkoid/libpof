@@ -7,7 +7,7 @@
 #include "model/pcs_file.hh"
 
 //control for a single slot
-class hard_point_ctrl : public editor< pcs_hardpoint >
+class hard_point_ctrl : public editor< pof::model::hardpoint_t >
 {
 protected:
     vector_ctrl *point;
@@ -15,7 +15,7 @@ protected:
 
 public:
     hard_point_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_hardpoint >(parent, orient, Title)
+        : editor< pof::model::hardpoint_t >(parent, orient, Title)
     {
         //add controls
         add_control(point = new vector_ctrl(this, _("Point")), 0, wxEXPAND);
@@ -24,16 +24,16 @@ public:
 
     virtual ~hard_point_ctrl(void) { };
 
-    void set_value(const pcs_hardpoint &t)
+    void set_value(const pof::model::hardpoint_t &t)
     {
         point->set_value(t.point);
         norm->set_value(t.norm);
     }
 
     //return's the control's value
-    pcs_hardpoint get_value()
+    pof::model::hardpoint_t get_value()
     {
-        pcs_hardpoint t;
+        pof::model::hardpoint_t t;
         t.point = point->get_value();
         t.norm = norm->get_value();
         return t;
@@ -42,12 +42,12 @@ public:
 
 //control for an array of hardpoints
 class hard_point_array_ctrl
-    : public type_array_ctrl< pcs_hardpoint, hard_point_ctrl >
+    : public type_array_ctrl< pof::model::hardpoint_t, hard_point_ctrl >
 {
 public:
     hard_point_array_ctrl(wxWindow *parent, wxString Title,
                           int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_hardpoint, hard_point_ctrl >(
+        : type_array_ctrl< pof::model::hardpoint_t, hard_point_ctrl >(
               parent, Title, _(""), wxVERTICAL, wxEXPAND, ARRAY_ITEM)
     { }
 

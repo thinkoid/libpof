@@ -7,7 +7,7 @@
 #include "model/pcs_file.hh"
 
 //control for glow point
-class glow_point_ctrl : public editor< pcs_thrust_glow >
+class glow_point_ctrl : public editor< pof::model::thrust_glow_t >
 {
 protected:
     float_ctrl *rad;
@@ -16,7 +16,7 @@ protected:
 
 public:
     glow_point_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_thrust_glow >(parent, orient, Title)
+        : editor< pof::model::thrust_glow_t >(parent, orient, Title)
     {
         //add controls
         add_control(rad = new float_ctrl(this, _("Radius")), 0, wxEXPAND);
@@ -26,7 +26,7 @@ public:
 
     virtual ~glow_point_ctrl(void) { };
 
-    void set_value(const pcs_thrust_glow &t)
+    void set_value(const pof::model::thrust_glow_t &t)
     {
         pos->set_value(t.pos);
         norm->set_value(t.norm);
@@ -34,9 +34,9 @@ public:
     }
 
     //return's the control's value
-    pcs_thrust_glow get_value()
+    pof::model::thrust_glow_t get_value()
     {
-        pcs_thrust_glow t;
+        pof::model::thrust_glow_t t;
         t.pos = pos->get_value();
         t.norm = norm->get_value();
         t.radius = rad->get_value();
@@ -46,12 +46,12 @@ public:
 
 //control for an array of glowpoints
 class glow_point_array_ctrl
-    : public type_array_ctrl< pcs_thrust_glow, glow_point_ctrl >
+    : public type_array_ctrl< pof::model::thrust_glow_t, glow_point_ctrl >
 {
 public:
     glow_point_array_ctrl(wxWindow *parent, wxString Title,
                           int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_thrust_glow, glow_point_ctrl >(
+        : type_array_ctrl< pof::model::thrust_glow_t, glow_point_ctrl >(
               parent, Title, _(""), wxVERTICAL, wxEXPAND, ARRAY_ITEM)
     { }
 

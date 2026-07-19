@@ -1,31 +1,31 @@
 // -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format: Load/Save function to POF
 
-#include <fstream>
-#include <cfloat>
-#include <algorithm>
 #include "model/pcs_file.hh"
 #include "pof/handler.hh"
 #include "bsp/handler.hh"
 #include "bsp/funcs.hh"
-using namespace pof::bsp;
+#include "app/pcs2.hh"
 
-// shield-triangle adjacency helper, local to this translation unit
-static bool Neighbor(pcs_shield_triangle &face1, pcs_shield_triangle &face2);
-
+#include <algorithm>
+#include <cfloat>
+#include <fstream>
 #include <memory>
 
-#include "app/pcs2.hh"
+namespace pof::model {
+
+// shield-triangle adjacency helper, local to this translation unit
+static bool Neighbor(shield_triangle_t &face1, shield_triangle_t &face2);
 
 // Parallax Object File (POF) Saver
 
 int
-PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
+model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
 {
-    PCS_Model::BSP_MAX_DEPTH = 0;
-    PCS_Model::BSP_NODE_POLYS = 1;
-    PCS_Model::BSP_TREE_TIME = 0;
-    PCS_Model::BSP_COMPILE_ERROR = false;
+    model_t::BSP_MAX_DEPTH = 0;
+    model_t::BSP_NODE_POLYS = 1;
+    model_t::BSP_TREE_TIME = 0;
+    model_t::BSP_COMPILE_ERROR = false;
     pof::handler_t poffile;
     unsigned int i, j, k, l;
     progress->setTarget(6 + light_arrays.size() + ai_paths.size() +
@@ -52,7 +52,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     progress->incrementWithMessage("Writing Header Pt2");
 
     // --------- ACEN ---------
-    poffile.ACEN_Set_acen(POFTranslate(autocentering));
+    poffile.ACEN_Set_acen(pof::bsp::POFTranslate(autocentering));
 
     // Update Progress
     progress->incrementWithMessage("Writing Acen");
@@ -102,9 +102,9 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         cstrtmp,
         "PMFSaveToPOF: Compiled on %s with %s\nmax BSP depth was %d\nmost polys in a single node was %d\nTotal Compile time was %ldms, tree generation time was %ldms",
         std::string(strtmp.mb_str()).c_str(),
-        std::string(PCS2_COMP_VERSION.mb_str()).c_str(), PCS_Model::BSP_MAX_DEPTH,
-        PCS_Model::BSP_NODE_POLYS, time.ToLong(),
-        PCS_Model::BSP_TREE_TIME.ToLong());
+        std::string(PCS2_COMP_VERSION.mb_str()).c_str(), model_t::BSP_MAX_DEPTH,
+        model_t::BSP_NODE_POLYS, time.ToLong(),
+        model_t::BSP_TREE_TIME.ToLong());
 
     bool found = false;
     for (i = 0; i < model_info.size() && !found; i++) {
@@ -145,8 +145,8 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         sprintf(cstringtemp, "Writing Eye %d", i);
         progress->incrementWithMessage(cstringtemp);
         poffile.EYE_Add_Eye(eyes[i].sobj_number,
-                            POFTranslate(eyes[i].sobj_offset),
-                            POFTranslate(eyes[i].normal));
+                            pof::bsp::POFTranslate(eyes[i].sobj_offset),
+                            pof::bsp::POFTranslate(eyes[i].normal));
     }
 
     // --------- SPCL ---------
@@ -156,7 +156,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         sprintf(cstringtemp, "Writing Special %d", i);
         progress->incrementWithMessage(cstringtemp);
         poffile.SPCL_AddSpecial(special[i].name, special[i].properties,
-                                POFTranslate(special[i].point),
+                                pof::bsp::POFTranslate(special[i].point),
                                 special[i].radius);
     }
 
@@ -171,8 +171,8 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 
             for (j = 0; j < weapons[i].muzzles.size(); j++) {
                 poffile.GPNT_AddPoint(k,
-                                      POFTranslate(weapons[i].muzzles[j].point),
-                                      POFTranslate(weapons[i].muzzles[j].norm));
+                                      pof::bsp::POFTranslate(weapons[i].muzzles[j].point),
+                                      pof::bsp::POFTranslate(weapons[i].muzzles[j].norm));
             }
             k++;
         }
@@ -181,8 +181,8 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 
             for (j = 0; j < weapons[i].muzzles.size(); j++) {
                 poffile.MPNT_AddPoint(l,
-                                      POFTranslate(weapons[i].muzzles[j].point),
-                                      POFTranslate(weapons[i].muzzles[j].norm));
+                                      pof::bsp::POFTranslate(weapons[i].muzzles[j].point),
+                                      pof::bsp::POFTranslate(weapons[i].muzzles[j].norm));
             }
             l++;
         }
@@ -198,20 +198,20 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         if (turrets[i].type == GUN) {
             poffile.TGUN_Add_Bank(turrets[i].sobj_parent,
                                   turrets[i].sobj_par_phys,
-                                  POFTranslate(turrets[i].turret_normal));
+                                  pof::bsp::POFTranslate(turrets[i].turret_normal));
             for (j = 0; j < turrets[i].fire_points.size(); j++) {
                 poffile.TGUN_Add_FirePoint(
-                    k, POFTranslate(turrets[i].fire_points[j]));
+                    k, pof::bsp::POFTranslate(turrets[i].fire_points[j]));
             }
             k++;
         }
         else {
             poffile.TMIS_Add_Bank(turrets[i].sobj_parent,
                                   turrets[i].sobj_par_phys,
-                                  POFTranslate(turrets[i].turret_normal));
+                                  pof::bsp::POFTranslate(turrets[i].turret_normal));
             for (j = 0; j < turrets[i].fire_points.size(); j++) {
                 poffile.TMIS_Add_FirePoint(
-                    l, POFTranslate(turrets[i].fire_points[j]));
+                    l, pof::bsp::POFTranslate(turrets[i].fire_points[j]));
             }
             l++;
         }
@@ -226,8 +226,8 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 
         for (j = 0; j < docking[i].dockpoints.size(); j++) {
             poffile.DOCK_Add_Point(i,
-                                   POFTranslate(docking[i].dockpoints[j].point),
-                                   POFTranslate(docking[i].dockpoints[j].norm));
+                                   pof::bsp::POFTranslate(docking[i].dockpoints[j].point),
+                                   pof::bsp::POFTranslate(docking[i].dockpoints[j].norm));
         }
 
         for (j = 0; j < docking[i].paths.size(); j++) {
@@ -244,8 +244,8 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 
         for (j = 0; j < thrusters[i].points.size(); j++) {
             poffile.FUEL_Add_GlowPoint(i, thrusters[i].points[j].radius,
-                                       POFTranslate(thrusters[i].points[j].pos),
-                                       POFTranslate(thrusters[i].points[j].norm));
+                                       pof::bsp::POFTranslate(thrusters[i].points[j].pos),
+                                       pof::bsp::POFTranslate(thrusters[i].points[j].norm));
         }
     }
 
@@ -260,7 +260,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         for (j = 0; j < 3; j++) {
             bool found_corner = false;
             for (auto &p : points) {
-                if (p == POFTranslate(shield_mesh[i].corners[j])) {
+                if (p == pof::bsp::POFTranslate(shield_mesh[i].corners[j])) {
                     found_corner = true;
                     break;
                 }
@@ -268,7 +268,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
             if (!found_corner) {
                 if (l >= points.size())
                     points.resize(points.size() * 2);
-                points[l] = POFTranslate(shield_mesh[i].corners[j]);
+                points[l] = pof::bsp::POFTranslate(shield_mesh[i].corners[j]);
                 l++;
             }
         }
@@ -282,7 +282,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         progress->incrementWithMessage(cstringtemp);
         // adds points to list if need, determine fcs[]
         for (j = 0; j < 3; j++) {
-            shldtvect = POFTranslate(shield_mesh[i].corners[j]);
+            shldtvect = pof::bsp::POFTranslate(shield_mesh[i].corners[j]);
             const auto point = std::ranges::find(points, shldtvect);
             fcs[j] = point == points.end()
                          ? -1
@@ -298,7 +298,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
             }
         }
         // add
-        poffile.SHLD_Add_Face(POFTranslate(shield_mesh[i].face_normal), fcs, nbs);
+        poffile.SHLD_Add_Face(pof::bsp::POFTranslate(shield_mesh[i].face_normal), fcs, nbs);
     }
 
     // add points
@@ -310,9 +310,9 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     progress->incrementWithMessage("Writing Shield Collision Tree");
     // --------------- generate shield collision tree ----------------
     if (poffile.SHLD_Count_Faces() > 0) {
-        std::vector< pcs_polygon > shldmesh(poffile.SHLD_Count_Faces());
+        std::vector< polygon_t > shldmesh(poffile.SHLD_Count_Faces());
 
-        // make a pcs_polygon mesh from the shields
+        // make a polygon_t mesh from the shields
         for (i = 0; i < shldmesh.size(); i++) {
             shldmesh[i].verts.resize(3);
 
@@ -323,20 +323,20 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
                 shldmesh[i].verts[j].norm = shldmesh[i].norm;
             }
 
-            shldmesh[i].centeroid = PolygonCenter(shldmesh[i]);
+            shldmesh[i].centeroid = pof::bsp::PolygonCenter(shldmesh[i]);
         }
 
         // make the tree
         geom::vec3_t< float > smin{}, smax{};
-        std::unique_ptr< tree_node_t > shld_root = MakeTree(shldmesh, smax,
+        std::unique_ptr< pof::bsp::tree_node_t > shld_root = pof::bsp::MakeTree(shldmesh, smax,
                                                               smin);
 
         // pack the tree
-        int sldc_size = CalcSLDCTreeSize(shld_root.get());
+        int sldc_size = pof::bsp::CalcSLDCTreeSize(shld_root.get());
         std::vector< char > sldc;
         sldc.resize(sldc_size);
 
-        PackTreeInSLDC(shld_root.get(), 0, &sldc.front(), sldc_size);
+        pof::bsp::PackTreeInSLDC(shld_root.get(), 0, &sldc.front(), sldc_size);
 
         poffile.SLDC_SetTree(
             std::move(sldc)); // POFHandler will steal our copy of the buffer
@@ -351,15 +351,15 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         sprintf(cstringtemp, "Writing Insignia %d", i);
         progress->incrementWithMessage(cstringtemp);
         poffile.INSG_Add_insignia(insignia[i].lod,
-                                  POFTranslate(insignia[i].offset));
+                                  pof::bsp::POFTranslate(insignia[i].offset));
 
         for (j = 0; j < insignia[i].faces.size(); j++) {
             for (k = 0; k < 3; k++) {
                 while ((l = poffile.INST_Find_Vert(
-                            i, POFTranslate(insignia[i].faces[j].verts[k]))) ==
+                            i, pof::bsp::POFTranslate(insignia[i].faces[j].verts[k]))) ==
                        (unsigned)-1) {
                     poffile.INSG_Add_Insig_Vertex(
-                        i, POFTranslate(insignia[i].faces[j].verts[k]));
+                        i, pof::bsp::POFTranslate(insignia[i].faces[j].verts[k]));
                 }
                 fcs[k] = l;
                 u[k] = insignia[i].faces[j].u[k];
@@ -377,13 +377,13 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         poffile.PATH_Add_Path(ai_paths[i].name, ai_paths[i].parent);
 
         for (j = 0; j < ai_paths[i].verts.size(); j++) {
-            poffile.PATH_Add_Vert(i, POFTranslate(ai_paths[i].verts[j].pos),
+            poffile.PATH_Add_Vert(i, pof::bsp::POFTranslate(ai_paths[i].verts[j].pos),
                                   ai_paths[i].verts[j].radius);
         }
     }
 
     // --------- light arrays ---------
-    pcs_glow_array *gla;
+    glow_array_t *gla;
     for (i = 0; i < light_arrays.size(); i++) {
         // Update Progress
         sprintf(cstringtemp, "Writing Glow %d", i);
@@ -394,8 +394,8 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
                                     gla->properties);
         for (j = 0; j < gla->lights.size(); j++) {
             poffile.GLOW_Add_GlowPoint(i, gla->lights[j].radius,
-                                       POFTranslate(gla->lights[j].pos),
-                                       POFTranslate(gla->lights[j].norm));
+                                       pof::bsp::POFTranslate(gla->lights[j].pos),
+                                       pof::bsp::POFTranslate(gla->lights[j].norm));
         }
     }
 
@@ -407,7 +407,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     poffile.OBJ2_Get_BoundingMin(0, minbox);
 
     for (i = 1; i < poffile.OBJ2_Count(); i++) {
-        geom::vec3_t< float > sobj_offset(POFTranslate(OffsetFromParent(i)));
+        geom::vec3_t< float > sobj_offset(pof::bsp::POFTranslate(OffsetFromParent(i)));
         poffile.OBJ2_Get_BoundingMax(i, tmpmax);
         poffile.OBJ2_Get_BoundingMin(i, tmpmin);
         geom::expand_bounds(minbox, maxbox, tmpmax + sobj_offset);
@@ -434,7 +434,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     poffile.HDR2_Set_Details(header.detail_levels.size(), header.detail_levels);
     poffile.HDR2_Set_Debris(header.debris_pieces.size(), header.debris_pieces);
     poffile.HDR2_Set_Mass(header.mass);
-    poffile.HDR2_Set_MassCenter(POFTranslate(header.mass_center));
+    poffile.HDR2_Set_MassCenter(pof::bsp::POFTranslate(header.mass_center));
     poffile.HDR2_Set_MomentInertia(header.MOI);
     poffile.HDR2_Set_SOBJCount(GetSOBJCount());
 
@@ -449,7 +449,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
 // Parallax Object File (POF) Loader
 
 int
-PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
+model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
 {
     this->Reset();
     char cstringtemp[256];
@@ -486,7 +486,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     poffile.HDR2_Get_Debris(scratch, header.debris_pieces);
 
     header.mass = poffile.HDR2_Get_Mass();
-    header.mass_center = POFTranslate(poffile.HDR2_Get_MassCenter());
+    header.mass_center = pof::bsp::POFTranslate(poffile.HDR2_Get_MassCenter());
     poffile.HDR2_Get_MomentInertia(header.MOI);
 
     // --------- convert cross sections ---------
@@ -504,7 +504,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     // --------- ACEN ---------
     // Update Progress
     progress->incrementWithMessage("Getting ACEN, TXTR, PINF, EYE");
-    autocentering = POFTranslate(poffile.ACEN_Get_acen());
+    autocentering = pof::bsp::POFTranslate(poffile.ACEN_Get_acen());
 
     // --------- TXTR ---------
     textures.resize(poffile.TXTR_Count_Textures());
@@ -532,8 +532,8 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     for (i = 0; i < eyes.size(); i++) {
         poffile.EYE_Get_Eye(i, eyes[i].sobj_number, eyes[i].sobj_offset,
                             eyes[i].normal);
-        eyes[i].sobj_offset = POFTranslate(eyes[i].sobj_offset);
-        eyes[i].normal = POFTranslate(eyes[i].normal);
+        eyes[i].sobj_offset = pof::bsp::POFTranslate(eyes[i].sobj_offset);
+        eyes[i].normal = pof::bsp::POFTranslate(eyes[i].normal);
     }
 
     // --------- SPCL ---------
@@ -545,7 +545,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         progress->incrementWithMessage(cstringtemp);
         poffile.SPCL_Get_Special(i, special[i].name, special[i].properties,
                                  special[i].point, special[i].radius);
-        special[i].point = POFTranslate(special[i].point);
+        special[i].point = pof::bsp::POFTranslate(special[i].point);
     }
 
     // --------- weapons (GPNT/MPNT) ---------
@@ -561,9 +561,9 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         for (j = 0; j < poffile.GPNT_PointCount(i); j++) {
             poffile.GPNT_GetPoint(i, j, weapons[i].muzzles[j].point,
                                   weapons[i].muzzles[j].norm);
-            weapons[i].muzzles[j].point = POFTranslate(
+            weapons[i].muzzles[j].point = pof::bsp::POFTranslate(
                 weapons[i].muzzles[j].point);
-            weapons[i].muzzles[j].norm = POFTranslate(weapons[i].muzzles[j].norm);
+            weapons[i].muzzles[j].norm = pof::bsp::POFTranslate(weapons[i].muzzles[j].norm);
         }
     }
 
@@ -578,9 +578,9 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         for (j = 0; j < poffile.MPNT_PointCount(i); j++) {
             poffile.MPNT_GetPoint(i, j, weapons[i + k].muzzles[j].point,
                                   weapons[i + k].muzzles[j].norm);
-            weapons[i + k].muzzles[j].point = POFTranslate(
+            weapons[i + k].muzzles[j].point = pof::bsp::POFTranslate(
                 weapons[i + k].muzzles[j].point);
-            weapons[i + k].muzzles[j].norm = POFTranslate(
+            weapons[i + k].muzzles[j].norm = pof::bsp::POFTranslate(
                 weapons[i + k].muzzles[j].norm);
         }
     }
@@ -596,13 +596,13 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         poffile.TGUN_Get_Bank(i, turrets[i].sobj_parent, turrets[i].sobj_par_phys,
                               turrets[i].turret_normal);
 
-        turrets[i].turret_normal = POFTranslate(turrets[i].turret_normal);
+        turrets[i].turret_normal = pof::bsp::POFTranslate(turrets[i].turret_normal);
 
         turrets[i].fire_points.resize(poffile.TGUN_Count_Points(i));
 
         for (j = 0; j < poffile.TGUN_Count_Points(i); j++) {
             poffile.TGUN_Get_FirePoint(i, j, turrets[i].fire_points[j]);
-            turrets[i].fire_points[j] = POFTranslate(turrets[i].fire_points[j]);
+            turrets[i].fire_points[j] = pof::bsp::POFTranslate(turrets[i].fire_points[j]);
         }
     }
 
@@ -616,13 +616,13 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
                               turrets[i + k].sobj_par_phys,
                               turrets[i + k].turret_normal);
 
-        turrets[i + k].turret_normal = POFTranslate(turrets[i + k].turret_normal);
+        turrets[i + k].turret_normal = pof::bsp::POFTranslate(turrets[i + k].turret_normal);
 
         turrets[i + k].fire_points.resize(poffile.TMIS_Count_Points(i));
 
         for (j = 0; j < poffile.TMIS_Count_Points(i); j++) {
             poffile.TMIS_Get_FirePoint(i, j, turrets[i + k].fire_points[j]);
-            turrets[i + k].fire_points[j] = POFTranslate(
+            turrets[i + k].fire_points[j] = pof::bsp::POFTranslate(
                 turrets[i + k].fire_points[j]);
         }
     }
@@ -641,9 +641,9 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         for (j = 0; j < poffile.DOCK_Count_Points(i); j++) {
             poffile.DOCK_Get_Point(i, j, docking[i].dockpoints[j].point,
                                    docking[i].dockpoints[j].norm);
-            docking[i].dockpoints[j].point = POFTranslate(
+            docking[i].dockpoints[j].point = pof::bsp::POFTranslate(
                 docking[i].dockpoints[j].point);
-            docking[i].dockpoints[j].norm = POFTranslate(
+            docking[i].dockpoints[j].norm = pof::bsp::POFTranslate(
                 docking[i].dockpoints[j].norm);
         }
 
@@ -668,8 +668,8 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
             poffile.FUEL_Get_GlowPoint(i, j, thrusters[i].points[j].radius,
                                        thrusters[i].points[j].pos,
                                        thrusters[i].points[j].norm);
-            thrusters[i].points[j].pos = POFTranslate(thrusters[i].points[j].pos);
-            thrusters[i].points[j].norm = POFTranslate(
+            thrusters[i].points[j].pos = pof::bsp::POFTranslate(thrusters[i].points[j].pos);
+            thrusters[i].points[j].norm = pof::bsp::POFTranslate(
                 thrusters[i].points[j].norm);
         }
     }
@@ -682,11 +682,11 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     for (i = 0; i < shield_mesh.size(); i++) {
         poffile.SHLD_Get_Face(i, shield_mesh[i].face_normal, fcs, nbs);
 
-        shield_mesh[i].face_normal = POFTranslate(shield_mesh[i].face_normal);
+        shield_mesh[i].face_normal = pof::bsp::POFTranslate(shield_mesh[i].face_normal);
 
         for (j = 0; j < 3; j++) {
             poffile.SHLD_Get_Vertex(fcs[j], shield_mesh[i].corners[j]);
-            shield_mesh[i].corners[j] = POFTranslate(shield_mesh[i].corners[j]);
+            shield_mesh[i].corners[j] = pof::bsp::POFTranslate(shield_mesh[i].corners[j]);
         }
     }
 
@@ -702,7 +702,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         progress->incrementWithMessage(cstringtemp);
         poffile.INSG_Get_Insignia(i, insignia[i].lod, insignia[i].offset);
 
-        insignia[i].offset = POFTranslate(insignia[i].offset);
+        insignia[i].offset = pof::bsp::POFTranslate(insignia[i].offset);
 
         insignia[i].faces.resize(poffile.INSG_Count_Faces(i));
 
@@ -712,7 +712,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
             for (k = 0; k < 3; k++) {
                 poffile.INSG_Get_Insig_Vertex(i, fcs[k],
                                               insignia[i].faces[j].verts[k]);
-                insignia[i].faces[j].verts[k] = POFTranslate(
+                insignia[i].faces[j].verts[k] = pof::bsp::POFTranslate(
                     insignia[i].faces[j].verts[k]);
 
                 insignia[i].faces[j].u[k] = u[k];
@@ -734,13 +734,13 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         for (j = 0; j < poffile.PATH_Count_Verts(i); j++) {
             poffile.PATH_Get_Vert(i, j, ai_paths[i].verts[j].pos,
                                   ai_paths[i].verts[j].radius);
-            ai_paths[i].verts[j].pos = POFTranslate(ai_paths[i].verts[j].pos);
+            ai_paths[i].verts[j].pos = pof::bsp::POFTranslate(ai_paths[i].verts[j].pos);
         }
     }
 
     // --------- light arrays ---------
     light_arrays.resize(poffile.GLOW_Count_LightGroups());
-    pcs_glow_array *gla;
+    glow_array_t *gla;
 
     for (i = 0; i < poffile.GLOW_Count_LightGroups(); i++) {
         // Update Progress
@@ -755,8 +755,8 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         for (j = 0; j < poffile.GLOW_Count_Glows(i); j++) {
             poffile.GLOW_Get_GlowPoint(i, j, gla->lights[j].radius,
                                        gla->lights[j].pos, gla->lights[j].norm);
-            gla->lights[j].pos = POFTranslate(gla->lights[j].pos);
-            gla->lights[j].norm = POFTranslate(gla->lights[j].norm);
+            gla->lights[j].pos = pof::bsp::POFTranslate(gla->lights[j].pos);
+            gla->lights[j].norm = pof::bsp::POFTranslate(gla->lights[j].norm);
         }
     }
 
@@ -770,16 +770,16 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         sprintf(cstringtemp, "Getting Object %d", i);
         progress->incrementWithMessage(cstringtemp);
 
-        pcs_sobj *obj = &subobjects[i];
+        sobj_t *obj = &subobjects[i];
         poffile.OBJ2_Get_Parent(i, obj->parent_sobj);
         poffile.OBJ2_Get_Radius(i, obj->radius);
         obj->radius_override = obj->radius;
 
         poffile.OBJ2_Get_Offset(i, obj->offset);
-        obj->offset = POFTranslate(obj->offset);
+        obj->offset = pof::bsp::POFTranslate(obj->offset);
 
         poffile.OBJ2_Get_GeoCenter(i, obj->geometric_center);
-        obj->geometric_center = POFTranslate(obj->geometric_center);
+        obj->geometric_center = pof::bsp::POFTranslate(obj->geometric_center);
 
         poffile.OBJ2_Get_BoundingMin(i, obj->bounding_box_min_point);
 
@@ -826,8 +826,8 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
         obj->polygons.resize(100); // good starting size;
 
         unsigned int used_polygons = 0;
-        defpoints_t points;
-        BSPTransPMF(0, (unsigned char *)bspdata, points, obj->polygons,
+        pof::bsp::defpoints_t points;
+        pof::bsp::BSPTransPMF(0, (unsigned char *)bspdata, points, obj->polygons,
                     used_polygons);
         obj->polygons.resize(used_polygons); // resize to exact size
 
@@ -860,7 +860,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
 // Parallax Object File (POF) Conversion Auxiliery Functions
 
 bool
-Neighbor(pcs_shield_triangle &face1, pcs_shield_triangle &face2)
+Neighbor(shield_triangle_t &face1, shield_triangle_t &face2)
 {
     int CommonVerts = 0;
 
@@ -883,17 +883,16 @@ Neighbor(pcs_shield_triangle &face1, pcs_shield_triangle &face2)
             CommonVerts < 3); // if CV=3 we're looking at ourself :D
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
-PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_compiled,
+model_t::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_compiled,
                              float &model_radius)
 {
-    pcs_sobj &src = subobjects[src_num];
+    sobj_t &src = subobjects[src_num];
 
     dst.submodel_parent = src.parent_sobj;
-    dst.offset = POFTranslate(src.offset);
-    dst.geometric_center = POFTranslate(src.geometric_center);
+    dst.offset = pof::bsp::POFTranslate(src.offset);
+    dst.geometric_center = pof::bsp::POFTranslate(src.geometric_center);
     dst.submodel_name = src.name;
     dst.properties = src.properties;
 
@@ -922,21 +921,21 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_co
 
     if (!can_bsp_cache || bsp_cache[src_num].changed) {
         // convert them to POF axis
-        std::vector< pcs_polygon > clean_list = src.polygons;
+        std::vector< polygon_t > clean_list = src.polygons;
         for (size_t i = 0; i < clean_list.size(); i++) {
-            clean_list[i].norm = POFTranslate(clean_list[i].norm);
+            clean_list[i].norm = pof::bsp::POFTranslate(clean_list[i].norm);
             for (size_t j = 0; j < clean_list[i].verts.size(); j++) {
-                clean_list[i].verts[j].point = POFTranslate(
+                clean_list[i].verts[j].point = pof::bsp::POFTranslate(
                     clean_list[i].verts[j].point);
-                clean_list[i].verts[j].norm = POFTranslate(
+                clean_list[i].verts[j].norm = pof::bsp::POFTranslate(
                     clean_list[i].verts[j].norm);
             }
-            clean_list[i].centeroid = PolygonCenter(clean_list[i]);
+            clean_list[i].centeroid = pof::bsp::PolygonCenter(clean_list[i]);
         }
 
         // BSP Compilation!
         // assemble points list
-        std::vector< vertex_t > points_list;
+        std::vector< pof::bsp::vertex_t > points_list;
         std::vector< geom::vec3_t< float > > pnts;
         std::unordered_map< geom::vec3_t< float >, int,
                             decltype(&geom::hash_of< float >) >
@@ -947,7 +946,7 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_co
         for (size_t i = 0; i < pnts.size(); i++) {
             point_to_index.insert(std::make_pair(pnts[i], i));
         }
-        vertex_t temp;
+        pof::bsp::vertex_t temp;
         points_list.reserve(clean_list.size());
         for (size_t i = 0; i < clean_list.size(); i++) {
             for (size_t j = 0; j < clean_list[i].verts.size(); j++) {
@@ -970,24 +969,24 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_co
         }
 
         // create our defpoints
-        defpoints_t points;
-        MakeDefPoints(points, points_list);
+        pof::bsp::defpoints_t points;
+        pof::bsp::MakeDefPoints(points, points_list);
         geom::vec3_t< float > AvgNormal{};
 
         // create tree
-        std::unique_ptr< tree_node_t > root = MakeTree(
+        std::unique_ptr< pof::bsp::tree_node_t > root = pof::bsp::MakeTree(
             clean_list, dst.bounding_box_max_point, dst.bounding_box_min_point);
 
         // allocate buffer and write the defpoints
         dst.bsp_data.resize(points.head.size +
-                            CalculateTreeSize(root.get(), clean_list));
+                            pof::bsp::CalculateTreeSize(root.get(), clean_list));
 
         if (points.Write(&dst.bsp_data.front()) != points.head.size)
             return false; // calculation error
 
         // pack the tree
         int error_flags = 0;
-        PackTreeInBSP(root.get(), points.head.size, &dst.bsp_data.front(),
+        pof::bsp::PackTreeInBSP(root.get(), points.head.size, &dst.bsp_data.front(),
                       clean_list, normal_to_index, point_to_index, points,
                       dst.geometric_center, dst.bsp_data.size(), error_flags);
 
@@ -1050,3 +1049,5 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_co
                               dst.bounding_box_max_point);
     return true;
 }
+
+} // namespace pof::model

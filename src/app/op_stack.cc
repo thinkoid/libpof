@@ -95,17 +95,17 @@ op_stack< type >::fix_buttons()
 }
 
 // Force the compiler to instantiate the template:
-template class op_stack< class std::vector< struct pcs_shield_triangle > >;
+template class op_stack< class std::vector< struct pof::model::shield_triangle_t > >;
 template class op_stack< class std::vector< std::string > >;
-template class op_stack< struct pcs_sobj >;
-template class op_stack< class std::vector< struct pcs_path > >;
-template class op_stack< class std::vector< struct pcs_turret > >;
-template class op_stack< class std::vector< struct pcs_glow_array > >;
-template class op_stack< class std::vector< struct pcs_thruster > >;
-template class op_stack< class std::vector< struct pcs_eye_pos > >;
-template class op_stack< class std::vector< struct pcs_special > >;
-template class op_stack< class std::vector< struct pcs_dock_point > >;
-template class op_stack< class std::vector< struct pcs_slot > >;
-template class op_stack< class std::vector< struct pcs_insig > >;
+template class op_stack< struct pof::model::sobj_t >;
+template class op_stack< class std::vector< struct pof::model::path_t > >;
+template class op_stack< class std::vector< struct pof::model::turret_t > >;
+template class op_stack< class std::vector< struct pof::model::glow_array_t > >;
+template class op_stack< class std::vector< struct pof::model::thruster_t > >;
+template class op_stack< class std::vector< struct pof::model::eye_pos_t > >;
+template class op_stack< class std::vector< struct pof::model::special_t > >;
+template class op_stack< class std::vector< struct pof::model::dock_point_t > >;
+template class op_stack< class std::vector< struct pof::model::slot_t > >;
+template class op_stack< class std::vector< struct pof::model::insig_t > >;
 template class op_stack< geom::vec3_t< float > >;
-template class op_stack< struct header_data >;
+template class op_stack< struct pof::model::header_data >;

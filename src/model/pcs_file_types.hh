@@ -70,9 +70,14 @@ BF_ReadAdvVector(std::istream &in, std::vector< L5TYPE > &arr, int ver)
 
 // data structures
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+// movement-type / axis / weapon-slot enums (kept unnamespaced by design)
+enum { MNONE = 0, ROTATE };
+enum { ANONE = 0, MV_X, MV_Y, MV_Z };
+enum { GUN, MISSILE };
 
-struct pcs_vertex
+namespace pof::model {
+
+struct vertex_t
 {
     geom::vec3_t< float > point{};
     geom::vec3_t< float > norm{};
@@ -82,45 +87,26 @@ struct pcs_vertex
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    pcs_vertex()
+    vertex_t()
         : u(0.0)
         , v(0.0)
         , facet_angle(-1)
     { }
-    //pcs_vertex(pcs_vertex &other) : point(other.point), norm(other.norm), u(other.u), v(other.v) {}
+    //vertex_t(vertex_t &other) : point(other.point), norm(other.norm), u(other.u), v(other.v) {}
 };
 
 inline bool
-operator==(const pcs_vertex &t, const pcs_vertex &o)
+operator==(const vertex_t &t, const vertex_t &o)
 {
     return t.point == o.point && t.norm == o.norm && t.u == o.u && t.v == o.v &&
            t.facet_angle == o.facet_angle;
 }
 
-namespace std {
-template<>
-struct hash< pcs_vertex >
+
+
+struct polygon_t
 {
-    typedef pcs_vertex argument_type;
-    typedef std::size_t value_type;
-
-    value_type operator()(argument_type const &v) const
-    {
-        value_type const h1(geom::hash_of(v.point));
-        value_type const h2(geom::hash_of(v.norm));
-        value_type const h3(std::hash< float >()(v.u));
-        value_type const h4(std::hash< float >()(v.v));
-        value_type const h5(std::hash< float >()(v.facet_angle));
-        return h1 ^ (h2 << 7) ^ (h3 << 13) ^ (h4 << 17) ^ (h4 << 5) ^ (h5 << 19);
-    }
-};
-}
-
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-
-struct pcs_polygon
-{
-    std::vector< pcs_vertex > verts;
+    std::vector< vertex_t > verts;
     int texture_id;
     geom::vec3_t< float > norm{};
 
@@ -129,26 +115,22 @@ struct pcs_polygon
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    pcs_polygon()
+    polygon_t()
         : texture_id(-1)
     { }
-    //pcs_polygon(pcs_polygon &other) : verts(other.verts), texture_id(other.texture_id), norm(other.norm) {}
+    //polygon_t(polygon_t &other) : verts(other.verts), texture_id(other.texture_id), norm(other.norm) {}
 };
 
 inline bool
-operator==(const pcs_polygon &t, const pcs_polygon &o)
+operator==(const polygon_t &t, const polygon_t &o)
 {
     return t.verts == o.verts && t.texture_id == o.texture_id &&
            t.norm == o.norm && t.centeroid == o.centeroid;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-enum { MNONE = 0, ROTATE };
-enum { ANONE = 0, MV_X, MV_Y, MV_Z };
+class model_t;
 
-class PCS_Model;
-
-struct pcs_sobj
+struct sobj_t
 {
     //int sobj_num is determined by it's place in the vector
     int parent_sobj;
@@ -174,11 +156,11 @@ struct pcs_sobj
     int movement_type;
     int movement_axis;
 
-    std::vector< pcs_polygon > polygons;
+    std::vector< polygon_t > polygons;
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    pcs_sobj()
+    sobj_t()
         : parent_sobj(-1)
         , radius(0.0)
         , radius_override(0.0f)
@@ -211,7 +193,7 @@ OGL vertex buffer stuf!
     std::vector< ogl_vertex_buffer > vertex_buffer;
     std::vector< ogl_vertex_buffer > line_vertex_buffer; //for outlineing
 
-    void Transform(PCS_Model &model, int idx, const geom::transform_t &transform,
+    void Transform(model_t &model, int idx, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation, bool transform_pivot,
                    bool fixed_pivot);
 
@@ -219,15 +201,15 @@ OGL vertex buffer stuf!
     void destroy_vertex_buffer(); //frees all the stuff
 
 private:
-    void TransformBefore(PCS_Model &model, int idx);
-    void TransformAfter(PCS_Model &model, int idx,
+    void TransformBefore(model_t &model, int idx);
+    void TransformAfter(model_t &model, int idx,
                         const geom::transform_t &transform,
                         const geom::vec3_t< float > &translation,
                         bool transform_pivot, bool fixed_pivot);
 };
 
 inline bool
-operator==(const pcs_sobj &t, const pcs_sobj &o)
+operator==(const sobj_t &t, const sobj_t &o)
 {
     return t.parent_sobj == o.parent_sobj && t.radius == o.radius &&
            t.radius_override == o.radius_override &&
@@ -248,33 +230,31 @@ operator==(const pcs_sobj &t, const pcs_sobj &o)
            t.movement_axis == o.movement_axis && t.polygons == o.polygons;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_crs_sect
+struct crs_sect_t
 {
     float depth, radius;
 
-    pcs_crs_sect()
+    crs_sect_t()
         : depth(0.0)
         , radius(0.0)
     { }
 };
 
 inline bool
-operator==(const pcs_crs_sect &t, const pcs_crs_sect &o)
+operator==(const crs_sect_t &t, const crs_sect_t &o)
 {
     return t.depth == o.depth && t.radius == o.radius;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_eye_pos
+struct eye_pos_t
 {
     int sobj_number; // subobject number this eye is attached to
     geom::vec3_t< float > sobj_offset{}; // offset from subobject
     geom::vec3_t< float > normal{};
 
-    pcs_eye_pos()
+    eye_pos_t()
         : sobj_number(-1)
         , normal{ 0, 0, 1 }
     { }
@@ -283,15 +263,14 @@ struct pcs_eye_pos
 };
 
 inline bool
-operator==(const pcs_eye_pos &t, const pcs_eye_pos &o)
+operator==(const eye_pos_t &t, const eye_pos_t &o)
 {
     return t.sobj_number == o.sobj_number && t.sobj_offset == o.sobj_offset &&
            t.normal == o.normal;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_special
+struct special_t
 {
     std::string name;
     std::string properties;
@@ -300,50 +279,47 @@ struct pcs_special
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    pcs_special()
+    special_t()
         : properties("$special=subsystem")
         , radius(0.0)
     { }
-    void Transform(PCS_Model &model, const geom::transform_t &transform,
+    void Transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
 inline bool
-operator==(const pcs_special &t, const pcs_special &o)
+operator==(const special_t &t, const special_t &o)
 {
     return t.properties == o.properties && t.point == o.point &&
            t.radius == o.radius;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 // GPNT/MPNT
 
-struct pcs_hardpoint
+struct hardpoint_t
 {
     geom::vec3_t< float > point{};
     geom::vec3_t< float > norm{};
-    pcs_hardpoint()
+    hardpoint_t()
         : norm{ 0, 0, 1 }
     { }
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 inline bool
-operator==(const pcs_hardpoint &t, const pcs_hardpoint &o)
+operator==(const hardpoint_t &t, const hardpoint_t &o)
 {
     return t.point == o.point && t.norm == o.norm;
 }
 
-enum { GUN, MISSILE };
-
-struct pcs_slot
+struct slot_t
 {
     int type; // GUN/MISSILE
-    std::vector< pcs_hardpoint > muzzles;
+    std::vector< hardpoint_t > muzzles;
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    pcs_slot()
+    slot_t()
         : type(GUN)
     { }
     void Transform(const geom::transform_t &transform,
@@ -351,14 +327,13 @@ struct pcs_slot
 };
 
 inline bool
-operator==(const pcs_slot &t, const pcs_slot &o)
+operator==(const slot_t &t, const slot_t &o)
 {
     return t.type == o.type && t.muzzles == o.muzzles;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_turret
+struct turret_t
 {
     int type; // GUN/MISSILE
     int sobj_parent; // parent subobject (the subobject with which this turret is associated) (*)
@@ -369,7 +344,7 @@ struct pcs_turret
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    pcs_turret()
+    turret_t()
         : type(GUN)
         , sobj_parent(-1)
         , sobj_par_phys(-1)
@@ -379,47 +354,45 @@ struct pcs_turret
 };
 
 inline bool
-operator==(const pcs_turret &t, const pcs_turret &o)
+operator==(const turret_t &t, const turret_t &o)
 {
     return t.type == o.type && t.sobj_parent == o.sobj_parent &&
            t.sobj_par_phys == o.sobj_par_phys &&
            t.turret_normal == o.turret_normal && t.fire_points == o.fire_points;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_dock_point
+struct dock_point_t
 {
     std::string properties; // notes below
     std::vector< int > paths;
-    std::vector< pcs_hardpoint > dockpoints;
+    std::vector< hardpoint_t > dockpoints;
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    void Transform(PCS_Model &model, const geom::transform_t &transform,
+    void Transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
 inline bool
-operator==(const pcs_dock_point &t, const pcs_dock_point &o)
+operator==(const dock_point_t &t, const dock_point_t &o)
 {
     return t.properties == o.properties && t.paths == o.paths &&
            t.dockpoints == o.dockpoints;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_thrust_glow
+struct thrust_glow_t
 {
     geom::vec3_t< float > pos{};
     geom::vec3_t< float > norm{}; // used to tell if behind glow
     float radius;
 
-    pcs_thrust_glow()
+    thrust_glow_t()
         : norm{ 0, 0, -1 }
         , radius(0.0)
     { }
-    pcs_thrust_glow(geom::vec3_t< float > apos, geom::vec3_t< float > anorm,
+    thrust_glow_t(geom::vec3_t< float > apos, geom::vec3_t< float > anorm,
                     float arad)
         : pos(apos)
         , norm(anorm)
@@ -430,14 +403,14 @@ struct pcs_thrust_glow
 };
 
 inline bool
-operator==(const pcs_thrust_glow &t, const pcs_thrust_glow &o)
+operator==(const thrust_glow_t &t, const thrust_glow_t &o)
 {
     return t.pos == o.pos && t.norm == o.norm && t.radius == o.radius;
 }
 
-struct pcs_thruster
+struct thruster_t
 {
-    std::vector< pcs_thrust_glow > points;
+    std::vector< thrust_glow_t > points;
     std::string properties;
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
@@ -447,31 +420,29 @@ struct pcs_thruster
 };
 
 inline bool
-operator==(const pcs_thruster &t, const pcs_thruster &o)
+operator==(const thruster_t &t, const thruster_t &o)
 {
     return t.points == o.points && t.properties == o.properties;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_shield_triangle
+struct shield_triangle_t
 {
     geom::vec3_t< float > face_normal{};
     geom::vec3_t< float > corners[3]{};
-    void Transform(PCS_Model &model, const geom::transform_t &transform,
+    void Transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
 
 inline bool
-operator==(const pcs_shield_triangle &t, const pcs_shield_triangle &o)
+operator==(const shield_triangle_t &t, const shield_triangle_t &o)
 {
     return t.face_normal == o.face_normal && t.corners[0] == o.corners[0] &&
            t.corners[1] == o.corners[1] && t.corners[2] == o.corners[2];
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_insig_face
+struct insig_face_t
 {
     geom::vec3_t< float > verts[3]{};
     float u[3]{};
@@ -482,7 +453,7 @@ struct pcs_insig_face
 };
 
 inline bool
-operator==(const pcs_insig_face &t, const pcs_insig_face &o)
+operator==(const insig_face_t &t, const insig_face_t &o)
 {
     return t.verts[0] == o.verts[0] && t.verts[1] == o.verts[1] &&
            t.verts[2] == o.verts[2] && t.u[0] == o.u[0] && t.v[0] == o.v[0] &&
@@ -490,7 +461,7 @@ operator==(const pcs_insig_face &t, const pcs_insig_face &o)
            t.v[2] == o.v[2];
 }
 
-struct pcs_insig_generator
+struct insig_generator_t
 {
     geom::vec3_t< float > pos{};
     geom::vec3_t< float > forward{};
@@ -499,7 +470,7 @@ struct pcs_insig_generator
     float distance;
     int subdivision;
     float merge_eps;
-    pcs_insig_generator()
+    insig_generator_t()
         : forward{ -1, 0, 0 }
         , up{ 0, 1, 0 }
         , radius(3.0f)
@@ -512,23 +483,23 @@ struct pcs_insig_generator
 };
 
 inline bool
-operator==(const pcs_insig_generator &t, const pcs_insig_generator &o)
+operator==(const insig_generator_t &t, const insig_generator_t &o)
 {
     return t.pos == o.pos && t.forward == o.forward && t.up == o.up &&
            t.radius == o.radius && t.merge_eps == o.merge_eps;
 }
 
-struct pcs_insig
+struct insig_t
 {
     int lod;
     geom::vec3_t< float > offset{}; // offset from center of ship
-    std::vector< pcs_insig_face > faces;
+    std::vector< insig_face_t > faces;
 
-    pcs_insig_generator generator;
+    insig_generator_t generator;
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    bool Generate(const std::vector< pcs_polygon > &polys, const float epsilon);
+    bool Generate(const std::vector< polygon_t > &polys, const float epsilon);
     static bool
     outside_viewport(const std::vector< geom::vec3_t< float > > &verts);
     static bool inside_polygon(const geom::vec3_t< float > &v,
@@ -540,26 +511,25 @@ struct pcs_insig
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 
-    pcs_insig()
+    insig_t()
         : lod(0)
     { }
 };
 
 inline bool
-operator==(const pcs_insig &t, const pcs_insig &o)
+operator==(const insig_t &t, const insig_t &o)
 {
     return t.lod == o.lod && t.offset == o.offset && t.faces == o.faces &&
            t.generator == o.generator;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_pvert
+struct pvert_t
 {
     geom::vec3_t< float > pos{};
     float radius;
 
-    pcs_pvert()
+    pvert_t()
         : radius(0.0)
     { }
     void Transform(const geom::transform_t &transform,
@@ -567,16 +537,16 @@ struct pcs_pvert
 };
 
 inline bool
-operator==(const pcs_pvert &t, const pcs_pvert &o)
+operator==(const pvert_t &t, const pvert_t &o)
 {
     return t.pos == o.pos && t.radius == o.radius;
 }
 
-struct pcs_path
+struct path_t
 {
     std::string name;
     std::string parent;
-    std::vector< pcs_pvert > verts;
+    std::vector< pvert_t > verts;
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
@@ -585,14 +555,13 @@ struct pcs_path
 };
 
 inline bool
-operator==(const pcs_path &t, const pcs_path &o)
+operator==(const path_t &t, const path_t &o)
 {
     return t.name == o.name && t.parent == o.parent && t.verts == o.verts;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pcs_glow_array
+struct glow_array_t
 {
     int disp_time;
     int on_time;
@@ -601,11 +570,11 @@ struct pcs_glow_array
     int LOD;
     int type;
     std::string properties;
-    std::vector< pcs_thrust_glow > lights;
+    std::vector< thrust_glow_t > lights;
 
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
-    pcs_glow_array()
+    glow_array_t()
         : disp_time(0)
         , on_time(0)
         , off_time(0)
@@ -619,7 +588,7 @@ struct pcs_glow_array
 };
 
 inline bool
-operator==(const pcs_glow_array &t, const pcs_glow_array &o)
+operator==(const glow_array_t &t, const glow_array_t &o)
 {
     return t.disp_time == o.disp_time && t.on_time == o.on_time &&
            t.off_time == o.off_time && t.obj_parent == o.obj_parent &&
@@ -627,7 +596,6 @@ operator==(const pcs_glow_array &t, const pcs_glow_array &o)
            t.lights == o.lights;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 struct header_data
 {
@@ -655,7 +623,7 @@ struct header_data
     float MOI[3][3]{ { 1.0f, 0.0f, 0.0f },
                      { 0.0f, 1.0f, 0.0f },
                      { 0.0f, 0.0f, 1.0f } };
-    std::vector< pcs_crs_sect >
+    std::vector< crs_sect_t >
         cross_sections; // FS2 uses this to split exploding ships
     // i'd do muzzle_light for FS2 - but it's useless
 };
@@ -679,16 +647,14 @@ operator==(const header_data &t, const header_data &h)
            t.cross_sections == h.cross_sections;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 // bsp caching for pof editing
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-struct pmf_bsp_cache
+struct bsp_cache_t
 {
     std::vector< char > bsp_data;
     bool changed;
 
-    pmf_bsp_cache()
+    bsp_cache_t()
         : changed(false)
     { }
 
@@ -701,6 +667,27 @@ struct pmf_bsp_cache
     void Read(std::istream &in, int ver);
     void Write(std::ostream &out);
 
-    ~pmf_bsp_cache() { }
+    ~bsp_cache_t() { }
 };
 
+
+} // namespace pof::model
+
+namespace std {
+template<>
+struct hash< pof::model::vertex_t >
+{
+    typedef pof::model::vertex_t argument_type;
+    typedef std::size_t value_type;
+
+    value_type operator()(argument_type const &v) const
+    {
+        value_type const h1(geom::hash_of(v.point));
+        value_type const h2(geom::hash_of(v.norm));
+        value_type const h3(std::hash< float >()(v.u));
+        value_type const h4(std::hash< float >()(v.v));
+        value_type const h5(std::hash< float >()(v.facet_angle));
+        return h1 ^ (h2 << 7) ^ (h3 << 13) ^ (h4 << 17) ^ (h4 << 5) ^ (h5 << 19);
+    }
+};
+}

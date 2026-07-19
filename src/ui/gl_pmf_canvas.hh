@@ -41,7 +41,7 @@ private:
     ogl_vertex_buffer omni_point_buffer; //vertex buffer with geosphere in it
 
     // editor data
-    PCS_Model &model;
+    pof::model::model_t &model;
 
     //wxSize glsz;
     wxWindow *previus_focus;
@@ -124,7 +124,7 @@ public:
                   geom::vec3_t< float > &dir);
 
     wxGL_PMFCanvas(wxWindow *parent, main_panel *main, int id, wxPoint pos,
-                   wxSize sz, PCS_Model &ship, int *attriblist);
+                   wxSize sz, pof::model::model_t &ship, int *attriblist);
 
     void Render();
     virtual void OnMouseEvt(wxMouseEvent &event);

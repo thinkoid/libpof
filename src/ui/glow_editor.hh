@@ -4,7 +4,7 @@
 #include "ui/glow_points.hh"
 
 //control for glow bank
-class glow_bank_point_ctrl : public editor< pcs_glow_array >
+class glow_bank_point_ctrl : public editor< pof::model::glow_array_t >
 {
 protected:
     string_ctrl *properties;
@@ -19,7 +19,7 @@ protected:
 public:
     glow_bank_point_ctrl(wxWindow *parent, wxString Title,
                          int orient = wxVERTICAL)
-        : editor< pcs_glow_array >(parent, orient, Title)
+        : editor< pof::model::glow_array_t >(parent, orient, Title)
     {
         std::vector< std::string > op;
         op.push_back("$glow_texture=");
@@ -42,7 +42,7 @@ public:
 
     virtual ~glow_bank_point_ctrl(void) { };
 
-    void set_value(const pcs_glow_array &t)
+    void set_value(const pof::model::glow_array_t &t)
     {
         properties->set_value(t.properties);
         points->set_value(t.lights);
@@ -55,9 +55,9 @@ public:
     }
 
     //return's the control's value
-    pcs_glow_array get_value()
+    pof::model::glow_array_t get_value()
     {
-        pcs_glow_array t;
+        pof::model::glow_array_t t;
         t.properties = properties->get_value();
         t.lights = points->get_value();
         t.disp_time = disp_time->get_value();
@@ -80,7 +80,7 @@ public:
     void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
-        pcs_glow_array glow = get_value();
+        pof::model::glow_array_t glow = get_value();
         glow.Transform(transform, translation);
         set_value(glow);
     }
@@ -88,12 +88,12 @@ public:
 
 //control for an array of glowpoints
 class glow_bank_array_ctrl
-    : public type_array_ctrl< pcs_glow_array, glow_bank_point_ctrl >
+    : public type_array_ctrl< pof::model::glow_array_t, glow_bank_point_ctrl >
 {
 public:
     glow_bank_array_ctrl(wxWindow *parent, wxString Title,
                          int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_glow_array, glow_bank_point_ctrl >(
+        : type_array_ctrl< pof::model::glow_array_t, glow_bank_point_ctrl >(
               parent, Title, _(""), wxVERTICAL, wxEXPAND, ARRAY_LIST)
     { }
 
@@ -101,7 +101,7 @@ public:
 };
 
 //the chunk's editor
-class GLOW_ctrl : public editor_ctrl< std::vector< pcs_glow_array > >
+class GLOW_ctrl : public editor_ctrl< std::vector< pof::model::glow_array_t > >
 {
     glow_bank_array_ctrl *thrusters;
 
@@ -111,7 +111,7 @@ public:
     static color unselected;
 
     GLOW_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_glow_array > >(parent, _("Glow Points"))
+        : editor_ctrl< std::vector< pof::model::glow_array_t > >(parent, _("Glow Points"))
     {
         //add controls
         add_control(thrusters = new glow_bank_array_ctrl(this, _("")), 0,
@@ -122,20 +122,20 @@ public:
     virtual ~GLOW_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_glow_array > &t)
+    void set_value(const std::vector< pof::model::glow_array_t > &t)
     {
         data = t;
         thrusters->set_value(t);
     }
 
     //return's the control's value
-    std::vector< pcs_glow_array > get_value() { return thrusters->get_value(); }
+    std::vector< pof::model::glow_array_t > get_value() { return thrusters->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_glow_points()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_glow_points()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_glow_points(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_glow_points(get_value()); }
     void set_item(const std::vector< int > &coord)
     {
         if (coord[0] > -1 && coord[0] < (int)thrusters->get_size())
@@ -153,7 +153,7 @@ public:
     omnipoints get_omnipoints()
     {
         omnipoints o;
-        std::vector< pcs_glow_array > pnt = get_value();
+        std::vector< pof::model::glow_array_t > pnt = get_value();
         o.point.resize(pnt.size());
         for (unsigned int i = 0; i < pnt.size(); i++) {
             o.point[i].resize(pnt[i].lights.size());
@@ -172,7 +172,7 @@ public:
 
     void set_omnipoints(const omnipoints &points)
     {
-        std::vector< pcs_glow_array > temp = get_value();
+        std::vector< pof::model::glow_array_t > temp = get_value();
         if (temp.size() != points.point.size())
             return;
 

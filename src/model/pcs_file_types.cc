@@ -8,8 +8,8 @@
 #include "model/pcs_file.hh"
 #include "model/pcs_file_types.hh"
 #include "geometry/transform.hh"
+#include <cstdio>
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
 BF_ReadString(std::istream &in, std::string &retval)
@@ -26,7 +26,6 @@ BF_ReadString(std::istream &in, std::string &retval)
     delete[] str;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 void
 BF_WriteString(std::ostream &out, std::string &str)
@@ -36,10 +35,11 @@ BF_WriteString(std::ostream &out, std::string &str)
     out.write((char *)&len, sizeof(int));
     out.write(str.c_str(), len);
 }
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
+namespace pof::model {
 
 void
-pcs_vertex::Read(std::istream &in, int ver)
+vertex_t::Read(std::istream &in, int ver)
 {
     BFRead(point, geom::vec3_t< float >) BFRead(norm, geom::vec3_t< float >)
         BFRead(u, float) BFRead(v, float) if (ver >= 101)
@@ -53,15 +53,14 @@ pcs_vertex::Read(std::istream &in, int ver)
 }
 
 void
-pcs_vertex::Write(std::ostream &out)
+vertex_t::Write(std::ostream &out)
 {
     BFWrite(point, geom::vec3_t< float >) BFWrite(norm, geom::vec3_t< float >)
         BFWrite(u, float) BFWrite(v, float) BFWrite(facet_angle, float)
 }
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_polygon::Read(std::istream &in, int ver)
+polygon_t::Read(std::istream &in, int ver)
 {
     if (ver >= 101)
         BFReadAdvVector(verts) else BFReadVector(verts) BFRead(texture_id, int)
@@ -69,16 +68,15 @@ pcs_polygon::Read(std::istream &in, int ver)
 }
 
 void
-pcs_polygon::Write(std::ostream &out)
+polygon_t::Write(std::ostream &out)
 {
     BFWriteAdvVector(verts) BFWrite(texture_id, int)
         BFWrite(norm, geom::vec3_t< float >)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_sobj::Write(std::ostream &out)
+sobj_t::Write(std::ostream &out)
 {
     //BF_WriteString
     BFWrite(parent_sobj, int)
@@ -101,7 +99,7 @@ pcs_sobj::Write(std::ostream &out)
 }
 
 void
-pcs_sobj::Read(std::istream &in, int ver)
+sobj_t::Read(std::istream &in, int ver)
 {
     BFRead(parent_sobj, int) BFRead(radius, float) radius_override = radius;
     BFRead(offset, geom::vec3_t< float >)
@@ -120,96 +118,90 @@ pcs_sobj::Read(std::istream &in, int ver)
         polygons[i].Read(in, ver);
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_special::Read(std::istream &in, int ver)
+special_t::Read(std::istream &in, int ver)
 {
     BFReadString(name) BFReadString(properties)
         BFRead(point, geom::vec3_t< float >) BFRead(radius, float)
 }
 
 void
-pcs_special::Write(std::ostream &out)
+special_t::Write(std::ostream &out)
 {
     BFWriteString(name) BFWriteString(properties)
         BFWrite(point, geom::vec3_t< float >) BFWrite(radius, float)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_slot::Read(std::istream &in, int ver)
+slot_t::Read(std::istream &in, int ver)
 {
     BFRead(type, int) BFReadVector(muzzles)
 }
 
 void
-pcs_slot::Write(std::ostream &out)
+slot_t::Write(std::ostream &out)
 {
     BFWrite(type, int) BFWriteVector(muzzles)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_turret::Read(std::istream &in, int ver)
+turret_t::Read(std::istream &in, int ver)
 {
     BFRead(type, int) BFRead(sobj_parent, int) BFRead(sobj_par_phys, int)
         BFRead(turret_normal, geom::vec3_t< float >) BFReadVector(fire_points)
 }
 
 void
-pcs_turret::Write(std::ostream &out)
+turret_t::Write(std::ostream &out)
 {
     BFWrite(type, int) BFWrite(sobj_parent, int) BFWrite(sobj_par_phys, int)
         BFWrite(turret_normal, geom::vec3_t< float >) BFWriteVector(fire_points)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_dock_point::Read(std::istream &in, int ver)
+dock_point_t::Read(std::istream &in, int ver)
 {
     BFReadString(properties) BFReadVector(paths) BFReadVector(dockpoints)
 }
 
 void
-pcs_dock_point::Write(std::ostream &out)
+dock_point_t::Write(std::ostream &out)
 {
     BFWriteString(properties) BFWriteVector(paths) BFWriteVector(dockpoints)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_thruster::Read(std::istream &in, int ver)
+thruster_t::Read(std::istream &in, int ver)
 {
     BFReadVector(points) BFReadString(properties)
 }
 
 void
-pcs_thruster::Write(std::ostream &out)
+thruster_t::Write(std::ostream &out)
 {
     BFWriteVector(points) BFWriteString(properties)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_insig::Read(std::istream &in, int ver)
+insig_t::Read(std::istream &in, int ver)
 {
     BFRead(lod, int) BFRead(offset, geom::vec3_t< float >) BFReadVector(faces)
 }
 
 void
-pcs_insig::Write(std::ostream &out)
+insig_t::Write(std::ostream &out)
 {
     BFWrite(lod, int) BFWrite(offset, geom::vec3_t< float >) BFWriteVector(faces)
 }
 
 bool
-pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
+insig_t::Generate(const std::vector< polygon_t > &polygons,
                     const float epsilon)
 {
     if (!(generator.up != geom::vec3_t< float >{} &&
@@ -225,13 +217,13 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
     transform = transform * (2.0f / generator.radius);
 
     std::vector< std::vector< geom::vec3_t< float > > > polys;
-    for (std::vector< pcs_polygon >::const_iterator it = polygons.begin();
+    for (std::vector< polygon_t >::const_iterator it = polygons.begin();
          it != polygons.end(); ++it) {
         if (geom::dot(it->norm, forward) >= 0) {
             continue;
         }
         std::vector< geom::vec3_t< float > > transformed;
-        for (std::vector< pcs_vertex >::const_iterator jt = it->verts.begin();
+        for (std::vector< vertex_t >::const_iterator jt = it->verts.begin();
              jt != it->verts.end(); ++jt) {
             transformed.push_back(transform * (jt->point - generator.pos));
         }
@@ -266,7 +258,7 @@ pcs_insig::Generate(const std::vector< pcs_polygon > &polygons,
         }
     }
     transform = boost::qvm::inverse(transform);
-    pcs_insig_face face;
+    insig_face_t face;
     geom::vec3_t< float > min_bounding_box{}, max_bounding_box{};
     bool merged = true;
     while (merged) {
@@ -403,7 +395,7 @@ clip_edge(const std::vector< geom::vec3_t< float > > verts,
 }
 
 std::vector< geom::vec3_t< float > >
-pcs_insig::clip(const std::vector< geom::vec3_t< float > > &verts)
+insig_t::clip(const std::vector< geom::vec3_t< float > > &verts)
 {
     return clip_edge(
         clip_edge(clip_edge(clip_edge(verts, edge(1, 0, 1)), edge(-1, 0, 1)),
@@ -412,7 +404,7 @@ pcs_insig::clip(const std::vector< geom::vec3_t< float > > &verts)
 }
 
 float
-pcs_insig::interpolate_z(const geom::vec3_t< float > &v,
+insig_t::interpolate_z(const geom::vec3_t< float > &v,
                          const std::vector< geom::vec3_t< float > > &verts)
 {
     if (verts.size() < 3) {
@@ -429,7 +421,7 @@ pcs_insig::interpolate_z(const geom::vec3_t< float > &v,
 }
 
 bool
-pcs_insig::inside_polygon(const geom::vec3_t< float > &v,
+insig_t::inside_polygon(const geom::vec3_t< float > &v,
                           const std::vector< geom::vec3_t< float > > &verts)
 {
     bool result = false;
@@ -447,7 +439,7 @@ pcs_insig::inside_polygon(const geom::vec3_t< float > &v,
 }
 
 bool
-pcs_insig::outside_viewport(const std::vector< geom::vec3_t< float > > &verts)
+insig_t::outside_viewport(const std::vector< geom::vec3_t< float > > &verts)
 {
     bool abovex(true), abovey(true), belowx(true), belowy(true), belowz(true);
     for (std::vector< geom::vec3_t< float > >::const_iterator it = verts.begin();
@@ -471,24 +463,22 @@ pcs_insig::outside_viewport(const std::vector< geom::vec3_t< float > > &verts)
     return abovex || abovey || belowx || belowy || belowz;
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_path::Read(std::istream &in, int ver)
+path_t::Read(std::istream &in, int ver)
 {
     BFReadString(name) BFReadString(parent) BFReadVector(verts)
 }
 
 void
-pcs_path::Write(std::ostream &out)
+path_t::Write(std::ostream &out)
 {
     BFWriteString(name) BFWriteString(parent) BFWriteVector(verts)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_glow_array::Read(std::istream &in, int ver)
+glow_array_t::Read(std::istream &in, int ver)
 {
     BFRead(disp_time, int) BFRead(on_time, int) BFRead(off_time, int)
         BFRead(obj_parent, int) BFRead(LOD, int) BFRead(type, int)
@@ -496,18 +486,15 @@ pcs_glow_array::Read(std::istream &in, int ver)
 }
 
 void
-pcs_glow_array::Write(std::ostream &out)
+glow_array_t::Write(std::ostream &out)
 {
     BFWrite(disp_time, int) BFWrite(on_time, int) BFWrite(off_time, int)
         BFWrite(obj_parent, int) BFWrite(LOD, int) BFWrite(type, int)
             BFWriteString(properties) BFWriteVector(lights)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-
-#include <cstdio>
 void
-pmf_bsp_cache::Read(std::istream &in, int ver)
+bsp_cache_t::Read(std::istream &in, int ver)
 {
     if (ver >= 103) {
         BFReadVector(bsp_data) BFRead(changed, bool)
@@ -529,16 +516,15 @@ pmf_bsp_cache::Read(std::istream &in, int ver)
 }
 
 void
-pmf_bsp_cache::Write(std::ostream &out)
+bsp_cache_t::Write(std::ostream &out)
 {
     // As above, but this might help older versions crash less.
     BFWriteVector(bsp_data) BFWrite(changed, bool)
 }
 
-//+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 void
-pcs_sobj::Transform(PCS_Model &model, int idx, const geom::transform_t &transform,
+sobj_t::Transform(model_t &model, int idx, const geom::transform_t &transform,
                     const geom::vec3_t< float > &translation,
                     bool transform_pivot, bool fixed_pivot)
 {
@@ -551,20 +537,20 @@ pcs_sobj::Transform(PCS_Model &model, int idx, const geom::transform_t &transfor
 }
 
 void
-pcs_sobj::TransformBefore(PCS_Model &model, int idx)
+sobj_t::TransformBefore(model_t &model, int idx)
 {
     geom::vec3_t< float > global_offset(-1.0f * model.OffsetFromParent(idx));
     geom::transform_t transform = geom::identity_mat3< float >();
     // Child subobjects:
     for (int i = 0; i < model.GetSOBJCount(); i++) {
-        pcs_sobj &other = model.SOBJ(i);
+        sobj_t &other = model.SOBJ(i);
         if (other.parent_sobj == idx) {
             other.TransformBefore(model, i);
         }
     }
     // Paths:
     for (int i = 0; i < model.GetPathCount(); i++) {
-        pcs_path &path = model.Path(i);
+        path_t &path = model.Path(i);
         if (!path.parent.empty() &&
             (ascii_iequals(path.parent, name) ||
              (path.parent.size() > 1 &&
@@ -575,7 +561,7 @@ pcs_sobj::TransformBefore(PCS_Model &model, int idx)
     }
     // Glowpoints:
     for (int i = 0; i < model.GetLightCount(); i++) {
-        pcs_glow_array &lights = model.Light(i);
+        glow_array_t &lights = model.Light(i);
         if (lights.obj_parent == idx) {
             lights.Transform(transform, global_offset);
         }
@@ -583,7 +569,7 @@ pcs_sobj::TransformBefore(PCS_Model &model, int idx)
 }
 
 void
-pcs_sobj::TransformAfter(PCS_Model &model, int idx,
+sobj_t::TransformAfter(model_t &model, int idx,
                          const geom::transform_t &transform,
                          const geom::vec3_t< float > &translation,
                          bool transform_pivot, bool fixed_pivot)
@@ -609,11 +595,11 @@ pcs_sobj::TransformAfter(PCS_Model &model, int idx,
                                                         -FLT_MAX };
         radius = 0.0f;
     }
-    for (std::vector< pcs_polygon >::iterator it = polygons.begin();
+    for (std::vector< polygon_t >::iterator it = polygons.begin();
          it < polygons.end(); ++it) {
         it->norm = geom::safe_unit_from(transform * it->norm);
         it->centeroid = transform * it->centeroid + subtranslation;
-        for (std::vector< pcs_vertex >::iterator jt = it->verts.begin();
+        for (std::vector< vertex_t >::iterator jt = it->verts.begin();
              jt < it->verts.end(); ++jt) {
             jt->point = transform * jt->point + subtranslation;
             geom::expand_bounds(bounding_box_min_point, bounding_box_max_point,
@@ -640,7 +626,7 @@ pcs_sobj::TransformAfter(PCS_Model &model, int idx,
     model.SOBJ(idx) = *this;
     // Child subobjects:
     for (int i = 0; i < model.GetSOBJCount(); i++) {
-        pcs_sobj &other = model.SOBJ(i);
+        sobj_t &other = model.SOBJ(i);
         if (other.parent_sobj == idx) {
             other.TransformAfter(model, i, transform, subtranslation, true,
                                  false);
@@ -648,21 +634,21 @@ pcs_sobj::TransformAfter(PCS_Model &model, int idx,
     }
     // Turrets:
     for (int i = 0; i < model.GetTurretCount(); i++) {
-        pcs_turret &turret = model.Turret(i);
+        turret_t &turret = model.Turret(i);
         if (turret.sobj_par_phys == idx) {
             turret.Transform(transform, subtranslation);
         }
     }
     // Eyepoints:
     for (int i = 0; i < model.GetEyeCount(); i++) {
-        pcs_eye_pos &eye = model.Eye(i);
+        eye_pos_t &eye = model.Eye(i);
         if (eye.sobj_number == idx) {
             eye.Transform(transform, subtranslation);
         }
     }
     // Paths:
     for (int i = 0; i < model.GetPathCount(); i++) {
-        pcs_path &path = model.Path(i);
+        path_t &path = model.Path(i);
         if (!path.parent.empty() &&
             (ascii_iequals(path.parent, name) ||
              (path.parent.size() > 1 &&
@@ -673,7 +659,7 @@ pcs_sobj::TransformAfter(PCS_Model &model, int idx,
     }
     // Glowpoints:
     for (int i = 0; i < model.GetLightCount(); i++) {
-        pcs_glow_array &lights = model.Light(i);
+        glow_array_t &lights = model.Light(i);
         if (lights.obj_parent == idx) {
             lights.Transform(transform, subtranslation + global_offset);
         }
@@ -682,7 +668,7 @@ pcs_sobj::TransformAfter(PCS_Model &model, int idx,
 }
 
 void
-pcs_turret::Transform(const geom::transform_t &transform,
+turret_t::Transform(const geom::transform_t &transform,
                       const geom::vec3_t< float > &translation)
 {
     turret_normal = geom::safe_unit_from(transform * turret_normal);
@@ -693,7 +679,7 @@ pcs_turret::Transform(const geom::transform_t &transform,
 }
 
 void
-pcs_eye_pos::Transform(const geom::transform_t &transform,
+eye_pos_t::Transform(const geom::transform_t &transform,
                        const geom::vec3_t< float > &translation)
 {
     sobj_offset = transform * sobj_offset + translation;
@@ -701,27 +687,27 @@ pcs_eye_pos::Transform(const geom::transform_t &transform,
 }
 
 void
-pcs_glow_array::Transform(const geom::transform_t &transform,
+glow_array_t::Transform(const geom::transform_t &transform,
                           const geom::vec3_t< float > &translation)
 {
-    for (std::vector< pcs_thrust_glow >::iterator it = lights.begin();
+    for (std::vector< thrust_glow_t >::iterator it = lights.begin();
          it < lights.end(); ++it) {
         it->Transform(transform, translation);
     }
 }
 
 void
-pcs_thruster::Transform(const geom::transform_t &transform,
+thruster_t::Transform(const geom::transform_t &transform,
                         const geom::vec3_t< float > &translation)
 {
-    for (std::vector< pcs_thrust_glow >::iterator it = points.begin();
+    for (std::vector< thrust_glow_t >::iterator it = points.begin();
          it < points.end(); ++it) {
         it->Transform(transform, translation);
     }
 }
 
 void
-pcs_thrust_glow::Transform(const geom::transform_t &transform,
+thrust_glow_t::Transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
 {
     float norm_before, norm_after;
@@ -740,11 +726,11 @@ pcs_thrust_glow::Transform(const geom::transform_t &transform,
 }
 
 void
-pcs_insig::Transform(const geom::transform_t &transform,
+insig_t::Transform(const geom::transform_t &transform,
                      const geom::vec3_t< float > &translation)
 {
     offset = transform * offset + translation;
-    for (std::vector< pcs_insig_face >::iterator it = faces.begin();
+    for (std::vector< insig_face_t >::iterator it = faces.begin();
          it < faces.end(); ++it) {
         it->Transform(transform, geom::vec3_t< float >{});
     }
@@ -752,7 +738,7 @@ pcs_insig::Transform(const geom::transform_t &transform,
 }
 
 void
-pcs_insig_generator::Transform(const geom::transform_t &transform,
+insig_generator_t::Transform(const geom::transform_t &transform,
                                const geom::vec3_t< float > &translation)
 {
     pos = transform * pos + translation;
@@ -761,7 +747,7 @@ pcs_insig_generator::Transform(const geom::transform_t &transform,
 }
 
 void
-pcs_insig_face::Transform(const geom::transform_t &transform,
+insig_face_t::Transform(const geom::transform_t &transform,
                           const geom::vec3_t< float > &translation)
 {
     for (int i = 0; i < 3; i++) {
@@ -773,17 +759,17 @@ pcs_insig_face::Transform(const geom::transform_t &transform,
 }
 
 void
-pcs_path::Transform(const geom::transform_t &transform,
+path_t::Transform(const geom::transform_t &transform,
                     const geom::vec3_t< float > &translation)
 {
-    for (std::vector< pcs_pvert >::iterator it = verts.begin(); it < verts.end();
+    for (std::vector< pvert_t >::iterator it = verts.begin(); it < verts.end();
          ++it) {
         it->Transform(transform, translation);
     }
 }
 
 void
-pcs_pvert::Transform(const geom::transform_t &transform,
+pvert_t::Transform(const geom::transform_t &transform,
                      const geom::vec3_t< float > &translation)
 {
     pos = transform * pos + translation;
@@ -791,10 +777,10 @@ pcs_pvert::Transform(const geom::transform_t &transform,
 }
 
 void
-pcs_dock_point::Transform(PCS_Model &model, const geom::transform_t &transform,
+dock_point_t::Transform(model_t &model, const geom::transform_t &transform,
                           const geom::vec3_t< float > &translation)
 {
-    for (std::vector< pcs_hardpoint >::iterator it = dockpoints.begin();
+    for (std::vector< hardpoint_t >::iterator it = dockpoints.begin();
          it < dockpoints.end(); ++it) {
         it->Transform(transform, translation);
     }
@@ -807,7 +793,7 @@ pcs_dock_point::Transform(PCS_Model &model, const geom::transform_t &transform,
 }
 
 void
-pcs_shield_triangle::Transform(PCS_Model &model,
+shield_triangle_t::Transform(model_t &model,
                                const geom::transform_t &transform,
                                const geom::vec3_t< float > &translation)
 {
@@ -824,7 +810,7 @@ pcs_shield_triangle::Transform(PCS_Model &model,
 }
 
 void
-pcs_hardpoint::Transform(const geom::transform_t &transform,
+hardpoint_t::Transform(const geom::transform_t &transform,
                          const geom::vec3_t< float > &translation)
 {
     norm = geom::safe_unit_from(transform * norm);
@@ -832,23 +818,23 @@ pcs_hardpoint::Transform(const geom::transform_t &transform,
 }
 
 void
-pcs_slot::Transform(const geom::transform_t &transform,
+slot_t::Transform(const geom::transform_t &transform,
                     const geom::vec3_t< float > &translation)
 {
-    for (std::vector< pcs_hardpoint >::iterator it = muzzles.begin();
+    for (std::vector< hardpoint_t >::iterator it = muzzles.begin();
          it < muzzles.end(); ++it) {
         it->Transform(transform, translation);
     }
 }
 
 void
-pcs_special::Transform(PCS_Model &model, const geom::transform_t &transform,
+special_t::Transform(model_t &model, const geom::transform_t &transform,
                        const geom::vec3_t< float > &translation)
 {
     point = transform * point + translation;
     radius *= pow(std::fabs(boost::qvm::determinant(transform)), 1.0f / 3);
     for (int i = 0; i < model.GetPathCount(); i++) {
-        pcs_path &path = model.Path(i);
+        path_t &path = model.Path(i);
         if (!path.parent.empty() &&
             (ascii_iequals(path.parent, name) ||
              (path.parent.size() > 1 &&
@@ -858,3 +844,5 @@ pcs_special::Transform(PCS_Model &model, const geom::transform_t &transform,
         }
     }
 }
+
+} // namespace pof::model

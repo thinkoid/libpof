@@ -8,7 +8,7 @@
 #include "ui/array_ctrl.hh"
 
 //control for a cross section
-class cross_section_editor : public editor< pcs_crs_sect >
+class cross_section_editor : public editor< pof::model::crs_sect_t >
 {
 protected:
     float_ctrl *radius;
@@ -17,7 +17,7 @@ protected:
 public:
     cross_section_editor(wxWindow *parent, wxString Title,
                          int orient = wxVERTICAL)
-        : editor< pcs_crs_sect >(parent, orient, Title)
+        : editor< pof::model::crs_sect_t >(parent, orient, Title)
     {
         //add controls
         add_control(radius = new float_ctrl(this, _("Radius")), 0, wxEXPAND);
@@ -26,16 +26,16 @@ public:
 
     virtual ~cross_section_editor(void) { };
 
-    void set_value(const pcs_crs_sect &t)
+    void set_value(const pof::model::crs_sect_t &t)
     {
         radius->set_value(t.radius);
         depth->set_value(t.depth);
     }
 
     //return's the control's value
-    pcs_crs_sect get_value()
+    pof::model::crs_sect_t get_value()
     {
-        pcs_crs_sect t;
+        pof::model::crs_sect_t t;
         t.radius = radius->get_value();
         t.depth = depth->get_value();
         return t;
@@ -44,19 +44,19 @@ public:
 
 //control for an array of cross sections
 class cross_section_array_ctrl
-    : public type_array_ctrl< pcs_crs_sect, cross_section_editor >
+    : public type_array_ctrl< pof::model::crs_sect_t, cross_section_editor >
 {
 public:
     cross_section_array_ctrl(wxWindow *parent, wxString Title, wxString subtitle,
                              int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_crs_sect, cross_section_editor >(
+        : type_array_ctrl< pof::model::crs_sect_t, cross_section_editor >(
               parent, subtitle, _(""), wxHORIZONTAL, wxEXPAND)
     { }
 
     virtual ~cross_section_array_ctrl() { }
 };
 
-class header_ctrl : public editor_ctrl< header_data >
+class header_ctrl : public editor_ctrl< pof::model::header_data >
 {
     default_value_vector_ctrl *bbox_min;
     default_value_vector_ctrl *bbox_max;
@@ -77,7 +77,7 @@ class header_ctrl : public editor_ctrl< header_data >
 
 public:
     header_ctrl(wxWindow *parent)
-        : editor_ctrl< header_data >(parent, _("Header"))
+        : editor_ctrl< pof::model::header_data >(parent, _("Header"))
     {
         add_control(
             bbox_min = new default_value_vector_ctrl(this, _("Bounding Box Min")),
@@ -113,7 +113,7 @@ public:
     }
     virtual ~header_ctrl() { }
 
-    void set_value(const header_data &t)
+    void set_value(const pof::model::header_data &t)
     {
         data = t;
 
@@ -146,7 +146,7 @@ public:
             geom::vec3_t< float >{ data.MOI[2][0], data.MOI[2][1],
                                    data.MOI[2][2] }));
     }
-    header_data get_value()
+    pof::model::header_data get_value()
     {
         data.min_bounding_override = bbox_min->get_value();
         data.max_bounding_override = bbox_max->get_value();
@@ -176,13 +176,13 @@ public:
     };
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model)
+    void set_data(pof::model::model_t &model)
     {
         set_value(model.get_header());
         recalculate_dimensions(model);
     }
 
-    void recalculate_dimensions(const PCS_Model &model)
+    void recalculate_dimensions(const pof::model::model_t &model)
     {
         geom::vec3_t< float > &min_box = data.min_bounding_overridden
                                              ? data.min_bounding_override
@@ -198,7 +198,7 @@ public:
     }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model)
+    void apply_data(pof::model::model_t &model)
     {
         model.set_header(get_value());
         recalculate_dimensions(model);

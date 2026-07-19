@@ -4,7 +4,7 @@
 #include "ui/hardpoint_editor.hh"
 
 //control for eye
-class eye_point_ctrl : public editor< pcs_eye_pos >
+class eye_point_ctrl : public editor< pof::model::eye_pos_t >
 {
 protected:
     model_list_ctrl *sobj_number;
@@ -13,7 +13,7 @@ protected:
 
 public:
     eye_point_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_eye_pos >(parent, orient, Title)
+        : editor< pof::model::eye_pos_t >(parent, orient, Title)
     {
         //add controls
         add_control(sobj_number = new model_list_ctrl(this,
@@ -26,7 +26,7 @@ public:
 
     virtual ~eye_point_ctrl(void) { };
 
-    void set_value(const pcs_eye_pos &t)
+    void set_value(const pof::model::eye_pos_t &t)
     {
         sobj_offset->set_value(t.sobj_offset);
         norm->set_value(t.normal);
@@ -34,9 +34,9 @@ public:
     }
 
     //return's the control's value
-    pcs_eye_pos get_value()
+    pof::model::eye_pos_t get_value()
     {
-        pcs_eye_pos t;
+        pof::model::eye_pos_t t;
         t.sobj_offset = sobj_offset->get_value();
         t.normal = norm->get_value();
         t.sobj_number = sobj_number->get_value();
@@ -46,19 +46,19 @@ public:
     void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
-        pcs_eye_pos eye = get_value();
+        pof::model::eye_pos_t eye = get_value();
         eye.Transform(transform, translation);
         set_value(eye);
     }
 };
 
 //control for an array of hardpoints
-class eye_point_array_ctrl : public type_array_ctrl< pcs_eye_pos, eye_point_ctrl >
+class eye_point_array_ctrl : public type_array_ctrl< pof::model::eye_pos_t, eye_point_ctrl >
 {
 public:
     eye_point_array_ctrl(wxWindow *parent, wxString Title,
                          int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_eye_pos, eye_point_ctrl >(
+        : type_array_ctrl< pof::model::eye_pos_t, eye_point_ctrl >(
               parent, Title, _(""), wxVERTICAL, wxEXPAND, ARRAY_ITEM)
     { }
 
@@ -66,7 +66,7 @@ public:
 };
 
 //the chunk's editor
-class EYE_ctrl : public editor_ctrl< std::vector< pcs_eye_pos > >
+class EYE_ctrl : public editor_ctrl< std::vector< pof::model::eye_pos_t > >
 {
     eye_point_array_ctrl *eye;
 
@@ -76,7 +76,7 @@ public:
     static color unselected;
 
     EYE_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_eye_pos > >(parent, _("Eye Points"))
+        : editor_ctrl< std::vector< pof::model::eye_pos_t > >(parent, _("Eye Points"))
     {
         //add controls
         add_control(eye = new eye_point_array_ctrl(this, _("")), 0, wxEXPAND);
@@ -86,20 +86,20 @@ public:
     virtual ~EYE_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_eye_pos > &t)
+    void set_value(const std::vector< pof::model::eye_pos_t > &t)
     {
         data = t;
         eye->set_value(t);
     }
 
     //return's the control's value
-    std::vector< pcs_eye_pos > get_value() { return eye->get_value(); }
+    std::vector< pof::model::eye_pos_t > get_value() { return eye->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_eyes()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_eyes()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_eyes(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_eyes(get_value()); }
 
     void set_item(const std::vector< int > &coord)
     {
@@ -118,7 +118,7 @@ public:
     {
         omnipoints o;
         o.point.resize(1);
-        std::vector< pcs_eye_pos > pnt = get_value();
+        std::vector< pof::model::eye_pos_t > pnt = get_value();
         o.point[0].resize(pnt.size());
         for (unsigned int i = 0; i < pnt.size(); i++) {
             o.point[0][i].pos = pnt[i].sobj_offset;
@@ -134,7 +134,7 @@ public:
 
     void set_omnipoints(const omnipoints &points)
     {
-        std::vector< pcs_eye_pos > temp = get_value();
+        std::vector< pof::model::eye_pos_t > temp = get_value();
         if (points.point.size() != 1 || temp.size() != points.point[0].size())
             return;
 

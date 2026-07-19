@@ -45,10 +45,10 @@ public:
     std::vector< std::string > get_value() { return textures->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_textures()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_textures()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_textures(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_textures(get_value()); }
     void set_item(const std::vector< int > &coord)
     {
         if (coord[0] > -1 && coord[0] < (int)textures->get_size())

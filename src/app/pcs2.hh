@@ -56,7 +56,7 @@ struct file_context
 {
     std::string filename;
     std::string path;
-    PCS_Model mdata;
+    pof::model::model_t mdata;
 };
 
 // globals are lazy, but just about the only tenable manner
@@ -188,7 +188,7 @@ public:
     void menu_data_smoothingcaclc(wxCommandEvent &event);
 
     //returns a list of all subobject names in order
-    PCS_Model &get_model();
+    pof::model::model_t &get_model();
 
     //returns a list of all subobject names in order
     void get_model_list(std::vector< std::string > &);

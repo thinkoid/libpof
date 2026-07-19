@@ -9,7 +9,9 @@
 
 #include <epoxy/gl.h>
 // forward dec
-class PCS_Model;
+namespace pof::model {
+class model_t;
+}
 
 enum Texture_Type { TC_TEXTURE, TC_SHINEMAP, TC_GLOW };
 
@@ -64,7 +66,7 @@ public:
 
     void Reset();
 
-    void LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
+    void LoadTextures(pof::model::model_t &pf, std::vector< std::string > &paths,
                       AsyncProgress *prog_msgngr);
 
     GLuint TextureTranslate(int texnum, Texture_Type type);

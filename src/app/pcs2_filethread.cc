@@ -6,7 +6,7 @@
 #include "app/pcs2.hh"
 #include "util/ascii_case.hh"
 
-wxPCS2SaveThread::wxPCS2SaveThread(PCS_Model *ship, std::string filename,
+wxPCS2SaveThread::wxPCS2SaveThread(pof::model::model_t *ship, std::string filename,
                                    AsyncProgress *_progress)
     : model(ship)
     , progress(_progress)
@@ -124,7 +124,7 @@ wxPCS2SaveThread::Entry()
 }
 
 
-wxPCS2OpenThread::wxPCS2OpenThread(PCS_Model *ship, std::string filename,
+wxPCS2OpenThread::wxPCS2OpenThread(pof::model::model_t *ship, std::string filename,
                                    AsyncProgress *_progress, bool _owns_progress)
     : model(ship)
     , progress(_progress)

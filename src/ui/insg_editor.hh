@@ -16,7 +16,7 @@ struct pcs_insig_face_vert
         : u(0.0f)
         , v(0.0f)
     { }
-    pcs_insig_face_vert(pcs_insig_face face, int idx)
+    pcs_insig_face_vert(pof::model::insig_face_t face, int idx)
     {
         if (idx > -1 && idx < NUM_VERTS) {
             vert = face.verts[idx];
@@ -25,7 +25,7 @@ struct pcs_insig_face_vert
         }
     }
 
-    void store_to_face(pcs_insig_face &face, int idx)
+    void store_to_face(pof::model::insig_face_t &face, int idx)
     {
         if (idx > -1 && idx < NUM_VERTS) {
             face.verts[idx] = vert;
@@ -82,14 +82,14 @@ public:
     { }
 };
 
-class insignia_face_ctrl : public editor< pcs_insig_face >
+class insignia_face_ctrl : public editor< pof::model::insig_face_t >
 {
 protected:
     insignia_vert_array_ctrl *verts;
 
 public:
     insignia_face_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_insig_face >(parent, orient, Title)
+        : editor< pof::model::insig_face_t >(parent, orient, Title)
     {
         add_control(verts = new insignia_vert_array_ctrl(this, _("Vertexes"),
                                                          _("")),
@@ -99,7 +99,7 @@ public:
     virtual ~insignia_face_ctrl(void) { };
 
     //set the control's value
-    void set_value(const pcs_insig_face &t)
+    void set_value(const pof::model::insig_face_t &t)
     {
         std::vector< pcs_insig_face_vert > vertexes;
         vertexes.reserve(3);
@@ -110,9 +110,9 @@ public:
     }
 
     //return's the control's value
-    pcs_insig_face get_value()
+    pof::model::insig_face_t get_value()
     {
-        pcs_insig_face face;
+        pof::model::insig_face_t face;
         const std::vector< pcs_insig_face_vert > &vertexes = verts->get_value();
         for (int i = 0; i < NUM_VERTS; i++) {
             face.verts[i] = vertexes[i].vert;
@@ -126,16 +126,16 @@ public:
 };
 
 class insignia_face_array_ctrl
-    : public type_array_ctrl< pcs_insig_face, insignia_face_ctrl >
+    : public type_array_ctrl< pof::model::insig_face_t, insignia_face_ctrl >
 {
 public:
     insignia_face_array_ctrl(wxWindow *parent, wxString Title, wxString subTitle)
-        : type_array_ctrl< pcs_insig_face, insignia_face_ctrl >(
+        : type_array_ctrl< pof::model::insig_face_t, insignia_face_ctrl >(
               parent, Title, subTitle, wxVERTICAL, wxEXPAND, ARRAY_LIST)
     { }
 };
 
-class insignia_generator_ctrl : public editor< pcs_insig_generator >
+class insignia_generator_ctrl : public editor< pof::model::insig_generator_t >
 {
 protected:
     vector_ctrl *pos;
@@ -149,7 +149,7 @@ protected:
 public:
     insignia_generator_ctrl(wxWindow *parent, wxString Title,
                             int orient = wxVERTICAL)
-        : editor< pcs_insig_generator >(parent, orient, Title)
+        : editor< pof::model::insig_generator_t >(parent, orient, Title)
     {
         add_control(pos = new vector_ctrl(this, _("Position")), 0, wxEXPAND);
         add_control(forward = new vector_ctrl(this, _("Projection vector")), 0,
@@ -168,7 +168,7 @@ public:
     virtual ~insignia_generator_ctrl(void) { };
 
     //set the control's value
-    void set_value(const pcs_insig_generator &t)
+    void set_value(const pof::model::insig_generator_t &t)
     {
         pos->set_value(t.pos);
         forward->set_value(t.forward);
@@ -180,9 +180,9 @@ public:
     }
 
     //return's the control's value
-    pcs_insig_generator get_value()
+    pof::model::insig_generator_t get_value()
     {
-        pcs_insig_generator generator;
+        pof::model::insig_generator_t generator;
         generator.pos = pos->get_value();
         generator.forward = forward->get_value();
         generator.up = up->get_value();
@@ -194,7 +194,7 @@ public:
     }
 };
 
-class insignia_ctrl : public editor< pcs_insig >
+class insignia_ctrl : public editor< pof::model::insig_t >
 {
 protected:
     insignia_face_array_ctrl *faces;
@@ -206,7 +206,7 @@ protected:
 
 public:
     insignia_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_insig >(parent, orient, Title)
+        : editor< pof::model::insig_t >(parent, orient, Title)
     {
         add_control(lod = new int_ctrl(this, _("LOD")), 0, wxEXPAND);
         add_control(offset = new vector_ctrl(this, _("Offset")), 0, wxEXPAND);
@@ -221,7 +221,7 @@ public:
     virtual ~insignia_ctrl(void) { };
 
     //set the control's value
-    void set_value(const pcs_insig &t)
+    void set_value(const pof::model::insig_t &t)
     {
         faces->set_value(t.faces);
         offset->set_value(t.offset);
@@ -230,9 +230,9 @@ public:
     }
 
     //return's the control's value
-    pcs_insig get_value()
+    pof::model::insig_t get_value()
     {
-        pcs_insig insignia;
+        pof::model::insig_t insignia;
         insignia.faces = faces->get_value();
         insignia.offset = offset->get_value();
         insignia.lod = lod->get_value();
@@ -264,7 +264,7 @@ public:
     void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
-        pcs_insig insignia = get_value();
+        pof::model::insig_t insignia = get_value();
         insignia.Transform(transform, translation);
         set_value(insignia);
     }
@@ -272,8 +272,8 @@ public:
     DECLARE_EVENT_TABLE();
     void on_project(wxCommandEvent &event)
     {
-        PCS_Model &model = get_main_window()->get_model();
-        pcs_insig insignia;
+        pof::model::model_t &model = get_main_window()->get_model();
+        pof::model::insig_t insignia;
         insignia.lod = lod->get_value();
         insignia.generator = generator->get_value();
         int sobj = model.LOD(insignia.lod);
@@ -292,16 +292,16 @@ public:
     }
 };
 
-class insignia_array_ctrl : public type_array_ctrl< pcs_insig, insignia_ctrl >
+class insignia_array_ctrl : public type_array_ctrl< pof::model::insig_t, insignia_ctrl >
 {
 public:
     insignia_array_ctrl(wxWindow *parent, wxString Title, wxString subTitle)
-        : type_array_ctrl< pcs_insig, insignia_ctrl >(
+        : type_array_ctrl< pof::model::insig_t, insignia_ctrl >(
               parent, Title, subTitle, wxVERTICAL, wxEXPAND, ARRAY_LIST)
     { }
 };
 
-class INSG_ctrl : public editor_ctrl< std::vector< pcs_insig > >
+class INSG_ctrl : public editor_ctrl< std::vector< pof::model::insig_t > >
 {
     insignia_array_ctrl *insignia;
 
@@ -311,7 +311,7 @@ public:
     static color unselected;
 
     INSG_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_insig > >(parent, _("Insignia"))
+        : editor_ctrl< std::vector< pof::model::insig_t > >(parent, _("Insignia"))
     {
         //add controls
         add_control(insignia = new insignia_array_ctrl(this, _(""), _("")), 0,
@@ -322,16 +322,16 @@ public:
     virtual ~INSG_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_insig > &t) { insignia->set_value(t); }
+    void set_value(const std::vector< pof::model::insig_t > &t) { insignia->set_value(t); }
 
     //return's the control's value
-    std::vector< pcs_insig > get_value() { return insignia->get_value(); }
+    std::vector< pof::model::insig_t > get_value() { return insignia->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_insignia()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_insignia()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_insignia(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_insignia(get_value()); }
 
     void set_item(const std::vector< int > &coord)
     {
@@ -350,12 +350,12 @@ public:
     {
         omnipoints o;
         if (insignia->get_index() != -1) {
-            pcs_insig insig = insignia->get_curent_value();
+            pof::model::insig_t insig = insignia->get_curent_value();
             o.lod = insig.lod;
             if (insig.faces.size() > 0) {
                 o.point.reserve(insig.faces.size());
                 for (unsigned int j = 0; j < insig.faces.size(); j++) {
-                    pcs_insig_face face;
+                    pof::model::insig_face_t face;
                     std::vector< omnipoint > points;
                     points.resize(NUM_VERTS);
                     for (unsigned int k = 0; k < NUM_VERTS; k++) {
@@ -369,7 +369,7 @@ public:
             else {
                 o.point.reserve(1);
                 if (insig.faces.size() == 0) {
-                    pcs_insig_generator &generator = insig.generator;
+                    pof::model::insig_generator_t &generator = insig.generator;
                     if (generator.up != geom::vec3_t< float >{} &&
                         generator.forward != geom::vec3_t< float >{} &&
                         generator.radius > 0.0f) {
@@ -412,7 +412,7 @@ public:
     void set_omnipoints(const omnipoints &points_)
     {
         if (insignia->get_index() != -1) {
-            pcs_insig insig = insignia->get_curent_value();
+            pof::model::insig_t insig = insignia->get_curent_value();
             if (insig.faces.size() > 0) {
                 // TODO
             }
@@ -430,7 +430,7 @@ public:
 			list += data[i].faces.size();
 		}*/
         if (insignia->get_index() != -1) {
-            pcs_insig insig = insignia->get_curent_value();
+            pof::model::insig_t insig = insignia->get_curent_value();
             if (insig.faces.size() > 0) {
                 std::vector< int > indexes =
                     insignia->get_child_control()->get_indexes();

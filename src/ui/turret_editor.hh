@@ -8,7 +8,7 @@
 #include "model/pcs_file.hh"
 
 //control for a single turret
-class turret_ctrl : public editor< pcs_turret >
+class turret_ctrl : public editor< pof::model::turret_t >
 {
 protected:
     vector_array_ctrl *points;
@@ -18,7 +18,7 @@ protected:
 
 public:
     turret_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_turret >(parent, orient, Title)
+        : editor< pof::model::turret_t >(parent, orient, Title)
     {
         //add controls
         //	wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
@@ -36,7 +36,7 @@ public:
 
     virtual ~turret_ctrl(void) { };
 
-    void set_value(const pcs_turret &t)
+    void set_value(const pof::model::turret_t &t)
     {
         points->set_value(t.fire_points);
         norm->set_value(t.turret_normal);
@@ -45,9 +45,9 @@ public:
     }
 
     //return's the control's value
-    pcs_turret get_value()
+    pof::model::turret_t get_value()
     {
-        pcs_turret t;
+        pof::model::turret_t t;
         t.fire_points = points->get_value();
         t.turret_normal = norm->get_value();
         t.sobj_parent = parent_obj->get_value();
@@ -67,19 +67,19 @@ public:
     void transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation)
     {
-        pcs_turret turret = get_value();
+        pof::model::turret_t turret = get_value();
         turret.Transform(transform, translation);
         set_value(turret);
     }
 };
 
 //control for an array of turrets
-class turret_array_ctrl : public type_array_ctrl< pcs_turret, turret_ctrl >
+class turret_array_ctrl : public type_array_ctrl< pof::model::turret_t, turret_ctrl >
 {
 public:
     turret_array_ctrl(wxWindow *parent, wxString Title, wxString subtitle,
                       int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_turret, turret_ctrl >(
+        : type_array_ctrl< pof::model::turret_t, turret_ctrl >(
               parent, subtitle, _(""), wxVERTICAL, wxEXPAND, ARRAY_LIST)
     { }
 
@@ -88,7 +88,7 @@ public:
 
 std::string get_turret_name(int idx);
 
-class TGUN_ctrl : public editor_ctrl< std::vector< pcs_turret > >
+class TGUN_ctrl : public editor_ctrl< std::vector< pof::model::turret_t > >
 {
     turret_array_ctrl *turrets;
 
@@ -98,7 +98,7 @@ public:
     static color unselected;
 
     TGUN_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_turret > >(parent, _("Turrets"))
+        : editor_ctrl< std::vector< pof::model::turret_t > >(parent, _("Turrets"))
     {
         //add controls
         add_control(turrets = new turret_array_ctrl(this, _("Turret"), _("")), 0,
@@ -110,20 +110,20 @@ public:
     virtual ~TGUN_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_turret > &t)
+    void set_value(const std::vector< pof::model::turret_t > &t)
     {
         data = t;
         turrets->set_value(t);
     }
 
     //return's the control's value
-    std::vector< pcs_turret > get_value() { return turrets->get_value(); }
+    std::vector< pof::model::turret_t > get_value() { return turrets->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_turrets()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_turrets()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_turrets(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_turrets(get_value()); }
     void set_item(const std::vector< int > &coord)
     {
         if (coord[0] > -1 && coord[0] < (int)turrets->get_size())
@@ -141,7 +141,7 @@ public:
     omnipoints get_omnipoints()
     {
         omnipoints o;
-        std::vector< pcs_turret > pnt = get_value();
+        std::vector< pof::model::turret_t > pnt = get_value();
         o.point.resize(pnt.size());
         for (unsigned int i = 0; i < pnt.size(); i++) {
             o.point[i].resize(pnt[i].fire_points.size());
@@ -163,7 +163,7 @@ public:
 
     void set_omnipoints(const omnipoints &points)
     {
-        std::vector< pcs_turret > temp = get_value();
+        std::vector< pof::model::turret_t > temp = get_value();
         if (temp.size() != points.point.size())
             return;
 

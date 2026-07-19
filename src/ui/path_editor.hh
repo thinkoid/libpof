@@ -9,7 +9,7 @@
 #include "app/pcs2.hh"
 
 //control for a path vert
-class path_vert_ctrl : public editor< pcs_pvert >
+class path_vert_ctrl : public editor< pof::model::pvert_t >
 {
 protected:
     float_ctrl *radius;
@@ -17,7 +17,7 @@ protected:
 
 public:
     path_vert_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_pvert >(parent, orient, Title)
+        : editor< pof::model::pvert_t >(parent, orient, Title)
     {
         //add controls
         add_control(radius = new float_ctrl(this, _("Radius")), 0, wxEXPAND);
@@ -26,16 +26,16 @@ public:
 
     virtual ~path_vert_ctrl(void) { };
 
-    void set_value(const pcs_pvert &t)
+    void set_value(const pof::model::pvert_t &t)
     {
         radius->set_value(t.radius);
         pos->set_value(t.pos);
     }
 
     //return's the control's value
-    pcs_pvert get_value()
+    pof::model::pvert_t get_value()
     {
-        pcs_pvert t;
+        pof::model::pvert_t t;
         t.radius = radius->get_value();
         t.pos = pos->get_value();
         return t;
@@ -43,12 +43,12 @@ public:
 };
 
 //control for an array of verts
-class point_array_ctrl : public type_array_ctrl< pcs_pvert, path_vert_ctrl >
+class point_array_ctrl : public type_array_ctrl< pof::model::pvert_t, path_vert_ctrl >
 {
 public:
     point_array_ctrl(wxWindow *parent, wxString Title, wxString subtitle,
                      int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_pvert, path_vert_ctrl >(
+        : type_array_ctrl< pof::model::pvert_t, path_vert_ctrl >(
               parent, subtitle, _(""), wxVERTICAL, wxEXPAND, ARRAY_ITEM)
     { }
 
@@ -58,7 +58,7 @@ public:
 void get_subsystem_list(std::vector< std::string > &);
 
 //control for a path
-class path_ctrl : public editor< pcs_path >
+class path_ctrl : public editor< pof::model::path_t >
 {
 protected:
     string_ctrl *name;
@@ -67,7 +67,7 @@ protected:
 
 public:
     path_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_path >(parent, orient, Title)
+        : editor< pof::model::path_t >(parent, orient, Title)
     {
         //add controls
         add_control(name = new string_ctrl(this, _("Name")), 0, wxEXPAND);
@@ -85,7 +85,7 @@ public:
 
     virtual ~path_ctrl(void) { };
 
-    void set_value(const pcs_path &t)
+    void set_value(const pof::model::path_t &t)
     {
         name->set_value(t.name);
         parent_str->set_value(t.parent);
@@ -93,9 +93,9 @@ public:
     }
 
     //return's the control's value
-    pcs_path get_value()
+    pof::model::path_t get_value()
     {
-        pcs_path t;
+        pof::model::path_t t;
         t.name = name->get_value();
         t.parent = parent_str->get_value();
         t.verts = verts->get_value();
@@ -113,19 +113,19 @@ public:
     virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
     {
-        pcs_path path = get_value();
+        pof::model::path_t path = get_value();
         path.Transform(transform, translation);
         set_value(path);
     }
 };
 
 //control for an array of paths
-class path_array_ctrl : public type_array_ctrl< pcs_path, path_ctrl >
+class path_array_ctrl : public type_array_ctrl< pof::model::path_t, path_ctrl >
 {
 public:
     path_array_ctrl(wxWindow *parent, wxString Title, wxString subtitle,
                     int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_path, path_ctrl >(parent, subtitle, _(""),
+        : type_array_ctrl< pof::model::path_t, path_ctrl >(parent, subtitle, _(""),
                                                  wxVERTICAL, wxEXPAND, ARRAY_LIST)
     { }
 
@@ -178,9 +178,9 @@ public:
             return;
         //only proccess our own delete events
 
-        PCS_Model &model = get_main_window()->get_model();
+        pof::model::model_t &model = get_main_window()->get_model();
         for (int i = 0; i < model.GetDockingCount(); i++) {
-            pcs_dock_point &dock = model.Dock(i);
+            pof::model::dock_point_t &dock = model.Dock(i);
             for (size_t j = 0; j < dock.paths.size(); j++) {
                 if (dock.paths[j] == index) {
                     dock.paths.erase(dock.paths.begin() + j--);
@@ -195,7 +195,7 @@ public:
     }
 };
 
-class PATH_ctrl : public editor_ctrl< std::vector< pcs_path > >
+class PATH_ctrl : public editor_ctrl< std::vector< pof::model::path_t > >
 {
     path_array_ctrl *paths;
     wxButton *auto_gen_btn;
@@ -206,7 +206,7 @@ public:
     static color unselected;
 
     PATH_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_path > >(parent, _("Paths"))
+        : editor_ctrl< std::vector< pof::model::path_t > >(parent, _("Paths"))
     {
         //add controls
         add_control(paths = new path_array_ctrl(this, _("Path"), _("")), 0,
@@ -219,20 +219,20 @@ public:
     virtual ~PATH_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_path > &t)
+    void set_value(const std::vector< pof::model::path_t > &t)
     {
         data = t;
         paths->set_value(t);
     }
 
     //return's the control's value
-    std::vector< pcs_path > get_value() { return paths->get_value(); }
+    std::vector< pof::model::path_t > get_value() { return paths->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_ai_paths()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_ai_paths()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_ai_paths(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_ai_paths(get_value()); }
     void set_item(const std::vector< int > &coord)
     {
         if (coord[0] > -1 && coord[0] < (int)paths->get_size())
@@ -250,7 +250,7 @@ public:
     omnipoints get_omnipoints()
     {
         omnipoints o;
-        std::vector< pcs_path > pnt = get_value();
+        std::vector< pof::model::path_t > pnt = get_value();
         o.point.resize(pnt.size());
         for (unsigned int i = 0; i < pnt.size(); i++) {
             o.point[i].resize(pnt[i].verts.size());
@@ -268,7 +268,7 @@ public:
 
     void set_omnipoints(const omnipoints &points)
     {
-        std::vector< pcs_path > temp = get_value();
+        std::vector< pof::model::path_t > temp = get_value();
         if (temp.size() != points.point.size())
             return;
 
@@ -294,11 +294,11 @@ public:
     }
 
     //make a path for a turret
-    pcs_path auto_gen_turret(int turret_idx)
+    pof::model::path_t auto_gen_turret(int turret_idx)
     {
-        pcs_path path;
-        pcs_turret &turret = get_main_window()->get_model().Turret(turret_idx);
-        pcs_sobj &model = get_main_window()->get_model().SOBJ(turret.sobj_parent);
+        pof::model::path_t path;
+        pof::model::turret_t &turret = get_main_window()->get_model().Turret(turret_idx);
+        pof::model::sobj_t &model = get_main_window()->get_model().SOBJ(turret.sobj_parent);
         geom::vec3_t< float > offset =
             get_main_window()->get_model().get_model_offset(turret.sobj_parent);
 
@@ -317,10 +317,10 @@ public:
     }
 
     //make a path for a subobject
-    pcs_path auto_gen_sobj(int sobj_idx)
+    pof::model::path_t auto_gen_sobj(int sobj_idx)
     {
-        pcs_path path;
-        pcs_sobj &sobj = get_main_window()->get_model().SOBJ(sobj_idx);
+        pof::model::path_t path;
+        pof::model::sobj_t &sobj = get_main_window()->get_model().SOBJ(sobj_idx);
         geom::vec3_t< float > offset =
             get_main_window()->get_model().get_model_offset(sobj_idx);
 
@@ -337,10 +337,10 @@ public:
     }
 
     //make a path for a spcl point
-    pcs_path auto_gen_spcl(int spcl_idx)
+    pof::model::path_t auto_gen_spcl(int spcl_idx)
     {
-        pcs_path path;
-        pcs_special &spcl = get_main_window()->get_model().Special(spcl_idx);
+        pof::model::path_t path;
+        pof::model::special_t &spcl = get_main_window()->get_model().Special(spcl_idx);
 
         path.parent = spcl.name;
 
@@ -358,10 +358,10 @@ public:
     }
 
     //make a path for a dock
-    pcs_path auto_gen_dock(int dock_idx)
+    pof::model::path_t auto_gen_dock(int dock_idx)
     {
-        pcs_path path;
-        pcs_dock_point &dock = get_main_window()->get_model().Dock(dock_idx);
+        pof::model::path_t path;
+        pof::model::dock_point_t &dock = get_main_window()->get_model().Dock(dock_idx);
 
         path.parent = wxString::Format(_("$dock%0.2d-01"), dock_idx + 1).mb_str();
 
@@ -387,8 +387,8 @@ public:
     DECLARE_EVENT_TABLE();
     void on_auto_gen(wxCommandEvent &event)
     {
-        PCS_Model &model = get_main_window()->get_model();
-        std::vector< pcs_path > pcs_paths = get_value();
+        pof::model::model_t &model = get_main_window()->get_model();
+        std::vector< pof::model::path_t > pcs_paths = get_value();
         std::map< std::string, int > sobj_to_turret;
         std::map< std::string, int > special_map;
         std::map< std::string, int > subobject_map;

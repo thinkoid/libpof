@@ -12,9 +12,9 @@
 #include "model/pcs_file.hh"
 
 //editor for a subobject
-class sobj_ctrl : public editor< pcs_sobj >
+class sobj_ctrl : public editor< pof::model::sobj_t >
 {
-    pcs_sobj data;
+    pof::model::sobj_t data;
 
 protected:
     //controls
@@ -28,7 +28,7 @@ protected:
 
 public:
     sobj_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_sobj >(parent, orient, Title)
+        : editor< pof::model::sobj_t >(parent, orient, Title)
     {
         std::vector< primitive_list_item< int > > list;
 
@@ -105,7 +105,7 @@ public:
     virtual ~sobj_ctrl(void) { };
 
     //set the control's value
-    void set_value(const pcs_sobj &t)
+    void set_value(const pof::model::sobj_t &t)
     {
         data = t;
         name->set_value(t.name);
@@ -132,7 +132,7 @@ public:
     }
 
     //return's the control's value
-    pcs_sobj get_value()
+    pof::model::sobj_t get_value()
     {
         data.name = name->get_value();
         data.movement_axis = movement_axis->get_value();
@@ -156,13 +156,13 @@ public:
     virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation, int sobj_num)
     {
-        pcs_sobj sobj = get_value();
+        pof::model::sobj_t sobj = get_value();
         sobj.Transform(get_main_window()->get_model(), sobj_num, transform,
                        translation, false, false);
     }
 };
 
-class SOBJ_ctrl : public editor_ctrl< pcs_sobj >
+class SOBJ_ctrl : public editor_ctrl< pof::model::sobj_t >
 {
     sobj_ctrl *sobj;
 
@@ -179,7 +179,7 @@ public:
     static color selected_item;
 
     SOBJ_ctrl(wxWindow *parent, int Sobj_num)
-        : editor_ctrl< pcs_sobj >(parent, _("Subobject"))
+        : editor_ctrl< pof::model::sobj_t >(parent, _("Subobject"))
         , sobj_num(Sobj_num)
     {
         //add controls
@@ -208,21 +208,21 @@ public:
     virtual ~SOBJ_ctrl() { }
 
     //set's the control's value
-    void set_value(const pcs_sobj &t)
+    void set_value(const pof::model::sobj_t &t)
     {
         data = t;
         sobj->set_value(t);
     }
 
     //return's the control's value
-    pcs_sobj get_value()
+    pof::model::sobj_t get_value()
     {
         data = sobj->get_value();
         return data;
     }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model)
+    void set_data(pof::model::model_t &model)
     {
         if (sobj_num >= 0 && sobj_num < model.GetSOBJCount()) {
             set_value(model.SOBJ(sobj_num));
@@ -238,7 +238,7 @@ public:
         }
     }
 
-    void update_info(PCS_Model &model)
+    void update_info(pof::model::model_t &model)
     {
         geom::vec3_t< float > &min_box = data.bounding_box_min_point_overridden
                                              ? data.bounding_box_min_point_override
@@ -267,7 +267,7 @@ public:
     }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model)
+    void apply_data(pof::model::model_t &model)
     {
         if (sobj_num >= 0 && sobj_num < model.GetSOBJCount()) {
             model.SOBJ(sobj_num) = get_value();

@@ -19,8 +19,8 @@ private:
     float scaling_factor;
     int num_textures;
     std::vector< std::string > textures;
-    PCS_Model *model;
-    std::vector< pcs_eye_pos > eyes;
+    pof::model::model_t *model;
+    std::vector< pof::model::eye_pos_t > eyes;
     AsyncProgress *progress;
 
     int up_axis;
@@ -34,7 +34,7 @@ private:
     // processes a position vector, updating:
     // - bounding box
     // - radius
-    void process_vector3d(geom::vec3_t< float > vec, pcs_sobj *subobj = nullptr);
+    void process_vector3d(geom::vec3_t< float > vec, pof::model::sobj_t *subobj = nullptr);
 
     int find_or_add_texture(std::string name);
     int find_texture_id(std::string name,
@@ -43,12 +43,12 @@ private:
     void shield_handler(pugi::xml_node &helper);
     void eyepoint_handler(pugi::xml_node &helper);
     void
-    process_poly_group(pugi::xml_node &element, pcs_sobj *subobj,
+    process_poly_group(pugi::xml_node &element, pof::model::sobj_t *subobj,
                        geom::transform_t rotation,
                        const std::map< std::string, std::string > &symbol_to_id);
     void process_sobj_helpers(pugi::xml_node &element, int current_sobj_id,
                               int parent_sobj_id, geom::transform_t rotation);
-    void process_special_helpers(pugi::xml_node &element, pcs_special *special,
+    void process_special_helpers(pugi::xml_node &element, pof::model::special_t *special,
                                  geom::transform_t rotation);
     void process_properties(pugi::xml_node element, std::string *properties);
     void process_thrusters(pugi::xml_node &element, std::string name,
@@ -59,21 +59,21 @@ private:
     void process_glowpoints(pugi::xml_node &element, int parent,
                             geom::transform_t rotation,
                             geom::vec3_t< float > offset);
-    void process_glowpoints_properties(pcs_glow_array &glowbank);
+    void process_glowpoints_properties(pof::model::glow_array_t &glowbank);
     void process_path(pugi::xml_node &element, std::string parent,
                       geom::transform_t rotation, geom::vec3_t< float > offset,
-                      pcs_dock_point *dockpoint = nullptr);
+                      pof::model::dock_point_t *dockpoint = nullptr);
     void process_insignia(pugi::xml_node &element);
     void process_dockpoint(pugi::xml_node &element);
     void process_sobj_vec(pugi::xml_node &element, geom::transform_t rotation,
                           std::string *properties);
     void process_sobj_rotate(pugi::xml_node &element, geom::transform_t rotation,
-                             pcs_sobj *sobj, bool speed = true);
-    pcs_eye_pos
+                             pof::model::sobj_t *sobj, bool speed = true);
+    pof::model::eye_pos_t
     process_eyepoint(pugi::xml_node &helper,
                      geom::transform_t transform = geom::identity_mat3< float >(),
                      int subobj_idx = -1);
-    pcs_slot process_gunbank(pugi::xml_node &helper, int type);
+    pof::model::slot_t process_gunbank(pugi::xml_node &helper, int type);
     void process_mass(pugi::xml_node element);
     void process_moment_of_inertia(pugi::xml_node element);
     geom::vec3_t< float > fix_axes(geom::vec3_t< float > broken,
@@ -86,13 +86,13 @@ private:
                  geom::transform_t old = geom::identity_mat3< float >());
 
 public:
-    handler_t(std::string filename_in, PCS_Model *model_in,
+    handler_t(std::string filename_in, pof::model::model_t *model_in,
                AsyncProgress *progress_in, bool mirror_x_axis, bool mirror_y_axis,
                bool mirror_z_axis);
     void
     process_subobj(const pugi::xml_node &element, int parent = -1,
                    geom::transform_t rotation = geom::identity_mat3< float >());
-    void process_dock_helpers(pugi::xml_node &element, pcs_dock_point *dockpoint);
+    void process_dock_helpers(pugi::xml_node &element, pof::model::dock_point_t *dockpoint);
 
     virtual ~handler_t() { }
 
@@ -109,7 +109,7 @@ private:
     pugi::xml_document doc;
     pugi::xml_node root;
     std::string filename;
-    PCS_Model *model;
+    pof::model::model_t *model;
     int num_textures;
     std::vector< pugi::xml_node > subobjs;
     std::vector< pugi::xml_node > specials;
@@ -118,7 +118,7 @@ private:
     pugi::xml_node geoms;
     pugi::xml_node scene;
     pugi::xml_node materials;
-    std::vector< pcs_sobj * > model_subobjs;
+    std::vector< pof::model::sobj_t * > model_subobjs;
     int export_helpers;
     int props_as_helpers;
     AsyncProgress *progress;
@@ -136,7 +136,7 @@ private:
     void add_geom();
     void get_subobj(int idx, std::string *name = NULL);
     pugi::xml_node
-    get_polygroups(std::vector< std::vector< pcs_polygon * > > polies,
+    get_polygroups(std::vector< std::vector< pof::model::polygon_t * > > polies,
                    std::string name, pugi::xml_node &node);
     void add_turret_fps();
     void add_docks();
@@ -169,7 +169,7 @@ private:
                                          float external_scale = 1.0f);
 
 public:
-    saver_t(std::string name, PCS_Model *model_in, int helpers_in,
+    saver_t(std::string name, pof::model::model_t *model_in, int helpers_in,
              int props_as_helpers_in, AsyncProgress *progress_in);
     int save(void);
 

@@ -80,7 +80,7 @@ TextureControl::Reset()
 }
 
 void
-TextureControl::LoadTextures(PCS_Model &pf, std::vector< std::string > &paths,
+TextureControl::LoadTextures(pof::model::model_t &pf, std::vector< std::string > &paths,
                              AsyncProgress *prog_msgngr)
 {
     if (textures.size() != 0)

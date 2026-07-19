@@ -6,7 +6,7 @@
 
 //sets up all vertex buffers for this model
 void
-PCS_Model::init_vertex_buffers(bool enabled)
+pof::model::model_t::init_vertex_buffers(bool enabled)
 {
     //	return;
     vbos_enabled = enabled;
@@ -14,7 +14,7 @@ PCS_Model::init_vertex_buffers(bool enabled)
 }
 
 void
-PCS_Model::make_vertex_buffers()
+pof::model::model_t::make_vertex_buffers()
 {
     if (vbos_enabled) {
         for (unsigned int i = 0; i < subobjects.size(); i++) {
@@ -24,7 +24,7 @@ PCS_Model::make_vertex_buffers()
 }
 
 void
-PCS_Model::make_vertex_buffer(int sobj)
+pof::model::model_t::make_vertex_buffer(int sobj)
 {
     subobjects[sobj].destroy_vertex_buffer(); //clear out any exsisting ones
     subobjects[sobj].vertex_buffer.resize(textures.size() + 1);
@@ -44,7 +44,7 @@ struct OGL_vert
 
 //set's up a specific vertex buffer
 void
-pcs_sobj::make_vertex_buffer(int tid, int texture_slot)
+pof::model::sobj_t::make_vertex_buffer(int tid, int texture_slot)
 {
     std::vector< OGL_vert > tri;
     std::vector< geom::vec3_t< float > > line;
@@ -114,7 +114,7 @@ pcs_sobj::make_vertex_buffer(int tid, int texture_slot)
 }
 
 void
-pcs_sobj::destroy_vertex_buffer()
+pof::model::sobj_t::destroy_vertex_buffer()
 {
     for (unsigned int i = 0; i < vertex_buffer.size(); i++) {
         if (vertex_buffer[i].buffer) {

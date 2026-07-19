@@ -153,11 +153,11 @@ main()
                   { 1.0f, 5.0f, 9.0f });
     assert_near(geom::mean_scale(diagonal), 11.0f / 3.0f);
 
-    header_data header;
+    pof::model::header_data header;
     assert(header.MOI[0][0] == 1.0f);
     assert(header.MOI[1][1] == 1.0f);
     assert(header.MOI[2][2] == 1.0f);
-    header_data header_copy = header;
+    pof::model::header_data header_copy = header;
     header_copy.MOI[0][0] = 2.0f;
     assert(header.MOI[0][0] == 1.0f);
     assert(header_copy.MOI[0][0] == 2.0f);

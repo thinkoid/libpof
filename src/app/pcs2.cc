@@ -409,7 +409,7 @@ PCS2_MainWindow::save_progbar_end(wxAsyncProgressEndEvt &event)
         errormsg.ShowModal();
     }
 
-    if (PCS_Model::BSP_COMPILE_ERROR) {
+    if (pof::model::model_t::BSP_COMPILE_ERROR) {
         wxMessageDialog errormsg(
             (wxWindow *)this,
             _("An error occured compiling the BSP data for one or more submodels"),
@@ -753,7 +753,7 @@ PCS2_MainWindow::Toolbar_OnTextured(wxCommandEvent &event)
     mypanel->glcanvas->Render();
 }
 
-PCS_Model &
+pof::model::model_t &
 PCS2_MainWindow::get_model()
 {
     return mypanel->model;

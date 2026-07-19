@@ -6,7 +6,7 @@
 #include "ui/primitive_ctrl.hh"
 #include "model/pcs_file.hh"
 
-class spcl_point_ctrl : public editor< pcs_special >
+class spcl_point_ctrl : public editor< pof::model::special_t >
 {
 protected:
     string_ctrl *name;
@@ -16,7 +16,7 @@ protected:
 
 public:
     spcl_point_ctrl(wxWindow *parent, wxString Title, int orient = wxVERTICAL)
-        : editor< pcs_special >(parent, orient, Title)
+        : editor< pof::model::special_t >(parent, orient, Title)
     {
         //add controls
         std::vector< std::string > op;
@@ -39,7 +39,7 @@ public:
 
     virtual ~spcl_point_ctrl(void) { };
 
-    void set_value(const pcs_special &t)
+    void set_value(const pof::model::special_t &t)
     {
         point->set_value(t.point);
         name->set_value(t.name);
@@ -48,9 +48,9 @@ public:
     }
 
     //return's the control's value
-    pcs_special get_value()
+    pof::model::special_t get_value()
     {
-        pcs_special t;
+        pof::model::special_t t;
         t.name = name->get_value();
         t.radius = radius->get_value();
         t.properties = properties->get_value();
@@ -61,7 +61,7 @@ public:
     virtual void transform(const geom::transform_t &transform,
                            const geom::vec3_t< float > &translation)
     {
-        pcs_special special = get_value();
+        pof::model::special_t special = get_value();
         special.Transform(get_main_window()->get_model(), transform, translation);
         set_value(special);
     }
@@ -69,12 +69,12 @@ public:
 
 //control for an array of Special points
 class spcl_point_array_ctrl
-    : public type_array_ctrl< pcs_special, spcl_point_ctrl >
+    : public type_array_ctrl< pof::model::special_t, spcl_point_ctrl >
 {
 public:
     spcl_point_array_ctrl(wxWindow *parent, wxString Title, wxString subtitle,
                           int orient = wxHORIZONTAL)
-        : type_array_ctrl< pcs_special, spcl_point_ctrl >(
+        : type_array_ctrl< pof::model::special_t, spcl_point_ctrl >(
               parent, subtitle, _(""), wxVERTICAL, wxEXPAND, ARRAY_ITEM)
     { }
 
@@ -83,7 +83,7 @@ public:
 
 std::string get_subsystem_name(int idx);
 
-class SPCL_ctrl : public editor_ctrl< std::vector< pcs_special > >
+class SPCL_ctrl : public editor_ctrl< std::vector< pof::model::special_t > >
 {
     spcl_point_array_ctrl *points;
 
@@ -93,7 +93,7 @@ public:
     static color unselected;
 
     SPCL_ctrl(wxWindow *parent)
-        : editor_ctrl< std::vector< pcs_special > >(parent, _("Special Points"))
+        : editor_ctrl< std::vector< pof::model::special_t > >(parent, _("Special Points"))
     {
         //add controls
         add_control(points = new spcl_point_array_ctrl(this, _("Point"), _("")),
@@ -105,20 +105,20 @@ public:
     virtual ~SPCL_ctrl() { }
 
     //set's the control's value
-    void set_value(const std::vector< pcs_special > &t)
+    void set_value(const std::vector< pof::model::special_t > &t)
     {
         data = t;
         points->set_value(t);
     }
 
     //return's the control's value
-    std::vector< pcs_special > get_value() { return points->get_value(); }
+    std::vector< pof::model::special_t > get_value() { return points->get_value(); }
 
     //populates the control with data from the model
-    void set_data(PCS_Model &model) { set_value(model.get_special()); }
+    void set_data(pof::model::model_t &model) { set_value(model.get_special()); }
 
     //applies the data in the control to the model
-    void apply_data(PCS_Model &model) { model.set_special(get_value()); }
+    void apply_data(pof::model::model_t &model) { model.set_special(get_value()); }
     void set_item(const std::vector< int > &coord)
     {
         if (coord[0] > -1 && coord[0] < (int)points->get_size())
@@ -136,7 +136,7 @@ public:
     {
         omnipoints o;
         o.point.resize(1);
-        std::vector< pcs_special > pnt = get_value();
+        std::vector< pof::model::special_t > pnt = get_value();
         o.point[0].resize(pnt.size());
         for (unsigned int i = 0; i < pnt.size(); i++) {
             o.point[0][i].pos = pnt[i].point;
@@ -151,7 +151,7 @@ public:
 
     void set_omnipoints(const omnipoints &points_)
     {
-        std::vector< pcs_special > temp = get_value();
+        std::vector< pof::model::special_t > temp = get_value();
         if (points_.point.size() != 1 || temp.size() != points_.point[0].size())
             return;
         for (unsigned int i = 0; i < points_.point[0].size(); i++) {

@@ -80,7 +80,9 @@ enum CHUNK {
     GLOW_SUB
 };
 
-class PCS_Model
+namespace pof::model {
+
+class model_t
 {
 private:
     // Data saved to disk
@@ -94,23 +96,23 @@ private:
 
     // ---- -------------------- ----
     std::vector< std::string > textures; //TXTR
-    std::vector< pcs_sobj > subobjects; // OBJ2
+    std::vector< sobj_t > subobjects; // OBJ2
     std::vector< std::string > model_info; // PINF
-    std::vector< pcs_eye_pos > eyes; // ' EYE'
-    std::vector< pcs_special > special; // SPCL
-    std::vector< pcs_slot > weapons; // GPNT and MPNT
-    std::vector< pcs_turret > turrets; // TGUN and TMIS
-    std::vector< pcs_dock_point > docking; // DOCK
-    std::vector< pcs_thruster > thrusters; // FUEL
-    std::vector< pcs_shield_triangle > shield_mesh; // SHLD
-    std::vector< pcs_insig > insignia; // INSG
-    std::vector< pcs_path > ai_paths; // PATH
-    std::vector< pcs_glow_array > light_arrays; // GLOW
+    std::vector< eye_pos_t > eyes; // ' EYE'
+    std::vector< special_t > special; // SPCL
+    std::vector< slot_t > weapons; // GPNT and MPNT
+    std::vector< turret_t > turrets; // TGUN and TMIS
+    std::vector< dock_point_t > docking; // DOCK
+    std::vector< thruster_t > thrusters; // FUEL
+    std::vector< shield_triangle_t > shield_mesh; // SHLD
+    std::vector< insig_t > insignia; // INSG
+    std::vector< path_t > ai_paths; // PATH
+    std::vector< glow_array_t > light_arrays; // GLOW
     // ---- -------------------- ----
     // ----       BSP Cache      ----
     // ---- -------------------- ----
     // #Caveat: BSP Cache/can_cache saved to PMF files starting with PMF version 102
-    std::vector< pmf_bsp_cache > bsp_cache;
+    std::vector< bsp_cache_t > bsp_cache;
     bool can_bsp_cache;
 
     bool has_fullsmoothing_data;
@@ -155,7 +157,7 @@ public:
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 
-    PCS_Model()
+    model_t()
         : header()
         , can_bsp_cache(false)
         , has_fullsmoothing_data(false)
@@ -165,7 +167,7 @@ public:
         , vbos_enabled(false)
         , draw_bsp(false)
     { }
-    ~PCS_Model()
+    ~model_t()
     {
         for (unsigned int i = 0; i < subobjects.size(); i++) {
             subobjects[i].destroy_vertex_buffer();
@@ -205,17 +207,17 @@ public:
     //geometery manipulation
 
     //splits the poly at position I into two seperate polyogns, along the ith and jth vert
-    static bool split_poly(std::vector< pcs_polygon > &polys, int I, int i,
+    static bool split_poly(std::vector< polygon_t > &polys, int I, int i,
                            int j);
 
     //poly fixing
 
     //fixes a convex polygon within a list
     //also fixes polygons whith more than 20 points
-    static void filter_polygon(std::vector< pcs_polygon > &polys, int i);
+    static void filter_polygon(std::vector< polygon_t > &polys, int i);
 
     //calls the above on all polys in a list
-    static void filter_geometry(std::vector< pcs_polygon > &polys);
+    static void filter_geometry(std::vector< polygon_t > &polys);
 
     // brute-force recovers the smoothing angle numbers for each polygon
     void Calculate_Smoothing_Data(
@@ -273,19 +275,19 @@ public:
 
     int &LOD(unsigned int idx);
     int &Debris(unsigned int idx);
-    pcs_crs_sect &CrossSect(unsigned int idx);
+    crs_sect_t &CrossSect(unsigned int idx);
     std::string &Texture(unsigned int idx);
-    pcs_sobj &SOBJ(unsigned int idx);
-    pcs_eye_pos &Eye(unsigned int idx);
-    pcs_special &Special(unsigned int idx);
-    pcs_slot &Weapon(unsigned int idx);
-    pcs_turret &Turret(unsigned int idx);
-    pcs_dock_point &Dock(unsigned int idx);
-    pcs_thruster &Thruster(unsigned int idx);
-    pcs_shield_triangle &ShldTri(unsigned int idx);
-    pcs_insig &Insignia(unsigned int idx);
-    pcs_path &Path(unsigned int idx);
-    pcs_glow_array &Light(unsigned int idx);
+    sobj_t &SOBJ(unsigned int idx);
+    eye_pos_t &Eye(unsigned int idx);
+    special_t &Special(unsigned int idx);
+    slot_t &Weapon(unsigned int idx);
+    turret_t &Turret(unsigned int idx);
+    dock_point_t &Dock(unsigned int idx);
+    thruster_t &Thruster(unsigned int idx);
+    shield_triangle_t &ShldTri(unsigned int idx);
+    insig_t &Insignia(unsigned int idx);
+    path_t &Path(unsigned int idx);
+    glow_array_t &Light(unsigned int idx);
     std::string &ModelInfo(unsigned int idx);
 
     // Modifiers
@@ -313,7 +315,7 @@ public:
 
     void SetNumCrossSects(int num) { header.cross_sections.resize(num); }
     void AddCrossSect(
-        pcs_crs_sect *cs =
+        crs_sect_t *cs =
             NULL); // we can add an emtpy lod, or initialize it upon creation
     void DelCrossSect(unsigned int idx);
 
@@ -321,38 +323,38 @@ public:
     void AddTextures(std::string txt = "");
     void DelTextures(unsigned int idx);
 
-    void AddSOBJ(pcs_sobj *obj = NULL);
+    void AddSOBJ(sobj_t *obj = NULL);
     void DelSOBJ(int idx);
     void SetObjectChanged(unsigned int idx);
 
-    void AddEye(pcs_eye_pos *eye = NULL);
+    void AddEye(eye_pos_t *eye = NULL);
     void DelEye(unsigned int idx);
 
-    void AddSpecial(pcs_special *spcl = NULL);
+    void AddSpecial(special_t *spcl = NULL);
     void DelSpecial(unsigned int idx);
 
-    void AddWeapon(pcs_slot *weap = NULL);
+    void AddWeapon(slot_t *weap = NULL);
     void DelWeapon(unsigned int idx);
 
-    void AddTurret(pcs_turret *trrt = NULL);
+    void AddTurret(turret_t *trrt = NULL);
     void DelTurret(unsigned int idx);
 
-    void AddDocking(pcs_dock_point *dock = NULL);
+    void AddDocking(dock_point_t *dock = NULL);
     void DelDocking(unsigned int idx);
 
-    void AddThruster(pcs_thruster *thrust = NULL);
+    void AddThruster(thruster_t *thrust = NULL);
     void DelThruster(unsigned int idx);
 
-    void AddShldTri(pcs_shield_triangle *stri = NULL);
+    void AddShldTri(shield_triangle_t *stri = NULL);
     void DelShldTri(unsigned int idx);
 
-    void AddInsignia(pcs_insig *insig = NULL);
+    void AddInsignia(insig_t *insig = NULL);
     void DelInsignia(unsigned int idx);
 
-    void AddPath(pcs_path *path = NULL);
+    void AddPath(path_t *path = NULL);
     void DelPath(unsigned int idx);
 
-    void AddLight(pcs_glow_array *lights = NULL);
+    void AddLight(glow_array_t *lights = NULL);
     void DelLight(unsigned int idx);
 
     //interface accessors
@@ -368,44 +370,44 @@ public:
         }
     }
 
-    std::vector< pcs_sobj > get_subobjects() { return subobjects; }
-    void set_subobjects(const std::vector< pcs_sobj > &t) { subobjects = t; }
+    std::vector< sobj_t > get_subobjects() { return subobjects; }
+    void set_subobjects(const std::vector< sobj_t > &t) { subobjects = t; }
 
     std::vector< std::string > get_model_info() { return model_info; }
     void set_model_info(const std::vector< std::string > &t) { model_info = t; }
 
-    std::vector< pcs_eye_pos > get_eyes() { return eyes; }
-    void set_eyes(const std::vector< pcs_eye_pos > &t) { eyes = t; }
+    std::vector< eye_pos_t > get_eyes() { return eyes; }
+    void set_eyes(const std::vector< eye_pos_t > &t) { eyes = t; }
 
-    std::vector< pcs_special > get_special() { return special; }
-    void set_special(const std::vector< pcs_special > &t) { special = t; }
+    std::vector< special_t > get_special() { return special; }
+    void set_special(const std::vector< special_t > &t) { special = t; }
 
-    std::vector< pcs_slot > get_weapons() { return weapons; }
-    void set_weapons(const std::vector< pcs_slot > &t) { weapons = t; }
+    std::vector< slot_t > get_weapons() { return weapons; }
+    void set_weapons(const std::vector< slot_t > &t) { weapons = t; }
 
-    std::vector< pcs_turret > get_turrets() { return turrets; }
-    void set_turrets(const std::vector< pcs_turret > &t) { turrets = t; }
+    std::vector< turret_t > get_turrets() { return turrets; }
+    void set_turrets(const std::vector< turret_t > &t) { turrets = t; }
 
-    std::vector< pcs_dock_point > get_docking() { return docking; }
-    void set_docking(const std::vector< pcs_dock_point > &t) { docking = t; }
+    std::vector< dock_point_t > get_docking() { return docking; }
+    void set_docking(const std::vector< dock_point_t > &t) { docking = t; }
 
-    std::vector< pcs_thruster > get_thrusters() { return thrusters; }
-    void set_thrusters(const std::vector< pcs_thruster > &t) { thrusters = t; }
+    std::vector< thruster_t > get_thrusters() { return thrusters; }
+    void set_thrusters(const std::vector< thruster_t > &t) { thrusters = t; }
 
-    std::vector< pcs_shield_triangle > get_shield_mesh() { return shield_mesh; }
-    void set_shield_mesh(const std::vector< pcs_shield_triangle > &t)
+    std::vector< shield_triangle_t > get_shield_mesh() { return shield_mesh; }
+    void set_shield_mesh(const std::vector< shield_triangle_t > &t)
     {
         shield_mesh = t;
     }
 
-    std::vector< pcs_insig > get_insignia() { return insignia; }
-    void set_insignia(const std::vector< pcs_insig > &t) { insignia = t; }
+    std::vector< insig_t > get_insignia() { return insignia; }
+    void set_insignia(const std::vector< insig_t > &t) { insignia = t; }
 
-    std::vector< pcs_path > get_ai_paths() { return ai_paths; }
-    void set_ai_paths(const std::vector< pcs_path > &t) { ai_paths = t; }
+    std::vector< path_t > get_ai_paths() { return ai_paths; }
+    void set_ai_paths(const std::vector< path_t > &t) { ai_paths = t; }
 
-    std::vector< pcs_glow_array > get_glow_points() { return light_arrays; }
-    void set_glow_points(const std::vector< pcs_glow_array > &t)
+    std::vector< glow_array_t > get_glow_points() { return light_arrays; }
+    void set_glow_points(const std::vector< glow_array_t > &t)
     {
         light_arrays = t;
     }
@@ -490,3 +492,5 @@ public:
     void make_vertex_buffer(int sobj); //sets up vertex buffers for a subobject
 };
 
+
+} // namespace pof::model
