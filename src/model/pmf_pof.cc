@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format: Load/Save function to POF
 
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "pof/handler.hh"
 #include "bsp/handler.hh"
 #include "bsp/funcs.hh"
@@ -38,7 +38,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
     // Update Progress
     progress->incrementWithMessage("Writing Header Pt1");
 
-    // --------- convert cross sections ---------
+    // convert cross sections
     std::vector< pof::cross_section_t > sections;
     sections.resize(header.cross_sections.size());
 
@@ -51,19 +51,19 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
     // Update Progress
     progress->incrementWithMessage("Writing Header Pt2");
 
-    // --------- ACEN ---------
+    // ACEN
     poffile.ACEN_Set_acen(pof::bsp::POFTranslate(autocentering));
 
     // Update Progress
     progress->incrementWithMessage("Writing Acen");
-    // --------- TXTR ---------
+    // TXTR
 
     // Update Progress
     progress->incrementWithMessage("Writing Textures");
     for (i = 0; i < textures.size(); i++)
         poffile.TXTR_AddTexture(textures[i]);
 
-    // --------- Sub object Consversion ---------
+    // Sub object Consversion
 
     wxLongLong time = wxGetLocalTimeMillis();
     bool bsp_compiled = false;
@@ -93,7 +93,6 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
     for (i = 0; i < subobjects.size(); i++)
         poffile.OBJ2_Get_BSPData(i, bsp_cache[i].bsp_data);
 
-    // --------- ---------------------- ---------
 
     int idx = GetModelInfoCount();
     char cstrtmp[256];
@@ -138,7 +137,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
     if (found)
         model_info.resize(idx); // back down to size
 
-    // ---------  EYE ---------
+    // EYE
 
     for (i = 0; i < eyes.size(); i++) {
         // Update Progress
@@ -149,7 +148,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
                             pof::bsp::POFTranslate(eyes[i].normal));
     }
 
-    // --------- SPCL ---------
+    // SPCL
 
     for (i = 0; i < special.size(); i++) {
         // Update Progress
@@ -161,7 +160,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
     }
 
     k = l = 0;
-    // --------- weapons (GPNT/MPNT) ---------
+    // weapons (GPNT/MPNT)
     for (i = 0; i < weapons.size(); i++) {
         // Update Progress
         sprintf(cstringtemp, "Writing Weapon %d", i);
@@ -188,7 +187,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- turrets TGUN/TMIS ---------
+    // turrets TGUN/TMIS
     k = l = 0;
 
     for (i = 0; i < turrets.size(); i++) {
@@ -217,7 +216,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- docking ---------
+    // docking
     for (i = 0; i < docking.size(); i++) {
         // Update Progress
         sprintf(cstringtemp, "Writing Docking %d", i);
@@ -235,7 +234,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- thrusters ---------
+    // thrusters
     for (i = 0; i < thrusters.size(); i++) {
         // Update Progress
         sprintf(cstringtemp, "Writing Thruster %d", i);
@@ -249,7 +248,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- shield_mesh ---------
+    // shield_mesh
     int fcs[3], nbs[3];
     std::vector< geom::vec3_t< float > > points(shield_mesh.size() * 3);
     geom::vec3_t< float > shldtvect{};
@@ -308,7 +307,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         poffile.SHLD_Add_Vertex(points[i]);
 
     progress->incrementWithMessage("Writing Shield Collision Tree");
-    // --------------- generate shield collision tree ----------------
+    // generate shield collision tree
     if (poffile.SHLD_Count_Faces() > 0) {
         std::vector< polygon_t > shldmesh(poffile.SHLD_Count_Faces());
 
@@ -342,7 +341,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
             std::move(sldc)); // POFHandler will steal our copy of the buffer
     }
 
-    // --------- insignia ---------
+    // insignia
 
     geom::vec3_t< float > uv{}, vv{};
     float *u = (float *)&uv, *v = (float *)&vv;
@@ -369,7 +368,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- ai_paths ---------
+    // ai_paths
     for (i = 0; i < ai_paths.size(); i++) {
         // Update Progress
         sprintf(cstringtemp, "Writing Path %d", i);
@@ -382,7 +381,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- light arrays ---------
+    // light arrays
     glow_array_t *gla;
     for (i = 0; i < light_arrays.size(); i++) {
         // Update Progress
@@ -399,7 +398,7 @@ model_t::SaveToPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- HDR2 ---------
+    // HDR2
 
     // let's make new BBoxes based on the subobjects
     geom::vec3_t< float > minbox{}, maxbox{}, tmpmin{}, tmpmax{};
@@ -489,7 +488,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
     header.mass_center = pof::bsp::POFTranslate(poffile.HDR2_Get_MassCenter());
     poffile.HDR2_Get_MomentInertia(header.MOI);
 
-    // --------- convert cross sections ---------
+    // convert cross sections
     std::vector< pof::cross_section_t > sections;
     poffile.HDR2_Get_CrossSections(scratch, sections);
 
@@ -501,12 +500,12 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
             header.cross_sections[i].radius = sections[i].radius;
         }
     }
-    // --------- ACEN ---------
+    // ACEN
     // Update Progress
     progress->incrementWithMessage("Getting ACEN, TXTR, PINF, EYE");
     autocentering = pof::bsp::POFTranslate(poffile.ACEN_Get_acen());
 
-    // --------- TXTR ---------
+    // TXTR
     textures.resize(poffile.TXTR_Count_Textures());
     std::string tmp_test;
     for (i = 0; i < textures.size(); i++) {
@@ -514,7 +513,6 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         textures[i] = tmp_test;
     }
 
-    // --------- ---------------------- ---------
 
     model_info = poffile.PINF_Get();
 
@@ -526,7 +524,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // ---------  EYE ---------
+    // EYE
     eyes.resize(poffile.EYE_Count_Eyes());
 
     for (i = 0; i < eyes.size(); i++) {
@@ -536,7 +534,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         eyes[i].normal = pof::bsp::POFTranslate(eyes[i].normal);
     }
 
-    // --------- SPCL ---------
+    // SPCL
     special.resize(poffile.SPCL_Count());
 
     for (i = 0; i < special.size(); i++) {
@@ -548,7 +546,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         special[i].point = pof::bsp::POFTranslate(special[i].point);
     }
 
-    // --------- weapons (GPNT/MPNT) ---------
+    // weapons (GPNT/MPNT)
     weapons.resize(poffile.GPNT_SlotCount() + poffile.MPNT_SlotCount());
 
     for (i = 0; i < poffile.GPNT_SlotCount(); i++) {
@@ -585,7 +583,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- turrets TGUN/TMIS ---------
+    // turrets TGUN/TMIS
     turrets.resize(poffile.TGUN_Count_Banks() + poffile.TMIS_Count_Banks());
 
     for (i = 0; i < poffile.TGUN_Count_Banks(); i++) {
@@ -627,7 +625,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- docking ---------
+    // docking
     docking.resize(poffile.DOCK_Count_Docks());
 
     for (i = 0; i < poffile.DOCK_Count_Docks(); i++) {
@@ -654,7 +652,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- thrusters ---------
+    // thrusters
     thrusters.resize(poffile.FUEL_Count_Thrusters());
 
     for (i = 0; i < poffile.FUEL_Count_Thrusters(); i++) {
@@ -674,7 +672,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- shield_mesh ---------
+    // shield_mesh
     // Update Progress
     progress->incrementWithMessage("Getting Shields");
     shield_mesh.resize(poffile.SHLD_Count_Faces());
@@ -690,7 +688,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- insignia ---------
+    // insignia
     insignia.resize(poffile.INSG_Count_Insignia());
 
     geom::vec3_t< float > uv{}, vv{};
@@ -721,7 +719,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- ai_paths ---------
+    // ai_paths
     ai_paths.resize(poffile.PATH_Count_Paths());
     for (i = 0; i < poffile.PATH_Count_Paths(); i++) {
         // Update Progress
@@ -738,7 +736,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- light arrays ---------
+    // light arrays
     light_arrays.resize(poffile.GLOW_Count_LightGroups());
     glow_array_t *gla;
 
@@ -760,7 +758,7 @@ model_t::LoadFromPOF(std::string filename, AsyncProgress *progress)
         }
     }
 
-    // --------- Sub object Consversion ---------
+    // Sub object Consversion
     subobjects.resize(poffile.OBJ2_Count());
 
     if (can_bsp_cache)

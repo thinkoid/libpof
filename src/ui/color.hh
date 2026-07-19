@@ -1,6 +1,6 @@
 // -*- mode: c++; -*-
 #pragma once
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include <wx/colour.h>
 
 typedef unsigned char byte;

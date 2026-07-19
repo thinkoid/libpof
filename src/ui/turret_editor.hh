@@ -5,7 +5,7 @@
 #include "ui/model_editor_ctrl.hh"
 #include "ui/array_ctrl.hh"
 #include "ui/primitive_ctrl.hh"
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 
 //control for a single turret
 class turret_ctrl : public editor< pof::model::turret_t >

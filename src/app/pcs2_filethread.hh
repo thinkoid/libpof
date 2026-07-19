@@ -5,7 +5,7 @@
 #pragma once
 
 #include <wx/thread.h>
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include <wx/glcanvas.h>
 #include "app/async_progress.hh"
 

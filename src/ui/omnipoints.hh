@@ -5,7 +5,7 @@ position and optionaly radius and normal, and other flags (such as if
 it should be drawen as a path)*/
 
 #pragma once
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "ui/color.hh"
 
 #define OMNIPOINT_RAD (1 << 0) //use radius

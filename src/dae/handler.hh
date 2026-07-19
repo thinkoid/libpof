@@ -2,7 +2,7 @@
 #pragma once
 
 #include "dae/types.hh"
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "geometry/vec3d.hh"
 
 #include <pugixml.hpp>

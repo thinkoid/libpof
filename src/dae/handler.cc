@@ -1,6 +1,6 @@
 // -*- mode: c++; -*-
 #include "dae/handler.hh"
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "bsp/handler.hh"
 #include <cstdlib>
 #include <ctime>

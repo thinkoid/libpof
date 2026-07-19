@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
 #include "ui/ogl_vertex_buffers.hh"
-#include "model/pcs_file.hh"
-#include "model/pcs_file_types.hh"
+#include "model/file.hh"
+#include "model/types.hh"
 #include <GL/glu.h>
 
 //sets up all vertex buffers for this model

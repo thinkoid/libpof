@@ -20,7 +20,7 @@
 #include <wx/docview.h>
 
 #include "ui/pcs_pref.hh"
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "ui/tex_ctrl.hh"
 #include "ui/main_panel.hh"
 #include "ui/gl_pmf_canvas.hh"

@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format: COB Save/Load
 
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "cob/handler.hh"
 #include <algorithm>
 #include <cctype>
@@ -142,7 +142,7 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
     progress->setTarget(InputFile.Group_Count() * 4 + 8);
     progress->incrementProgress();
 
-    // ---------------- Shields ---------------
+    // Shields
 
     progress->setMessage("Processing Shields");
     progress->Notify();
@@ -207,7 +207,7 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
     }
     progress->incrementWithMessage("Processing Insignia");
 
-    // ------------ Insignia ------------
+    // Insignia
     int lodnum = 0, offset;
     insig_t insig;
 
@@ -312,7 +312,7 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
     progress->setTarget(InputFile.Group_Count() * 4 +
                         8); // realign this - some groups may have been removed
 
-    // -------------------- Objects ------------------
+    // Objects
 
     // check this again
     if (InputFile.Group_Count() < 1)
@@ -611,7 +611,7 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
     //-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
     // Unleash the hounds! i mean.. the autogen code :D
 
-    // ----------- Turret Gen code -----------
+    // Turret Gen code
 
     progress->incrementWithMessage("Processing Turrets");
     k = 0; // using J as our running turret count
@@ -724,7 +724,7 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
     }
     progress->incrementWithMessage("Processing Engines");
 
-    // ----------------------- Engine Points -----------------------
+    // Engine Points
     // ok time to do engine glow points
     k = 0;
     for (i = 0; i < (unsigned)InputFile.Light_Count(); i++)
@@ -776,7 +776,7 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
     }
 
     progress->incrementWithMessage("Processing Special");
-    // ------------- Special Points ----------------
+    // Special Points
     special_t temp_spec;
     for (i = 0; i < (unsigned)InputFile.Light_Count(); i++) {
         strtmp = InputFile.GetLight(i).name.name;
@@ -1102,7 +1102,7 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
     progress->setTarget(8 + this->subobjects.size());
     progress->incrementProgress();
 
-    // --------- setup data structs -----------
+    // setup data structs
     pof::cob::matrix_t def_matrix{};
     def_matrix.RowOne[0] = def_matrix.RowTwo[1] = def_matrix.RowThree[2] = 1.0f;
 
@@ -1112,7 +1112,7 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
     pof::cob::light_t lght_temp;
     pof::cob::material_t mat_temp;
 
-    // ---------------- Shields ---------------
+    // Shields
 
     progress->incrementWithMessage("Processing Shields");
 
@@ -1204,7 +1204,7 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
 
     progress->incrementWithMessage("Processing Insignia");
 
-    // ------------- insignia ---------------
+    // insignia
 
     for (i = 0; i < this->insignia.size(); i++) {
         outstring.clear();
@@ -1288,7 +1288,7 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
     }
 
     progress->incrementWithMessage("Processing Objects");
-    // ---------------------- Objects -----------------
+    // Objects
     object_grou_chunkids.resize(this->subobjects.size());
     object_pol_chunkids.resize(this->subobjects.size());
 
@@ -1420,7 +1420,7 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
     } // for (i = 0; i < this->subobjects.size(); i++)
 
     progress->incrementWithMessage("Processing Turrets");
-    // ----------- turret autogen data -----------------
+    // turret autogen data
     for (i = 0; i < this->turrets.size(); i++) {
         for (j = 0; j < this->turrets[i].fire_points.size(); j++) {
             sprintf(CStringTemp, "Turret%02d-Fp%02d", (i + 1), j);
@@ -1472,7 +1472,7 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
         }
     }
 
-    // ---------- do the actual save -----------
+    // do the actual save
     progress->incrementWithMessage("Saving to COB");
     std::ofstream out(filename.c_str(), std::ios::out | std::ios::binary);
 

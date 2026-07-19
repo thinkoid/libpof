@@ -4,7 +4,7 @@
 #include "ui/gl_extensions.hh"
 #include <GL/glu.h>
 #include "util/ascii_case.hh"
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "bsp/funcs.hh"
 #include <algorithm>
 #include <fstream>
@@ -426,7 +426,7 @@ model_t::LoadFromPMF(std::string filename, AsyncProgress *progress)
         return 1;
 
     progress->incrementWithMessage("Checking Filesig");
-    // -------- header --------
+    // header
     char sig[] = { 'P', 'M', 'F', '1' }, fs[4];
     int ver;
 
@@ -437,7 +437,7 @@ model_t::LoadFromPMF(std::string filename, AsyncProgress *progress)
 
         if (ver < PMF_MIN_VERSION ||
             ver > PMF_MAX_VERSION) return 3; // version failed
-    // --------  data  --------
+    // data
 
     progress->incrementWithMessage("Reading Header");
 
@@ -544,7 +544,7 @@ model_t::SaveToPMF(std::string filename, AsyncProgress *progress)
         return 1;
 
     progress->incrementWithMessage("Writing Filesig");
-    // -------- header --------
+    // header
     char sig[] = { 'P', 'M', 'F', '1' };
     int ver = PMF_VERSION;
 
@@ -552,7 +552,7 @@ model_t::SaveToPMF(std::string filename, AsyncProgress *progress)
     BFWrite(ver, int)
 
         progress->incrementWithMessage("Writing Header");
-    // --------  data  --------
+    // data
 
     BFWrite(header.max_radius_overridden ? header.max_radius_override
                                          : header.max_radius,
@@ -1369,7 +1369,7 @@ model_t::Calculate_Smoothing_Data(int &sobjs_comp)
         sobj = &this->subobjects[i];
         for (j = 0; j < sobj->polygons.size(); j++) // outer polygon
         {
-            // ---- first.. let's see if we're faceted.. if that's the case we don't have to compile the covertals lists -------
+            // first.. let's see if we're faceted.. if that's the case we don't have to compile the covertals lists
             tBool = true;
             for (k = 0; k < sobj->polygons[j].verts.size() && tBool == true;
                  k++) {
@@ -1383,7 +1383,7 @@ model_t::Calculate_Smoothing_Data(int &sobjs_comp)
                 continue;
             }
 
-            //  ---------- find all polygons that share our verts -------
+            // find all polygons that share our verts
             covertals.resize(sobj->polygons[j].verts.size());
             for (k = 0; k < sobj->polygons[j].verts.size(); k++) // outer vertex
             {
@@ -1437,7 +1437,7 @@ model_t::Calculate_Smoothing_Data(int &sobjs_comp)
             for (k = 0; k < sobj->polygons[j].verts.size(); k++)
                 sobj->polygons[j].verts[k].facet_angle = 32;
 
-            // ----- oh... crap... we're autofacet.... this is going to be UGLY --------
+            // oh... crap... we're autofacet.... this is going to be UGLY
             // infact.. we're NOT going to try this.. it would be ungodly bad and probably never find the right angle to match
             /*afKill = false;
 			for (k = 0; k < 360 && !afKill; k) // progressively increase the angle until we find it

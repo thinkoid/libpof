@@ -18,7 +18,7 @@
 #include "geometry/vec3d.hh"
 #include "pof/handler.hh"
 
-#include "model/pcs_file_types.hh"
+#include "model/types.hh"
 #include <string>
 #include <vector>
 #include "ui/tex_ctrl.hh"
@@ -86,15 +86,12 @@ class model_t
 {
 private:
     // Data saved to disk
-    // ---- -------------------- ----
-    // ----  Model Editing Data  ----
-    // ---- -------------------- ----
+    // Model Editing Data
 
     header_data header;
 
     geom::vec3_t< float > autocentering{}; //ACEN
 
-    // ---- -------------------- ----
     std::vector< std::string > textures; //TXTR
     std::vector< sobj_t > subobjects; // OBJ2
     std::vector< std::string > model_info; // PINF
@@ -108,9 +105,7 @@ private:
     std::vector< insig_t > insignia; // INSG
     std::vector< path_t > ai_paths; // PATH
     std::vector< glow_array_t > light_arrays; // GLOW
-    // ---- -------------------- ----
-    // ----       BSP Cache      ----
-    // ---- -------------------- ----
+    // BSP Cache
     // #Caveat: BSP Cache/can_cache saved to PMF files starting with PMF version 102
     std::vector< bsp_cache_t > bsp_cache;
     bool can_bsp_cache;
@@ -119,9 +114,7 @@ private:
 
     // Data NOT saved to disk
 
-    // ---- -------------------- ----
-    // ----    Rendering Data    ----
-    // ---- -------------------- ----
+    // Rendering Data
     int active_submodel;
     int active_texture;
     bool Wireframe;

@@ -5,8 +5,8 @@
 #include <set>
 #include "util/ascii_case.hh"
 
-#include "model/pcs_file.hh"
-#include "model/pcs_file_types.hh"
+#include "model/file.hh"
+#include "model/types.hh"
 #include "geometry/transform.hh"
 #include <cstdio>
 

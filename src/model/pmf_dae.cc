@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "dae/handler.hh"
 
 namespace pof::model {

@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
 #pragma once
 #include <wx/wx.h>
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "ui/primitive_ctrl.hh"
 #include "ui/omnipoints.hh"
 #include "app/op_stack.hh"

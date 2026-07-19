@@ -2,7 +2,7 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 #include "util/file_list.hh"
 #include <ostream>
 #include "app/async_progress.hh"

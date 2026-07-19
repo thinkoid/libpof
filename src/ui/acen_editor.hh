@@ -4,7 +4,7 @@
 #include "ui/model_editor_ctrl.hh"
 #include "ui/array_ctrl.hh"
 #include "ui/primitive_ctrl.hh"
-#include "model/pcs_file.hh"
+#include "model/file.hh"
 
 class ACEN_ctrl : public editor_ctrl< geom::vec3_t< float > >
 {

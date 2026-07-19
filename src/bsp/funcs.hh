@@ -4,8 +4,8 @@
 // POF BSP tree construction, packing, and rendering.
 
 #include "bsp/types.hh"
-#include "model/pcs_file.hh"
-#include "model/pcs_file_types.hh"
+#include "model/file.hh"
+#include "model/types.hh"
 #include "pof/handler.hh"
 
 #include <memory>
