@@ -1,20 +1,30 @@
 // -*- mode: c++; -*-
-#include <memory>
-#include "geometry/transform.hh"
-#include <pugixml.hpp>
-
 #pragma once
 
-class DAEVectorInput
+#include "geometry/transform.hh"
+
+#include <pugixml.hpp>
+
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+// Defined in model/pcs_file_types.hh; only pointers are needed here.
+struct pcs_sobj;
+
+namespace pof::dae {
+
+class vector_input_t
 {
 public:
-    DAEVectorInput() { valid = false; }
-    DAEVectorInput(const DAEVectorInput &) = delete;
-    DAEVectorInput &operator=(const DAEVectorInput &) = delete;
-    DAEVectorInput(DAEVectorInput &&other);
-    DAEVectorInput &operator=(DAEVectorInput &&other);
+    vector_input_t() { valid = false; }
+    vector_input_t(const vector_input_t &) = delete;
+    vector_input_t &operator=(const vector_input_t &) = delete;
+    vector_input_t(vector_input_t &&other);
+    vector_input_t &operator=(vector_input_t &&other);
 
-    DAEVectorInput(pugi::xml_node element);
+    vector_input_t(pugi::xml_node element);
     bool is_valid() const;
     geom::vec3_t< float > operator[](size_t index) const;
 
@@ -24,16 +34,16 @@ private:
     bool valid;
 };
 
-class DAEUvInput
+class uv_input_t
 {
 public:
-    DAEUvInput() { valid = false; }
-    DAEUvInput(const DAEUvInput &) = delete;
-    DAEUvInput &operator=(const DAEUvInput &) = delete;
-    DAEUvInput(DAEUvInput &&other);
-    DAEUvInput &operator=(DAEUvInput &&other);
+    uv_input_t() { valid = false; }
+    uv_input_t(const uv_input_t &) = delete;
+    uv_input_t &operator=(const uv_input_t &) = delete;
+    uv_input_t(uv_input_t &&other);
+    uv_input_t &operator=(uv_input_t &&other);
 
-    DAEUvInput(pugi::xml_node element);
+    uv_input_t(pugi::xml_node element);
     bool is_valid() const;
     std::pair< float, float > operator[](size_t index) const;
 
@@ -43,11 +53,11 @@ private:
     bool valid;
 };
 
-class DAEInputs
+class inputs_t
 {
 public:
-    DAEInputs(pugi::xml_node &element);
-    virtual ~DAEInputs() { }
+    inputs_t(pugi::xml_node &element);
+    virtual ~inputs_t() { }
 
     geom::vec3_t< float > position(size_t index) const;
     geom::vec3_t< float > normal(size_t index) const;
@@ -58,9 +68,9 @@ private:
     int pos_offset;
     int norm_offset;
     int uv_offset;
-    DAEVectorInput pos;
-    DAEVectorInput norm;
-    DAEUvInput uvs;
+    vector_input_t pos;
+    vector_input_t norm;
+    uv_input_t uvs;
     std::vector< int > refs;
 };
 
@@ -95,3 +105,5 @@ void filter_string(std::string &base, const std::string &property);
 void trim_extra_spaces(std::string &s);
 std::string get_name(const pugi::xml_node &element);
 
+
+} // namespace pof::dae

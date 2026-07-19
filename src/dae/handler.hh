@@ -1,14 +1,17 @@
 // -*- mode: c++; -*-
+#pragma once
+
+#include "dae/types.hh"
+#include "model/pcs_file.hh"
+#include "geometry/vec3d.hh"
+
 #include <pugixml.hpp>
 
 #include <map>
-#include "model/pcs_file.hh"
-#include "geometry/vec3d.hh"
-#include "dae/dae_types.hh"
 
-#pragma once
+namespace pof::dae {
 
-class DAEHandler
+class handler_t
 {
 private:
     pugi::xml_document root;
@@ -83,7 +86,7 @@ private:
                  geom::transform_t old = geom::identity_mat3< float >());
 
 public:
-    DAEHandler(std::string filename_in, PCS_Model *model_in,
+    handler_t(std::string filename_in, PCS_Model *model_in,
                AsyncProgress *progress_in, bool mirror_x_axis, bool mirror_y_axis,
                bool mirror_z_axis);
     void
@@ -91,7 +94,7 @@ public:
                    geom::transform_t rotation = geom::identity_mat3< float >());
     void process_dock_helpers(pugi::xml_node &element, pcs_dock_point *dockpoint);
 
-    virtual ~DAEHandler() { }
+    virtual ~handler_t() { }
 
     int populate(void);
 
@@ -100,7 +103,7 @@ public:
     float radius;
 };
 
-class DAESaver
+class saver_t
 {
 private:
     pugi::xml_document doc;
@@ -166,10 +169,12 @@ private:
                                          float external_scale = 1.0f);
 
 public:
-    DAESaver(std::string name, PCS_Model *model_in, int helpers_in,
+    saver_t(std::string name, PCS_Model *model_in, int helpers_in,
              int props_as_helpers_in, AsyncProgress *progress_in);
     int save(void);
 
-    ~DAESaver() { }
+    ~saver_t() { }
 };
 
+
+} // namespace pof::dae
