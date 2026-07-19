@@ -63,7 +63,7 @@ pof_lib = static_library(
 qt6 = import('qt6')
 qt6_dep = dependency(
     'qt6',
-    modules: ['Core', 'Gui', 'Qml', 'Quick', 'Quick3D'],
+    modules: ['Core', 'Gui', 'Qml', 'Quick', 'QuickControls2', 'Quick3D'],
 )
 
 viewer_gen = qt6.preprocess(

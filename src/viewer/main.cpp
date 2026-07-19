@@ -4,6 +4,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickStyle>
 #include <QUrl>
 
 int
@@ -11,6 +12,9 @@ main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("pofview"));
+
+    // Material controls; theme/accent/sizing are set in Main.qml.
+    QQuickStyle::setStyle(QStringLiteral("Material"));
 
     pof::viewer::document_t doc;
 

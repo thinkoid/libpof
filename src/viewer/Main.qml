@@ -12,25 +12,42 @@ ApplicationWindow {
     height: 760
     title: "pofview — " + doc.status
 
+    // Comfortable control sizing on HiDPI displays; children inherit this.
+    // Material style + Dark theme/accent come from qtquickcontrols2.conf.
+    font.pointSize: 14
+
     // "surface" | "wireframe" (| "textured" -- not yet)
     property string renderMode: "surface"
+
+    Shortcut {
+        sequence: "Escape"
+        onActivated: Qt.quit()
+    }
+
+    // Toolbar buttons, sized up for HiDPI.
+    component PadButton: Button {
+        leftPadding: 24
+        rightPadding: 24
+        topPadding: 12
+        bottomPadding: 12
+    }
 
     header: ToolBar {
         RowLayout {
             anchors.fill: parent
-            spacing: 6
-            Button {
+            spacing: 10
+            PadButton {
                 text: "Open…"
                 onClicked: openDialog.open()
             }
             ToolSeparator {}
-            Button {
+            PadButton {
                 text: "Surface"
                 checkable: true
                 checked: win.renderMode === "surface"
                 onClicked: win.renderMode = "surface"
             }
-            Button {
+            PadButton {
                 text: "Wireframe"
                 checkable: true
                 checked: win.renderMode === "wireframe"
