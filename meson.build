@@ -48,7 +48,7 @@ pcs2_sources = files(
     'src/model/pcs_pmf_dae.cc',
     'src/model/pcs_pmf_pof.cc',
     'src/model/versions.cc',
-    'src/pof/pof_handler.cc',
+    'src/pof/handler.cc',
     'src/ui/color_options_dlg.cc',
     'src/ui/combo.cc',
     'src/ui/editor.cc',

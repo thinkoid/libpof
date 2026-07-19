@@ -1,40 +1,40 @@
 // -*- mode: c++; -*-
-// Comment: The POF File handler header
-
-#include <iostream>
-
-#include <fstream>
-#include "pof/pof_types.hh"
-#include <string>
-
 #pragma once
 
+// The POF file handler: the working representation of a Parallax Object File,
+// with per-chunk accessors for editing it.
 
-// Time to start writing the work horse of POF editing
+#include "pof/types.hh"
 
-class POF
+#include <fstream>
+#include <string>
+#include <vector>
+
+namespace pof {
+
+class handler_t
 {
 private:
-    TXTR textures;
-    HDR2 header;
+    texture_chunk_t textures;
+    header_chunk_t header;
 
-    std::vector< OBJ2 > objects;
+    std::vector< object_chunk_t > objects;
 
-    SPCL specials;
-    GPNT_MPNT gunpoints;
-    GPNT_MPNT missilepoints;
-    TGUN_TMIS turretguns;
-    TGUN_TMIS turretmissiles;
-    DOCK docking;
-    FUEL thrusters;
-    SHLD shields;
-    EYE eyes;
-    ACEN autocentering;
-    INSG insignia;
-    PATH paths;
-    GLOW hull_lights; // FS2_OPEN Chunk
-    SLDC shield_collision;
-    PINF pofinfo;
+    special_chunk_t specials;
+    firepoint_chunk_t gunpoints;
+    firepoint_chunk_t missilepoints;
+    turret_chunk_t turretguns;
+    turret_chunk_t turretmissiles;
+    dock_chunk_t docking;
+    thruster_chunk_t thrusters;
+    shield_chunk_t shields;
+    eye_chunk_t eyes;
+    autocenter_chunk_t autocentering;
+    insignia_chunk_t insignia;
+    path_chunk_t paths;
+    glow_chunk_t hull_lights; // FS2_OPEN Chunk
+    shield_collision_chunk_t shield_collision;
+    info_chunk_t pofinfo;
 
     // these are for loading up chunk data from files
     // 0 = gun, 1 = missile;
@@ -100,8 +100,8 @@ private:
 
     void ClearAllData();
 
-    GPNT_MPNT *PNT_Alias(int mode); //hehe
-    TGUN_TMIS *T_Alias(int mode); //hehe
+    firepoint_chunk_t *PNT_Alias(int mode); //hehe
+    turret_chunk_t *T_Alias(int mode); //hehe
 
 public:
     int version; //2116 or 2117 pof version only
@@ -124,21 +124,21 @@ public:
     void StatsToFile(std::ofstream &outfile);
 
     // Constructor(s) and Destructor
-    POF(std::ifstream &infile) // binary mode
+    handler_t(std::ifstream &infile) // binary mode
     {
         version = 2117;
         ClearAllData();
         LoadPOF(infile);
     }
 
-    POF()
+    handler_t()
     {
         ClearAllData();
         version = 2117;
     }
     //POF(COB cob); These two are for later use - reference to a Caligari Object File Handler
     //POF(3DS 3ds); Reference to a 3D Studio Max file handler
-    virtual ~POF() // i almost forgot to do this;
+    virtual ~handler_t() // i almost forgot to do this;
     { }
 
     // Shield collision tree
@@ -195,8 +195,8 @@ public:
     }
 
     void HDR2_Set_MomentInertia(float inertia[3][3]);
-    void HDR2_Set_CrossSections(int num, std::vector< cross_section > sections);
-    void HDR2_Set_Lights(int num, const std::vector< muzzle_light > &li);
+    void HDR2_Set_CrossSections(int num, std::vector< cross_section_t > sections);
+    void HDR2_Set_Lights(int num, const std::vector< muzzle_light_t > &li);
 
     float HDR2_Get_MaxRadius() { return header.max_radius; }
 
@@ -216,11 +216,11 @@ public:
     geom::vec3_t< float > HDR2_Get_MassCenter() { return header.mass_center; }
 
     void HDR2_Get_MomentInertia(float inertia[3][3]);
-    void HDR2_Get_CrossSections(int &num, std::vector< cross_section > &sections);
-    void HDR2_Get_Lights(int &num, std::vector< muzzle_light > &li);
+    void HDR2_Get_CrossSections(int &num, std::vector< cross_section_t > &sections);
+    void HDR2_Get_Lights(int &num, std::vector< muzzle_light_t > &li);
 
     // Object [OBJ2] Stuff
-    int OBJ2_Add(OBJ2 &obj);
+    int OBJ2_Add(object_chunk_t &obj);
     int OBJ2_Add_SOBJ();
     bool OBJ2_Del_SOBJ(int SOBJNum);
 
@@ -544,7 +544,7 @@ public:
     bool INSG_Add_Insig_Face(int insig, const int vert_indecies[3],
                              const geom::vec3_t< float > u_tex_coord,
                              const geom::vec3_t< float > v_tex_coord);
-    bool INSG_Add_Insig_Face(int insig, insg_face &InsgFace);
+    bool INSG_Add_Insig_Face(int insig, insignia_face_t &InsgFace);
 
     unsigned int INSG_Count_Insignia();
     unsigned int INSG_Count_Vertecies(int insig);
@@ -599,9 +599,5 @@ public:
     std::vector< std::string > PINF_Get() const;
 };
 
-//std::string APStoString(std::string aps);
-//std::string StringToAPS(std::string &str);
-
-#define APStoString(x) x
-#define StringToAPS(x) x
+} // namespace pof
 

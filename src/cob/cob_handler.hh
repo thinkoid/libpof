@@ -6,7 +6,7 @@
 
 #include <memory.h>
 #include "cob/cob_types.hh"
-#include "pof/pof_handler.hh"
+#include "pof/handler.hh"
 #include "bsp/bsp_handler.hh"
 #include <cstring>
 #include <string_view>
@@ -119,11 +119,11 @@ public:
 
     // conversion functions
 
-    int AddShields(POF &PCinst, int index, float scaler,
+    int AddShields(pof::handler_t &PCinst, int index, float scaler,
                    geom::vec3_t< float > &MaxBound,
                    geom::vec3_t< float > &MinBound);
-    int AddInsignia(POF &PCinst, int index, float scaler);
-    //int  ConvertToPOF					(POF &PCinst, float scaler = 20);
+    int AddInsignia(pof::handler_t &PCinst, int index, float scaler);
+    //int  ConvertToPOF					(pof::handler_t &PCinst, float scaler = 20);
     // user should only call the above
     int FindParentGrou(int ParentID);
     void CreatePointsList(int ChunkID,
@@ -132,7 +132,7 @@ public:
     int FindMatchingMatl(int ParentID, int MatNum);
     int AddChildPolys(int CurGrou,
                       std::vector< geom::vec3_t< float > > &PolyVertecies,
-                      Norm_Struct &normals, char *norm_counts, POF &PCinst,
+                      Norm_Struct &normals, char *norm_counts, pof::handler_t &PCinst,
                       std::vector< BSP_FlatPoly > &FlatPolys,
                       std::vector< BSP_TmapPoly > &TexturePolys, float scaler);
 };

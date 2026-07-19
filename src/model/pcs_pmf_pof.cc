@@ -5,7 +5,7 @@
 #include <cfloat>
 #include <algorithm>
 #include "model/pcs_file.hh"
-#include "pof/pof_handler.hh"
+#include "pof/handler.hh"
 #include "bsp/bsp_handler.hh"
 #include "bsp/pcs_pof_bspfuncs.hh"
 
@@ -22,7 +22,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     PCS_Model::BSP_NODE_POLYS = 1;
     PCS_Model::BSP_TREE_TIME = 0;
     PCS_Model::BSP_COMPILE_ERROR = false;
-    POF poffile;
+    pof::handler_t poffile;
     unsigned int i, j, k, l;
     progress->setTarget(6 + light_arrays.size() + ai_paths.size() +
                         insignia.size() + shield_mesh.size() + thrusters.size() +
@@ -35,7 +35,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
     progress->incrementWithMessage("Writing Header Pt1");
 
     // --------- convert cross sections ---------
-    std::vector< cross_section > sections;
+    std::vector< pof::cross_section_t > sections;
     sections.resize(header.cross_sections.size());
 
     for (i = 0; i < header.cross_sections.size(); i++) {
@@ -73,7 +73,7 @@ PCS_Model::SaveToPOF(std::string filename, AsyncProgress *progress)
         progress->incrementWithMessage(cstringtemp);
 
         //memset((char *)&obj, 0, sizeof(OBJ2)); this is NO LONGER ALLOWED - obj2 now contains an class w/ vtable
-        auto obj = std::make_unique< OBJ2 >();
+        auto obj = std::make_unique< pof::object_chunk_t >();
         obj->submodel_number = i;
         if (!PMFObj_to_POFObj2(i, *obj, bsp_compiled, header.max_radius)) {
             return 2; // error occured in bsp splitting!
@@ -456,7 +456,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     if (!infile)
         return 1;
 
-    POF poffile(infile);
+    pof::handler_t poffile(infile);
     progress->setTarget(4 + poffile.SPCL_Count() + poffile.GPNT_SlotCount() +
                         poffile.MPNT_SlotCount() + poffile.TGUN_Count_Banks() +
                         poffile.TMIS_Count_Banks() + poffile.DOCK_Count_Docks() +
@@ -486,7 +486,7 @@ PCS_Model::LoadFromPOF(std::string filename, AsyncProgress *progress)
     poffile.HDR2_Get_MomentInertia(header.MOI);
 
     // --------- convert cross sections ---------
-    std::vector< cross_section > sections;
+    std::vector< pof::cross_section_t > sections;
     poffile.HDR2_Get_CrossSections(scratch, sections);
 
     if (scratch != -1) {
@@ -882,7 +882,7 @@ Neighbor(pcs_shield_triangle &face1, pcs_shield_triangle &face2)
 //+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 bool
-PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
+PCS_Model::PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_compiled,
                              float &model_radius)
 {
     pcs_sobj &src = subobjects[src_num];
@@ -890,8 +890,8 @@ PCS_Model::PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
     dst.submodel_parent = src.parent_sobj;
     dst.offset = POFTranslate(src.offset);
     dst.geometric_center = POFTranslate(src.geometric_center);
-    dst.submodel_name = APStoString(src.name);
-    dst.properties = APStoString(src.properties);
+    dst.submodel_name = src.name;
+    dst.properties = src.properties;
 
     switch (src.movement_type) {
     case ROTATE:

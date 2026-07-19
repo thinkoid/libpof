@@ -264,8 +264,8 @@ PackTreeInSLDC(bsp_tree_node *root, int offset, char *buffer, int bufsz)
         return 0;
 
     int size = 0, szt;
-    SLDC_node_head head;
-    SLDC_node_split split;
+    pof::shield_collision_node_head_t head;
+    pof::shield_collision_node_split_t split;
     switch (root->Type) {
     case POLY:
         head.size = 33 + root->poly_num.size() * sizeof(int);

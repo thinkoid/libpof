@@ -6,7 +6,7 @@
 
 #include "model/pcs_file.hh"
 #include "model/pcs_file_types.hh"
-#include "pof/pof_handler.hh"
+#include "pof/handler.hh"
 #include "bsp/bsp_types.hh"
 
 geom::vec3_t< float > POFTranslate(geom::vec3_t< float > v);

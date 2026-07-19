@@ -16,7 +16,7 @@
 #include <wx/longlong.h>
 
 #include "geometry/vec3d.hh"
-#include "pof/pof_handler.hh"
+#include "pof/handler.hh"
 
 #include "model/pcs_file_types.hh"
 #include <string>
@@ -132,7 +132,7 @@ private:
     void RenderGeometry_vertex_buffers(int sobj, TextureControl &tc);
     int FindTexture(std::string name);
 
-    bool PMFObj_to_POFObj2(int src_num, OBJ2 &dst, bool &bsp_compiled,
+    bool PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_compiled,
                            float &model_radius);
 
     inline void POFTranslateBoundingBoxes(geom::vec3_t< float > &min,
