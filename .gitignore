@@ -4,3 +4,6 @@ build/
 
 # CLion configuration directory
 .idea
+
+# Editor markdown preview output
+.markdown-preview.html
