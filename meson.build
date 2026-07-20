@@ -1,8 +1,8 @@
 # -*- mode: meson; -*-
 project(
-    'pcs2',
+    'pofview',
     ['c', 'cpp'],
-    version: '2.1',
+    version: '0.1.0',
     meson_version: '>=1.1.0',
     default_options: [
         'cpp_std=c++23',
@@ -14,7 +14,7 @@ cpp = meson.get_compiler('cpp')
 boost_dep = dependency('boost')
 
 if host_machine.system() != 'linux'
-    error('PCS2 supports Linux only')
+    error('pofview supports Linux only')
 endif
 
 cpp_args = cpp.get_supported_arguments(
