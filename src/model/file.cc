@@ -410,16 +410,14 @@ File Version History
 103: Save correct BSP cache
 */
 int
-model_t::LoadFromPMF(std::string filename, AsyncProgress *progress)
+model_t::LoadFromPMF(std::string filename)
 //PMF = PCS Model File
 {
     this->Reset();
-    progress->setTarget(17);
     std::ifstream in(filename.c_str(), std::ios::in | std::ios::binary);
     if (!in)
         return 1;
 
-    progress->incrementWithMessage("Checking Filesig");
     // header
     char sig[] = { 'P', 'M', 'F', '1' }, fs[4];
     int ver;
@@ -433,7 +431,6 @@ model_t::LoadFromPMF(std::string filename, AsyncProgress *progress)
             ver > PMF_MAX_VERSION) return 3; // version failed
     // data
 
-    progress->incrementWithMessage("Reading Header");
 
     BFRead(header.max_radius, float)
         BFRead(header.min_bounding, geom::vec3_t< float >)
@@ -448,52 +445,38 @@ model_t::LoadFromPMF(std::string filename, AsyncProgress *progress)
     BFReadVector(header.cross_sections)
         BFRead(autocentering, geom::vec3_t< float >)
 
-            progress->incrementWithMessage("Reading Textures");
 
     unsigned int i;
     BFRead(i, int) textures.resize(i);
     for (i = 0; i < textures.size(); i++)
         BFReadString(textures[i])
 
-            progress->incrementWithMessage("Reading Subobjects");
     BFReadAdvVector(subobjects)
 
-        progress->incrementWithMessage("Reading Info Strings");
     BFRead(i, int) model_info.resize(i);
     for (i = 0; i < model_info.size(); i++)
         BFReadString(model_info[i])
 
-            progress->incrementWithMessage("Reading Eyes");
     BFReadVector(eyes)
 
-        progress->incrementWithMessage("Reading Specials");
     BFReadAdvVector(special)
 
-        progress->incrementWithMessage("Reading Weapons");
     BFReadAdvVector(weapons)
 
-        progress->incrementWithMessage("Reading Turrets");
     BFReadAdvVector(turrets)
 
-        progress->incrementWithMessage("Reading Docking");
     BFReadAdvVector(docking)
 
-        progress->incrementWithMessage("Reading Thrusters");
     BFReadAdvVector(thrusters)
 
-        progress->incrementWithMessage("Reading Shields");
     BFReadVector(shield_mesh)
 
-        progress->incrementWithMessage("Reading Insignia");
     BFReadAdvVector(insignia)
 
-        progress->incrementWithMessage("Reading Paths");
     BFReadAdvVector(ai_paths)
 
-        progress->incrementWithMessage("Reading Glows");
     BFReadAdvVector(light_arrays)
 
-        progress->incrementWithMessage("Reading BSP Cache");
     if (ver >= 102) {
         BFReadAdvVector(bsp_cache) BFRead(can_bsp_cache, bool) if (ver == 102)
         {
@@ -520,7 +503,6 @@ model_t::LoadFromPMF(std::string filename, AsyncProgress *progress)
             sobj.bounding_box_max_point != sobj.bounding_box_max_point_override;
     }
 
-    progress->incrementProgress();
 
     return 0;
 }
@@ -528,16 +510,14 @@ model_t::LoadFromPMF(std::string filename, AsyncProgress *progress)
 // PCS Model File (PMF) Saver
 
 int
-model_t::SaveToPMF(std::string filename, AsyncProgress *progress)
+model_t::SaveToPMF(std::string filename)
 // PMF = PCS Model File
 {
-    progress->setTarget(17);
 
     std::ofstream out(filename.c_str(), std::ios::out | std::ios::binary);
     if (!out)
         return 1;
 
-    progress->incrementWithMessage("Writing Filesig");
     // header
     char sig[] = { 'P', 'M', 'F', '1' };
     int ver = PMF_VERSION;
@@ -545,7 +525,6 @@ model_t::SaveToPMF(std::string filename, AsyncProgress *progress)
     out.write(sig, 4);
     BFWrite(ver, int)
 
-        progress->incrementWithMessage("Writing Header");
     // data
 
     BFWrite(header.max_radius_overridden ? header.max_radius_override
@@ -564,55 +543,40 @@ model_t::SaveToPMF(std::string filename, AsyncProgress *progress)
     BFWriteVector(header.cross_sections)
         BFWrite(autocentering, geom::vec3_t< float >)
 
-            progress->incrementWithMessage("Writing Textures");
     unsigned int i = textures.size();
     BFWrite(i, int) for (i = 0; i < textures.size(); i++)
         BFWriteString(textures[i])
 
-            progress->incrementWithMessage("Writing Subobjects");
     BFWriteAdvVector(subobjects)
 
-        progress->incrementWithMessage("Writing Info Strings");
     i = model_info.size();
     BFWrite(i, int) for (i = 0; i < model_info.size(); i++)
         BFWriteString(model_info[i])
 
-            progress->incrementWithMessage("Writing Eyes");
     BFWriteVector(eyes)
 
-        progress->incrementWithMessage("Writing Special");
     BFWriteAdvVector(special)
 
-        progress->incrementWithMessage("Writing Weapons");
     BFWriteAdvVector(weapons)
 
-        progress->incrementWithMessage("Writing Turrets");
     BFWriteAdvVector(turrets)
 
-        progress->incrementWithMessage("Writing Docking");
     BFWriteAdvVector(docking)
 
-        progress->incrementWithMessage("Writing Thrusters");
     BFWriteAdvVector(thrusters)
 
-        progress->incrementWithMessage("Writing Shields");
     BFWriteVector(shield_mesh)
 
-        progress->incrementWithMessage("Writing Insignia");
     BFWriteAdvVector(insignia)
 
-        progress->incrementWithMessage("Writing Paths");
     BFWriteAdvVector(ai_paths)
 
-        progress->incrementWithMessage("Writing Glows");
     BFWriteAdvVector(light_arrays)
 
-        progress->incrementWithMessage("Writing BSP Cache");
     BFWriteAdvVector(bsp_cache) BFWrite(can_bsp_cache, bool)
 
         BFWrite(has_fullsmoothing_data, bool)
 
-            progress->incrementProgress();
     return 0;
 }
 

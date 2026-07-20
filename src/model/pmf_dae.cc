@@ -5,19 +5,18 @@
 namespace pof::model {
 
 int
-model_t::LoadFromDAE(std::string filename, AsyncProgress *progress,
-                       bool mirror_x, bool mirror_y, bool mirror_z)
+model_t::LoadFromDAE(std::string filename, bool mirror_x, bool mirror_y,
+                       bool mirror_z)
 {
-    pof::dae::handler_t dae_handler(filename, this, progress, mirror_x, mirror_y,
+    pof::dae::handler_t dae_handler(filename, this, mirror_x, mirror_y,
                            mirror_z);
     return dae_handler.populate();
 }
 
 int
-model_t::SaveToDAE(std::string filename, AsyncProgress *progress, int helpers,
-                     int props_as_helpers)
+model_t::SaveToDAE(std::string filename, int helpers, int props_as_helpers)
 {
-    pof::dae::saver_t dae_handler(filename, this, helpers, props_as_helpers, progress);
+    pof::dae::saver_t dae_handler(filename, this, helpers, props_as_helpers);
     return dae_handler.save();
 }
 } // namespace pof::model

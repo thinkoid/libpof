@@ -3,7 +3,6 @@
 
 #include <viewer/pof_geometry.hh>
 
-#include <model/async_progress.hh>
 #include <model/file.hh>
 
 #include <QDir>
@@ -79,13 +78,12 @@ document_t::load(const QUrl &url)
     const QFileInfo info(path);
     const QString name = info.fileName();
 
-    AsyncProgress progress; // no-op sink; the viewer has no progress bar
     m_model->Reset();
 
     const std::string p = path.toStdString();
     const int rc = path.endsWith(QStringLiteral(".pmf"), Qt::CaseInsensitive)
-        ? m_model->LoadFromPMF(p, &progress)
-        : m_model->LoadFromPOF(p, &progress);
+        ? m_model->LoadFromPMF(p)
+        : m_model->LoadFromPOF(p);
 
     clear_groups();
 

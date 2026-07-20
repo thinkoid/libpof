@@ -140,8 +140,7 @@ find_helper(pugi::xml_node parent)
 }
 
 handler_t::handler_t(string filename_in, pof::model::model_t *model_in,
-                       AsyncProgress *progress_in, bool mirror_x_axis,
-                       bool mirror_y_axis, bool mirror_z_axis)
+                       bool mirror_x_axis, bool mirror_y_axis, bool mirror_z_axis)
     : filename(filename_in)
     , model(model_in)
 {
@@ -170,15 +169,11 @@ handler_t::handler_t(string filename_in, pof::model::model_t *model_in,
     mirror_y = mirror_y_axis;
     mirror_z = mirror_z_axis;
 
-    this->progress = progress_in;
 }
 
 int
 handler_t::populate(void)
 {
-    progress->setTarget(200);
-    progress->setMessage("Opening and Reading DAE");
-    progress->Notify();
     num_textures = 0;
 
     pugi::xml_node scene =
@@ -190,7 +185,6 @@ handler_t::populate(void)
     model->SetMass(-1);
     for (auto helper : scene.children("node")) {
         name = get_name(helper);
-        progress->incrementWithMessage("Processing " + name);
         if (ascii_istarts_with(name, "subsystem")) {
             subsystem_handler(helper, true);
         }
@@ -278,26 +272,20 @@ handler_t::populate(void)
         model->AddDebris(model->GetSOBJCount());
         process_subobj(debris_pair.second, -1);
     }
-    progress->setTarget(203 + missiles.size() + 3);
-    progress->SetProgress(203);
 
     model->set_eyes(eyes);
     int num_guns = guns.size();
     guns.resize(guns.size() + missiles.size());
     for (unsigned int i = 0; i < missiles.size(); i++) {
-        progress->incrementWithMessage("Finalising gun " + std::to_string(i));
         guns[i + num_guns] = missiles[i];
     }
     model->set_weapons(guns);
     // Don't put this before subobject handling...
-    progress->incrementWithMessage("Setting radius");
     model->SetMaxRadius(radius);
-    progress->incrementWithMessage("Setting bounding box");
     model->SetMinBounding(min_bounding_box);
     model->SetMaxBounding(max_bounding_box);
 
     // Perpetuating a shonky way of calculating mass...
-    progress->incrementWithMessage("Setting mass");
     if (model->GetMass() == -1) {
         model->SetMass((model->GetMaxBounding()[0] - model->GetMinBounding()[0]) *
                        (model->GetMaxBounding()[1] - model->GetMinBounding()[1]) *
@@ -319,7 +307,6 @@ handler_t::process_subobj(const pugi::xml_node &element, int parent,
         wxMessageBox(wxString(error.str().c_str(), wxConvUTF8));
         return;
     }
-    progress->incrementWithMessage("Processing " + get_name(element));
 
     std::vector< pugi::xml_node > instance_materials = find_nodes(
         geom, "instance_material");
@@ -1545,7 +1532,7 @@ handler_t::process_eyepoint(pugi::xml_node &helper, geom::transform_t transform,
 }
 
 saver_t::saver_t(string name, pof::model::model_t *model_in, int helpers_in,
-                   int props_as_helpers_in, AsyncProgress *progress_in)
+                   int props_as_helpers_in)
 {
     this->model = model_in;
     this->filename = name;
@@ -1556,56 +1543,36 @@ saver_t::saver_t(string name, pof::model::model_t *model_in, int helpers_in,
     }
     this->export_helpers = helpers_in;
     this->props_as_helpers = props_as_helpers_in;
-    this->progress = progress_in;
 }
 
 int
 saver_t::save(void)
 {
     if (export_helpers) {
-        progress->setTarget(subobjs.size() + 18);
     }
     else {
-        progress->setTarget(subobjs.size() + 4);
     }
 
-    progress->incrementWithMessage("Adding header");
     add_header();
-    progress->incrementWithMessage("Adding textures");
     add_textures();
-    progress->incrementWithMessage("Adding geometry");
     add_geom();
     if (export_helpers) {
-        progress->incrementWithMessage("Adding specials");
         add_subsystems();
-        progress->incrementWithMessage("Adding turrets");
         add_turret_fps();
-        progress->incrementWithMessage("Adding dockpoints");
         add_docks();
-        progress->incrementWithMessage("Adding thrusters");
         add_thrusters();
-        progress->incrementWithMessage("Adding gunpoints");
         add_guns();
-        progress->incrementWithMessage("Adding eyepoints");
         add_eyes();
-        progress->incrementWithMessage("Adding shield");
         add_shield();
-        progress->incrementWithMessage("Adding paths");
         add_paths();
-        progress->incrementWithMessage("Adding glowpoints");
         add_glows();
-        progress->incrementWithMessage("Adding insignia");
         add_insignia();
         for (int i = 0; i < model->GetSOBJCount(); i++) {
             add_sobj_helpers(i);
         }
-        progress->incrementWithMessage("Adding mass");
         add_mass();
-        progress->incrementWithMessage("Adding moment of inertia");
         add_moment_of_inertia();
-        progress->incrementWithMessage("Adding center of mass");
         add_center_of_mass();
-        progress->incrementWithMessage("Adding autocentering");
         add_autocentering();
     }
 
@@ -1619,7 +1586,6 @@ saver_t::save(void)
         "instance_visual_scene");
     scene_xml.append_attribute("url") = "#Scene";
 
-    progress->incrementWithMessage("Saving DAE");
     doc.save_file(filename.c_str());
     return 0;
 }
@@ -1752,14 +1718,12 @@ saver_t::get_subobj(int idx, string *name)
     pugi::xml_node translate = subobj.prepend_child("translate");
     translate.text().set(write_vector3d(sobj.offset).c_str());
     if (name) {
-        progress->incrementWithMessage("Adding " + *name);
         subobj.append_attribute("id") = name->c_str();
         subobj.append_attribute("name") = name->c_str();
     }
     else {
         subobj.append_attribute("id") = sobj.name.c_str();
         subobj.append_attribute("name") = sobj.name.c_str();
-        progress->incrementWithMessage("Adding " + sobj.name);
     }
 
     // split up polies by texture...

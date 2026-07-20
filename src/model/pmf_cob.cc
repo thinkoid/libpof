@@ -119,33 +119,24 @@ FindContainingPolygons(sobj_t &obj, geom::vec3_t< float > &point, int exclude)
 // -5 Geometry group contains no geometry (pof::cob::polygon_t)
 // -6 No LODS (debris, shield, insig, other types of geometry that get culled from the list)
 int
-model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
-                       float scaler, bool useFilter)
+model_t::LoadFromCOB(std::string filename, float scaler, bool useFilter)
 {
     unsigned int i, j, k, l, m, MatNum;
     char CStringTemp[256];
     std::string strtmp, strtmp2, strtmp3;
     std::vector< unsigned int > temp_index_list;
 
-    progress->setMessage("Clearing active model");
-    progress->Notify();
     this->Reset(); // clear the model
 
-    progress->setMessage("Loading COB");
-    progress->Notify();
     pof::cob::handler_t InputFile;
     InputFile.LoadCOB(filename);
 
     if (InputFile.Group_Count() < 1)
         return -1;
 
-    progress->setTarget(InputFile.Group_Count() * 4 + 8);
-    progress->incrementProgress();
 
     // Shields
 
-    progress->setMessage("Processing Shields");
-    progress->Notify();
     shield_triangle_t shldtri;
     int ShldIndex = -1;
     geom::vec3_t< float > temp_vertex{};
@@ -205,7 +196,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
         }
         InputFile.Del_Grou(ShldIndex);
     }
-    progress->incrementWithMessage("Processing Insignia");
 
     // Insignia
     int lodnum = 0, offset;
@@ -297,7 +287,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
             InputFile.Del_Grou(i);
         }
     }
-    progress->incrementWithMessage("Processing Textures");
 
     // Load in texture list
     for (i = 0; i < (unsigned)InputFile.Material_Count(); i++) {
@@ -307,10 +296,7 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
             this->AddTextures(strtmp);
         }
     }
-    progress->incrementWithMessage("Processing Objects");
 
-    progress->setTarget(InputFile.Group_Count() * 4 +
-                        8); // realign this - some groups may have been removed
 
     // Objects
 
@@ -329,7 +315,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         sprintf(CStringTemp, "Processing Objects (%d/%d) [Typing]", i,
                 InputFile.Group_Count());
-        progress->incrementWithMessage(CStringTemp);
 
         temp_group = &InputFile.GetGroup(i);
         tempobj.parent_sobj = InputFile.FindParentGrou(temp_group->head.ParentID);
@@ -423,7 +408,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         sprintf(CStringTemp, "Processing Objects (%d/%d) [Polygons]", i,
                 InputFile.Group_Count());
-        progress->incrementWithMessage(CStringTemp);
 
         temp_index_list = GroupPolymodels(InputFile, i);
         if (temp_index_list.size() < 1)
@@ -523,7 +507,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
         int csize = 0;
         sprintf(CStringTemp, "Processing Objects (%d/%d) [Smoothing/Bounding]", i,
                 InputFile.Group_Count());
-        progress->incrementWithMessage(CStringTemp);
 
         for (j = 0; j < tempobj.polygons.size(); j++) {
             for (k = 0; k < tempobj.polygons[j].verts.size(); k++) {
@@ -577,7 +560,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
         sprintf(CStringTemp, "Processing Objects (%d/%d) [Adding]", i,
                 InputFile.Group_Count());
-        progress->incrementWithMessage(CStringTemp);
         // add object
         this->AddSOBJ(&tempobj);
 
@@ -589,8 +571,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
     // we loaded from a COB - we have smoothing data
     has_fullsmoothing_data = true;
 
-    progress->setMessage("Generating Header data");
-    progress->Notify();
     // mass center is the geometric center of the parent object of lod0
     header.mass_center = SOBJ(LOD(0)).geometric_center;
     header.min_bounding = header.max_bounding = {};
@@ -613,7 +593,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
 
     // Turret Gen code
 
-    progress->incrementWithMessage("Processing Turrets");
     k = 0; // using J as our running turret count
     for (i = 0; i < (unsigned)GetSOBJCount(); i++)
     // find the highest numbered turret
@@ -722,7 +701,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
                 temp_vertex / float(turrets[i].fire_points.size()));
         }
     }
-    progress->incrementWithMessage("Processing Engines");
 
     // Engine Points
     // ok time to do engine glow points
@@ -775,7 +753,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
         }
     }
 
-    progress->incrementWithMessage("Processing Special");
     // Special Points
     special_t temp_spec;
     for (i = 0; i < (unsigned)InputFile.Light_Count(); i++) {
@@ -796,7 +773,6 @@ model_t::LoadFromCOB(std::string filename, AsyncProgress *progress,
         }
     }
 
-    progress->incrementWithMessage("Processing Paths");
     // ============ auto path ============
     k = 0;
     for (i = 0; i < (unsigned)InputFile.Light_Count(); i++)
@@ -1080,7 +1056,7 @@ COB_Maybe_MakeMaterial(std::vector< pof::cob::material_t > &materials, std::stri
 
 
 int
-model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
+model_t::SaveToCOB(std::string filename, float scaler)
 {
     unsigned int i, j, k, l, m, n;
     unsigned int ChunkID = 1000, RootChunk = 0;
@@ -1095,12 +1071,8 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
 
     ostringstream outstring;
 
-    progress->setMessage("Generating COB/SCN");
-    progress->Notify();
     pof::cob::handler_t OutFile;
 
-    progress->setTarget(8 + this->subobjects.size());
-    progress->incrementProgress();
 
     // setup data structs
     pof::cob::matrix_t def_matrix{};
@@ -1114,7 +1086,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
 
     // Shields
 
-    progress->incrementWithMessage("Processing Shields");
 
     shield_triangle_t shldtri;
     geom::vec3_t< float > temp_vertex{};
@@ -1202,7 +1173,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
 
     } // if (this->shield_mesh.size() > 0)
 
-    progress->incrementWithMessage("Processing Insignia");
 
     // insignia
 
@@ -1287,7 +1257,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
         points.clear();
     }
 
-    progress->incrementWithMessage("Processing Objects");
     // Objects
     object_grou_chunkids.resize(this->subobjects.size());
     object_pol_chunkids.resize(this->subobjects.size());
@@ -1295,7 +1264,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
     for (i = 0; i < this->subobjects.size(); i++) {
         sprintf(CStringTemp, "Processing Object [%02d/%02d]", (i + 1),
                 (int)this->subobjects.size());
-        progress->incrementWithMessage(CStringTemp);
         if (i == (unsigned)this->LOD(0)) {
             pol_temp = MakePoly(this->subobjects[i].name, RootChunk, ChunkID++,
                                 this->subobjects[i].geometric_center / scaler,
@@ -1419,7 +1387,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
         points.clear();
     } // for (i = 0; i < this->subobjects.size(); i++)
 
-    progress->incrementWithMessage("Processing Turrets");
     // turret autogen data
     for (i = 0; i < this->turrets.size(); i++) {
         for (j = 0; j < this->turrets[i].fire_points.size(); j++) {
@@ -1434,7 +1401,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
         }
     }
 
-    progress->incrementWithMessage("Processing Engines");
     // thurusters autogen data
     for (i = 0; i < this->thrusters.size(); i++) {
         for (j = 0; j < this->thrusters[i].points.size(); j++) {
@@ -1446,7 +1412,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
         }
     }
 
-    progress->incrementWithMessage("Processing Special");
     // special autogen data
     for (i = 0; i < this->special.size(); i++) {
         sprintf(CStringTemp, "SPCL=%s", this->special[i].name.substr(1).c_str());
@@ -1456,7 +1421,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
         OutFile.Add_Lght(lght_temp);
     }
 
-    progress->incrementWithMessage("Processing Paths");
     // path autogen data
     for (i = 0; i < this->ai_paths.size(); i++) {
         for (j = 0; j < this->ai_paths[i].verts.size(); j++) {
@@ -1473,7 +1437,6 @@ model_t::SaveToCOB(std::string filename, AsyncProgress *progress, float scaler)
     }
 
     // do the actual save
-    progress->incrementWithMessage("Saving to COB");
     std::ofstream out(filename.c_str(), std::ios::out | std::ios::binary);
 
     if (OutFile.SaveCOB(out))

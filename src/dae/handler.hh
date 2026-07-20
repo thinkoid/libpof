@@ -22,7 +22,6 @@ private:
     std::vector< std::string > textures;
     pof::model::model_t *model;
     std::vector< pof::model::eye_pos_t > eyes;
-    AsyncProgress *progress;
 
     int up_axis;
     geom::vec3_t< float > front{};
@@ -88,8 +87,7 @@ private:
 
 public:
     handler_t(std::string filename_in, pof::model::model_t *model_in,
-               AsyncProgress *progress_in, bool mirror_x_axis, bool mirror_y_axis,
-               bool mirror_z_axis);
+               bool mirror_x_axis, bool mirror_y_axis, bool mirror_z_axis);
     void
     process_subobj(const pugi::xml_node &element, int parent = -1,
                    geom::transform_t rotation = geom::identity_mat3< float >());
@@ -122,7 +120,6 @@ private:
     std::vector< pof::model::sobj_t * > model_subobjs;
     int export_helpers;
     int props_as_helpers;
-    AsyncProgress *progress;
 
     void add_refs(pugi::xml_node &mesh, std::string name, std::vector< int > refs,
                   std::vector< int > sizes, pugi::xml_node *node = NULL,
@@ -171,7 +168,7 @@ private:
 
 public:
     saver_t(std::string name, pof::model::model_t *model_in, int helpers_in,
-             int props_as_helpers_in, AsyncProgress *progress_in);
+             int props_as_helpers_in);
     int save(void);
 
     ~saver_t() { }

@@ -16,7 +16,6 @@
 #include <geometry/vec3d.hh>
 #include <pof/handler.hh>
 
-#include <model/async_progress.hh>
 #include <model/types.hh>
 
 #include <cmath>
@@ -155,14 +154,12 @@ public:
         can_bsp_cache = false;
     }
     // Loaders
-    int LoadFromPMF(std::string filename,
-                    AsyncProgress *progress); //PMF = PCS Model File
-    int LoadFromPOF(std::string filename, AsyncProgress *progress);
+    int LoadFromPMF(std::string filename); //PMF = PCS Model File
+    int LoadFromPOF(std::string filename);
 
-    int LoadFromCOB(std::string filename, AsyncProgress *progress, float scaler,
-                    bool useFilter);
-    int LoadFromDAE(std::string filename, AsyncProgress *progress, bool mirror_x,
-                    bool mirror_y, bool mirror_z);
+    int LoadFromCOB(std::string filename, float scaler, bool useFilter);
+    int LoadFromDAE(std::string filename, bool mirror_x, bool mirror_y,
+                    bool mirror_z);
 
     //geometery manipulation
 
@@ -184,18 +181,16 @@ public:
         int &sobjs_comp); // will IMMEDIATELY TERMINATE if has_fullsmoothing_data == true
 
     // Savers
-    int SaveToPMF(std::string filename,
-                  AsyncProgress *progress); // PMF = PCS Model File
-    int SaveToPOF(std::string filename, AsyncProgress *progress);
+    int SaveToPMF(std::string filename); // PMF = PCS Model File
+    int SaveToPOF(std::string filename);
 
-    int SaveToCOB(std::string filename, AsyncProgress *progress, float scaler);
+    int SaveToCOB(std::string filename, float scaler);
 
     // These functions don't actually work, and they're not likely to - just kept here for historical purposes
     // the ASE format was found to be unreliable
     //int SaveToASE(std::string filename, AsyncProgress* progress, float scaler);
     //int LoadFromASE(std::string filename, AsyncProgress* progress, float scaler);
-    int SaveToDAE(std::string filename, AsyncProgress *progres, int helpers,
-                  int props_as_helpers);
+    int SaveToDAE(std::string filename, int helpers, int props_as_helpers);
 
     // Accessors
     const header_data &get_header() { return header; }
