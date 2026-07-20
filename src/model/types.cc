@@ -15,7 +15,7 @@
 namespace {
 
 inline bool
-stricmp(std::string_view lhs, std::string_view rhs)
+iequals(std::string_view lhs, std::string_view rhs)
 {
     return std::ranges::equal(
         lhs, rhs, {},
@@ -56,10 +56,10 @@ sobj_t::TransformBefore(model_t &model, int idx)
     for (int i = 0; i < model.GetPathCount(); i++) {
         path_t &path = model.Path(i);
         if (!path.parent.empty() &&
-            (stricmp(path.parent, name) ||
+            (iequals(path.parent, name) ||
              (path.parent.size() > 1 &&
-              stricmp(path.parent.substr(1), name)) ||
-             (name.size() > 1 && stricmp(path.parent, name.substr(1))))) {
+              iequals(path.parent.substr(1), name)) ||
+             (name.size() > 1 && iequals(path.parent, name.substr(1))))) {
             path.Transform(transform, global_offset);
         }
     }
@@ -154,10 +154,10 @@ sobj_t::TransformAfter(model_t &model, int idx,
     for (int i = 0; i < model.GetPathCount(); i++) {
         path_t &path = model.Path(i);
         if (!path.parent.empty() &&
-            (stricmp(path.parent, name) ||
+            (iequals(path.parent, name) ||
              (path.parent.size() > 1 &&
-              stricmp(path.parent.substr(1), name)) ||
-             (name.size() > 1 && stricmp(path.parent, name.substr(1))))) {
+              iequals(path.parent.substr(1), name)) ||
+             (name.size() > 1 && iequals(path.parent, name.substr(1))))) {
             path.Transform(transform, subtranslation + global_offset);
         }
     }
@@ -340,9 +340,9 @@ special_t::Transform(model_t &model, const geom::transform_t &transform,
     for (int i = 0; i < model.GetPathCount(); i++) {
         path_t &path = model.Path(i);
         if (!path.parent.empty() &&
-            (stricmp(path.parent, name) ||
-             (path.parent.size() > 1 && stricmp(path.parent.substr(1), name)) ||
-             (name.size() > 1 && stricmp(path.parent, name.substr(1))))) {
+            (iequals(path.parent, name) ||
+             (path.parent.size() > 1 && iequals(path.parent.substr(1), name)) ||
+             (name.size() > 1 && iequals(path.parent, name.substr(1))))) {
             path.Transform(transform, translation);
         }
     }
