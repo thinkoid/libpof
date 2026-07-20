@@ -29,7 +29,7 @@ namespace pof::model {
 
 void
 sobj_t::Transform(model_t &model, int idx, const geom::transform_t &transform,
-                    const geom::vec3_t< float > &translation,
+                    const geom::vec_t &translation,
                     bool transform_pivot, bool fixed_pivot)
 {
     if (parent_sobj == -1) {
@@ -43,7 +43,7 @@ sobj_t::Transform(model_t &model, int idx, const geom::transform_t &transform,
 void
 sobj_t::TransformBefore(model_t &model, int idx)
 {
-    geom::vec3_t< float > global_offset(-1.0f * model.OffsetFromParent(idx));
+    geom::vec_t global_offset(-1.0f * model.OffsetFromParent(idx));
     geom::transform_t transform = geom::identity_mat3< float >();
     // Child subobjects:
     for (int i = 0; i < model.GetSOBJCount(); i++) {
@@ -75,35 +75,35 @@ sobj_t::TransformBefore(model_t &model, int idx)
 void
 sobj_t::TransformAfter(model_t &model, int idx,
                          const geom::transform_t &transform,
-                         const geom::vec3_t< float > &translation,
+                         const geom::vec_t &translation,
                          bool transform_pivot, bool fixed_pivot)
 {
     // TODO: uvec, fvec
     // TODO: rotation axis...
-    geom::vec3_t< float > subtranslation = translation;
+    geom::vec_t subtranslation = translation;
     if (transform_pivot) {
         offset = transform * offset;
     }
     if (!fixed_pivot) {
         offset += subtranslation;
-        subtranslation = geom::vec3_t< float >{};
+        subtranslation = geom::vec_t{};
     }
-    geom::vec3_t< float > global_offset(model.OffsetFromParent(idx));
+    geom::vec_t global_offset(model.OffsetFromParent(idx));
     bool should_reverse = boost::qvm::determinant(transform) < 0.0f;
     header_data header = model.get_header();
 
     if (!polygons.empty()) {
-        bounding_box_min_point = geom::vec3_t< float >{ FLT_MAX, FLT_MAX,
+        bounding_box_min_point = geom::vec_t{ FLT_MAX, FLT_MAX,
                                                         FLT_MAX };
-        bounding_box_max_point = geom::vec3_t< float >{ -FLT_MAX, -FLT_MAX,
+        bounding_box_max_point = geom::vec_t{ -FLT_MAX, -FLT_MAX,
                                                         -FLT_MAX };
         radius = 0.0f;
     }
-    for (std::vector< polygon_t >::iterator it = polygons.begin();
+    for (poly_array_t::iterator it = polygons.begin();
          it < polygons.end(); ++it) {
         it->norm = geom::safe_unit_from(transform * it->norm);
         it->centeroid = transform * it->centeroid + subtranslation;
-        for (std::vector< vertex_t >::iterator jt = it->verts.begin();
+        for (vert_array_t::iterator jt = it->verts.begin();
              jt < it->verts.end(); ++jt) {
             jt->point = transform * jt->point + subtranslation;
             geom::expand_bounds(bounding_box_min_point, bounding_box_max_point,
@@ -173,10 +173,10 @@ sobj_t::TransformAfter(model_t &model, int idx,
 
 void
 turret_t::Transform(const geom::transform_t &transform,
-                      const geom::vec3_t< float > &translation)
+                      const geom::vec_t &translation)
 {
     turret_normal = geom::safe_unit_from(transform * turret_normal);
-    for (std::vector< geom::vec3_t< float > >::iterator it = fire_points.begin();
+    for (geom::vec_array_t::iterator it = fire_points.begin();
          it < fire_points.end(); ++it) {
         *it = transform * *it + translation;
     }
@@ -184,7 +184,7 @@ turret_t::Transform(const geom::transform_t &transform,
 
 void
 eye_pos_t::Transform(const geom::transform_t &transform,
-                       const geom::vec3_t< float > &translation)
+                       const geom::vec_t &translation)
 {
     sobj_offset = transform * sobj_offset + translation;
     normal = geom::safe_unit_from(transform * normal);
@@ -192,9 +192,9 @@ eye_pos_t::Transform(const geom::transform_t &transform,
 
 void
 glow_array_t::Transform(const geom::transform_t &transform,
-                          const geom::vec3_t< float > &translation)
+                          const geom::vec_t &translation)
 {
-    for (std::vector< thrust_glow_t >::iterator it = lights.begin();
+    for (thrust_glow_array_t::iterator it = lights.begin();
          it < lights.end(); ++it) {
         it->Transform(transform, translation);
     }
@@ -202,9 +202,9 @@ glow_array_t::Transform(const geom::transform_t &transform,
 
 void
 thruster_t::Transform(const geom::transform_t &transform,
-                        const geom::vec3_t< float > &translation)
+                        const geom::vec_t &translation)
 {
-    for (std::vector< thrust_glow_t >::iterator it = points.begin();
+    for (thrust_glow_array_t::iterator it = points.begin();
          it < points.end(); ++it) {
         it->Transform(transform, translation);
     }
@@ -212,7 +212,7 @@ thruster_t::Transform(const geom::transform_t &transform,
 
 void
 thrust_glow_t::Transform(const geom::transform_t &transform,
-                           const geom::vec3_t< float > &translation)
+                           const geom::vec_t &translation)
 {
     float norm_before, norm_after;
     pos = transform * pos + translation;
@@ -231,19 +231,19 @@ thrust_glow_t::Transform(const geom::transform_t &transform,
 
 void
 insig_t::Transform(const geom::transform_t &transform,
-                     const geom::vec3_t< float > &translation)
+                     const geom::vec_t &translation)
 {
     offset = transform * offset + translation;
-    for (std::vector< insig_face_t >::iterator it = faces.begin();
+    for (insig_face_array_t::iterator it = faces.begin();
          it < faces.end(); ++it) {
-        it->Transform(transform, geom::vec3_t< float >{});
+        it->Transform(transform, geom::vec_t{});
     }
     generator.Transform(transform, translation);
 }
 
 void
 insig_generator_t::Transform(const geom::transform_t &transform,
-                               const geom::vec3_t< float > &translation)
+                               const geom::vec_t &translation)
 {
     pos = transform * pos + translation;
     forward = geom::safe_unit_from(transform * forward);
@@ -252,7 +252,7 @@ insig_generator_t::Transform(const geom::transform_t &transform,
 
 void
 insig_face_t::Transform(const geom::transform_t &transform,
-                          const geom::vec3_t< float > &translation)
+                          const geom::vec_t &translation)
 {
     for (int i = 0; i < 3; i++) {
         verts[i] = transform * verts[i] + translation;
@@ -264,9 +264,9 @@ insig_face_t::Transform(const geom::transform_t &transform,
 
 void
 path_t::Transform(const geom::transform_t &transform,
-                    const geom::vec3_t< float > &translation)
+                    const geom::vec_t &translation)
 {
-    for (std::vector< pvert_t >::iterator it = verts.begin(); it < verts.end();
+    for (pvert_array_t::iterator it = verts.begin(); it < verts.end();
          ++it) {
         it->Transform(transform, translation);
     }
@@ -274,7 +274,7 @@ path_t::Transform(const geom::transform_t &transform,
 
 void
 pvert_t::Transform(const geom::transform_t &transform,
-                     const geom::vec3_t< float > &translation)
+                     const geom::vec_t &translation)
 {
     pos = transform * pos + translation;
     radius *= pow(std::fabs(boost::qvm::determinant(transform)), 1.0f / 3);
@@ -282,9 +282,9 @@ pvert_t::Transform(const geom::transform_t &transform,
 
 void
 dock_point_t::Transform(model_t &model, const geom::transform_t &transform,
-                          const geom::vec3_t< float > &translation)
+                          const geom::vec_t &translation)
 {
-    for (std::vector< hardpoint_t >::iterator it = dockpoints.begin();
+    for (hardpoint_array_t::iterator it = dockpoints.begin();
          it < dockpoints.end(); ++it) {
         it->Transform(transform, translation);
     }
@@ -299,7 +299,7 @@ dock_point_t::Transform(model_t &model, const geom::transform_t &transform,
 void
 shield_triangle_t::Transform(model_t &model,
                                const geom::transform_t &transform,
-                               const geom::vec3_t< float > &translation)
+                               const geom::vec_t &translation)
 {
     face_normal = geom::safe_unit_from(transform * face_normal);
     header_data header = model.get_header();
@@ -315,7 +315,7 @@ shield_triangle_t::Transform(model_t &model,
 
 void
 hardpoint_t::Transform(const geom::transform_t &transform,
-                         const geom::vec3_t< float > &translation)
+                         const geom::vec_t &translation)
 {
     norm = geom::safe_unit_from(transform * norm);
     point = transform * point + translation;
@@ -323,9 +323,9 @@ hardpoint_t::Transform(const geom::transform_t &transform,
 
 void
 slot_t::Transform(const geom::transform_t &transform,
-                    const geom::vec3_t< float > &translation)
+                    const geom::vec_t &translation)
 {
-    for (std::vector< hardpoint_t >::iterator it = muzzles.begin();
+    for (hardpoint_array_t::iterator it = muzzles.begin();
          it < muzzles.end(); ++it) {
         it->Transform(transform, translation);
     }
@@ -333,7 +333,7 @@ slot_t::Transform(const geom::transform_t &transform,
 
 void
 special_t::Transform(model_t &model, const geom::transform_t &transform,
-                       const geom::vec3_t< float > &translation)
+                       const geom::vec_t &translation)
 {
     point = transform * point + translation;
     radius *= pow(std::fabs(boost::qvm::determinant(transform)), 1.0f / 3);

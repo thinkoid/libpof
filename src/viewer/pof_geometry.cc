@@ -31,7 +31,7 @@ struct bucket_t
 
 void
 push_vertex(bucket_t &b, const pof::model::vertex_t &v,
-            const geom::vec3_t< float > &offset)
+            const geom::vec_t &offset)
 {
     const float px = v.point[0] + offset[0];
     const float py = v.point[1] + offset[1];
@@ -54,19 +54,19 @@ build_groups(pof::model::model_t &model)
     // Keyed by texture_id, insertion into std::map keeps a stable order.
     std::map< int, bucket_t > buckets;
 
-    const geom::vec3_t< float > autocenter = model.GetAutoCenter();
+    const geom::vec_t autocenter = model.GetAutoCenter();
     const int nobj = model.GetSOBJCount();
     std::vector< bool > visited(nobj < 0 ? 0 : nobj, false);
 
-    std::function< void(int, geom::vec3_t< float >) > emit =
-        [&](int sobj, geom::vec3_t< float > parent_offset) {
+    std::function< void(int, geom::vec_t) > emit =
+        [&](int sobj, geom::vec_t parent_offset) {
             if (sobj < 0 || sobj >= nobj || visited[sobj])
                 return;
             visited[sobj] = true;
 
             const pof::model::sobj_t &obj = model.SOBJ(sobj);
-            const geom::vec3_t< float > accum = parent_offset + obj.offset;
-            const geom::vec3_t< float > world = accum - autocenter;
+            const geom::vec_t accum = parent_offset + obj.offset;
+            const geom::vec_t world = accum - autocenter;
 
             for (const auto &poly : obj.polygons) {
                 const size_t n = poly.verts.size();
@@ -97,7 +97,7 @@ build_groups(pof::model::model_t &model)
     // ordered high->low). Note: NOT find_LOD_root(0) -- that takes a subobject
     // index and walks up, so it lands on whatever LOD owns subobject 0.
     if (model.GetLODCount() >= 1)
-        emit(model.LOD(0), geom::vec3_t< float >{ 0, 0, 0 });
+        emit(model.LOD(0), geom::vec_t{ 0, 0, 0 });
 
     std::vector< group_t > groups;
     groups.reserve(buckets.size());

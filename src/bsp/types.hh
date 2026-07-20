@@ -27,8 +27,8 @@ struct block_header_t
 
 struct vertex_data_t
 {
-    geom::vec3_t< float > vertex{};
-    std::vector< geom::vec3_t< float > > norms;
+    geom::vec_t vertex{};
+    geom::vec_array_t norms;
 };
 
 struct defpoints_t // 1 - Defines Verticies
@@ -44,7 +44,7 @@ struct defpoints_t // 1 - Defines Verticies
     std::vector< vertex_data_t > vertex_data; //Equasion	|20+n_norms+Equasion
     //char *vertex_data // at startofmemory+BSP::DefPoints.offset; Each vertex n is a point followed by norm_counts[n] normals.
 
-    std::vector< geom::vec3_t< float > > normals;
+    geom::vec_array_t normals;
 
     int Read(char *buffer, block_header_t hdr);
     int MySize();
@@ -63,8 +63,8 @@ struct flat_vertex_t
 struct flat_poly_t //2 - FLATPOLY - Flat (non-textured) polygon
 {
     block_header_t head; //8		|8
-    geom::vec3_t< float > normal{}; //12	|20
-    geom::vec3_t< float > center{}; //12	|32
+    geom::vec_t normal{}; //12	|20
+    geom::vec_t center{}; //12	|32
     float radius{}; //4		|36
     int nverts{}; //4		|40
     byte red{}; //1		|41
@@ -91,8 +91,8 @@ struct tmap_vertex_t
 struct tmap_poly_t //3 - TMAPPOLY - Textured polygons
 {
     block_header_t head; //8		|8		|0
-    geom::vec3_t< float > normal{}; //12	|20		|8
-    geom::vec3_t< float > center{}; //12	|32		|20
+    geom::vec_t normal{}; //12	|20		|8
+    geom::vec_t center{}; //12	|32		|20
     float radius{}; //4		|36		|32
     int nverts{}; //4		|40		|36
     int tmap_num{}; //4		|44		|40
@@ -106,17 +106,17 @@ struct tmap_poly_t //3 - TMAPPOLY - Textured polygons
 struct sort_norm_t //4 - SORTNORM - Sortnorms are planes that split the model recursively
 {
     block_header_t head; //8		|8
-    geom::vec3_t< float > plane_normal{}; //12	|20
-    geom::vec3_t< float > plane_point{}; //12	|32
+    geom::vec_t plane_normal{}; //12	|20
+    geom::vec_t plane_point{}; //12	|32
     int reserved{}; //4		|36 set to 0
     int front_offset{}; //4		|40 Only recurse into this if non-zero.
     int back_offset{}; //4		|44 Only recurse into this if non-zero.
     int prelist_offset{}; //4		|48 Only recurse into this if non-zero.
     int postlist_offset{}; //4		|52 Only recurse into this if non-zero.
     int online_offset{}; //4		|56 Only recurse into this if non-zero.
-    geom::vec3_t< float >
+    geom::vec_t
         min_bounding_box_point{}; //12	|68 of all polys under here
-    geom::vec3_t< float >
+    geom::vec_t
         max_bounding_box_point{}; //12	|80 of all polys under here
 
     int Read(char *buffer, block_header_t hdr);

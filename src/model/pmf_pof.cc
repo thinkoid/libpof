@@ -221,7 +221,7 @@ model_t::LoadFromPOF(std::string filename)
     // insignia
     insignia.resize(poffile.INSG_Count_Insignia());
 
-    geom::vec3_t< float > uv{}, vv{};
+    geom::vec_t uv{}, vv{};
     float *u = (float *)&uv, *v = (float *)&vv;
 
     for (i = 0; i < poffile.INSG_Count_Insignia(); i++) {
@@ -354,7 +354,7 @@ model_t::LoadFromPOF(std::string filename)
         //	delete[] bspdata;
         //bspdata = NULL;
     }
-    Transform(geom::identity_mat3< float >(), geom::vec3_t< float >{});
+    Transform(geom::identity_mat3< float >(), geom::vec_t{});
     header.max_radius_overridden = std::fabs(header.max_radius -
                                              header.max_radius_override) >
                                    0.0001f;

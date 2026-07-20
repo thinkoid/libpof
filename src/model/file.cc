@@ -19,7 +19,7 @@ model_t::Reset()
     header.max_radius = 0;
 
     autocentering = header.mass_center = header.min_bounding =
-        header.max_bounding = geom::vec3_t< float >{ 0, 0, 0 };
+        header.max_bounding = geom::vec_t{ 0, 0, 0 };
 
     header.detail_levels.clear();
     header.debris_pieces.clear();
@@ -55,7 +55,7 @@ model_t::GetMaxRadius()
 }
 
 
-geom::vec3_t< float >
+geom::vec_t
 model_t::GetAutoCenter()
 {
     return autocentering;
@@ -158,10 +158,10 @@ model_t::SetObjectChanged(unsigned int idx)
 }
 
 
-geom::vec3_t< float >
+geom::vec_t
 model_t::OffsetFromParent(int ObjNum)
 {
-    geom::vec3_t< float > RetVal{};
+    geom::vec_t RetVal{};
     int parnum;
 
     parnum = subobjects[ObjNum].parent_sobj;
@@ -175,13 +175,13 @@ model_t::OffsetFromParent(int ObjNum)
 
 void
 model_t::Transform(const geom::transform_t &transform,
-                     const geom::vec3_t< float > &translation)
+                     const geom::vec_t &translation)
 {
     std::set< int > dock_paths;
-    header.min_bounding = geom::vec3_t< float >{ FLT_MAX, FLT_MAX, FLT_MAX };
-    header.max_bounding = geom::vec3_t< float >{ -FLT_MAX, -FLT_MAX, -FLT_MAX };
+    header.min_bounding = geom::vec_t{ FLT_MAX, FLT_MAX, FLT_MAX };
+    header.max_bounding = geom::vec_t{ -FLT_MAX, -FLT_MAX, -FLT_MAX };
     header.max_radius = 0.0f;
-    for (std::vector< sobj_t >::iterator it = subobjects.begin();
+    for (sobj_array_t::iterator it = subobjects.begin();
          it < subobjects.end(); ++it) {
         if (it->parent_sobj == -1) {
             it->Transform(*this, (int)(it - subobjects.begin()), transform,
@@ -189,18 +189,18 @@ model_t::Transform(const geom::transform_t &transform,
         }
     }
     if (header.max_radius == 0.0f) {
-        header.min_bounding = geom::vec3_t< float >{ 0.0f, 0.0f, 0.0f };
-        header.max_bounding = geom::vec3_t< float >{ 0.0f, 0.0f, 0.0f };
+        header.min_bounding = geom::vec_t{ 0.0f, 0.0f, 0.0f };
+        header.max_bounding = geom::vec_t{ 0.0f, 0.0f, 0.0f };
     }
-    for (std::vector< special_t >::iterator it = special.begin();
+    for (special_array_t::iterator it = special.begin();
          it < special.end(); ++it) {
         it->Transform(*this, transform, translation);
     }
-    for (std::vector< slot_t >::iterator it = weapons.begin();
+    for (slot_array_t::iterator it = weapons.begin();
          it < weapons.end(); ++it) {
         it->Transform(transform, translation);
     }
-    for (std::vector< dock_point_t >::iterator it = docking.begin();
+    for (dock_point_array_t::iterator it = docking.begin();
          it < docking.end(); ++it) {
         it->Transform(*this, transform, translation);
         for (std::vector< int >::iterator jt = it->paths.begin();
@@ -208,19 +208,19 @@ model_t::Transform(const geom::transform_t &transform,
             dock_paths.insert(*jt);
         }
     }
-    for (std::vector< thruster_t >::iterator it = thrusters.begin();
+    for (thruster_array_t::iterator it = thrusters.begin();
          it < thrusters.end(); ++it) {
         it->Transform(transform, translation);
     }
-    for (std::vector< shield_triangle_t >::iterator it = shield_mesh.begin();
+    for (shield_triangle_array_t::iterator it = shield_mesh.begin();
          it < shield_mesh.end(); ++it) {
         it->Transform(*this, transform, translation);
     }
-    for (std::vector< insig_t >::iterator it = insignia.begin();
+    for (insig_array_t::iterator it = insignia.begin();
          it < insignia.end(); ++it) {
         it->Transform(transform, translation);
     }
-    for (std::vector< path_t >::iterator it = ai_paths.begin();
+    for (path_array_t::iterator it = ai_paths.begin();
          it < ai_paths.end(); ++it) {
         if (it->parent.empty() &&
             dock_paths.find((int)(it - ai_paths.begin())) != dock_paths.end()) {

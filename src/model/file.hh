@@ -26,27 +26,27 @@ class model_t
 private:
     header_data header;
 
-    geom::vec3_t< float > autocentering{}; //ACEN
+    geom::vec_t autocentering{}; //ACEN
 
     std::vector< std::string > textures; //TXTR
-    std::vector< sobj_t > subobjects; // OBJ2
+    sobj_array_t subobjects; // OBJ2
     std::vector< std::string > model_info; // PINF
-    std::vector< eye_pos_t > eyes; // ' EYE'
-    std::vector< special_t > special; // SPCL
-    std::vector< slot_t > weapons; // GPNT and MPNT
-    std::vector< turret_t > turrets; // TGUN and TMIS
-    std::vector< dock_point_t > docking; // DOCK
-    std::vector< thruster_t > thrusters; // FUEL
-    std::vector< shield_triangle_t > shield_mesh; // SHLD
-    std::vector< insig_t > insignia; // INSG
-    std::vector< path_t > ai_paths; // PATH
+    eye_array_t eyes; // ' EYE'
+    special_array_t special; // SPCL
+    slot_array_t weapons; // GPNT and MPNT
+    turret_array_t turrets; // TGUN and TMIS
+    dock_point_array_t docking; // DOCK
+    thruster_array_t thrusters; // FUEL
+    shield_triangle_array_t shield_mesh; // SHLD
+    insig_array_t insignia; // INSG
+    path_array_t ai_paths; // PATH
     std::vector< glow_array_t > light_arrays; // GLOW
     // BSP Cache
-    std::vector< bsp_cache_t > bsp_cache;
+    bsp_cache_array_t bsp_cache;
     bool can_bsp_cache;
 
-    inline void POFTranslateBoundingBoxes(geom::vec3_t< float > &min,
-                                          geom::vec3_t< float > &max)
+    inline void POFTranslateBoundingBoxes(geom::vec_t &min,
+                                          geom::vec_t &max)
     {
         float temp = -min[0];
         min[0] = -max[0];
@@ -54,9 +54,9 @@ private:
     }
 
 public:
-    geom::vec3_t< float > OffsetFromParent(int ObjNum);
+    geom::vec_t OffsetFromParent(int ObjNum);
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 
     model_t()
         : header()
@@ -73,7 +73,7 @@ public:
     const header_data &get_header() { return header; }
     void set_header(const header_data &h) { header = h; }
     float GetMaxRadius();
-    geom::vec3_t< float > GetAutoCenter();
+    geom::vec_t GetAutoCenter();
 
     int GetLODCount();
     int GetSOBJCount();

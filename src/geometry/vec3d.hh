@@ -7,7 +7,7 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
-#include <type_traits>
+#include <vector>
 
 #include <boost/qvm/mat.hpp>
 #include <boost/qvm/mat_operations.hpp>
@@ -15,24 +15,22 @@
 namespace pof::geometry {
 
 // Three-component storage shared by the supported model formats.
-template< typename T >
-using vec3_t = std::array< T, 3 >;
+using vec_t = std::array< float, 3 >;
+using vec_array_t = std::vector< vec_t >;
 
-static_assert(sizeof(vec3_t< float >) == 3 * sizeof(float));
+static_assert(sizeof(vec_t) == 3 * sizeof(float));
 
-template< typename T >
-std::size_t
-hash_of(const vec3_t< T > &value)
+inline std::size_t
+hash_of(const vec_t &value)
 {
-    const std::size_t h0 = std::hash< T >{}(value[0]);
-    const std::size_t h1 = std::hash< T >{}(value[1]);
-    const std::size_t h2 = std::hash< T >{}(value[2]);
+    const std::size_t h0 = std::hash< float >{}(value[0]);
+    const std::size_t h1 = std::hash< float >{}(value[1]);
+    const std::size_t h2 = std::hash< float >{}(value[2]);
     return h0 ^ (h1 << 7) ^ (h2 << 13);
 }
 
-template< typename T >
-constexpr vec3_t< T > &
-operator+=(vec3_t< T > &lhs, const vec3_t< T > &rhs)
+constexpr vec_t &
+operator+=(vec_t &lhs, const vec_t &rhs)
 {
     lhs[0] += rhs[0];
     lhs[1] += rhs[1];
@@ -40,16 +38,14 @@ operator+=(vec3_t< T > &lhs, const vec3_t< T > &rhs)
     return lhs;
 }
 
-template< typename T >
-constexpr vec3_t< T >
-operator+(vec3_t< T > lhs, const vec3_t< T > &rhs)
+constexpr vec_t
+operator+(vec_t lhs, const vec_t &rhs)
 {
     return lhs += rhs;
 }
 
-template< typename T >
-constexpr vec3_t< T > &
-operator-=(vec3_t< T > &lhs, const vec3_t< T > &rhs)
+constexpr vec_t &
+operator-=(vec_t &lhs, const vec_t &rhs)
 {
     lhs[0] -= rhs[0];
     lhs[1] -= rhs[1];
@@ -57,16 +53,14 @@ operator-=(vec3_t< T > &lhs, const vec3_t< T > &rhs)
     return lhs;
 }
 
-template< typename T >
-constexpr vec3_t< T >
-operator-(vec3_t< T > lhs, const vec3_t< T > &rhs)
+constexpr vec_t
+operator-(vec_t lhs, const vec_t &rhs)
 {
     return lhs -= rhs;
 }
 
-template< typename T >
-constexpr vec3_t< T > &
-operator*=(vec3_t< T > &value, std::type_identity_t< T > scalar)
+constexpr vec_t &
+operator*=(vec_t &value, float scalar)
 {
     value[0] *= scalar;
     value[1] *= scalar;
@@ -74,23 +68,20 @@ operator*=(vec3_t< T > &value, std::type_identity_t< T > scalar)
     return value;
 }
 
-template< typename T >
-constexpr vec3_t< T >
-operator*(vec3_t< T > value, std::type_identity_t< T > scalar)
+constexpr vec_t
+operator*(vec_t value, float scalar)
 {
     return value *= scalar;
 }
 
-template< typename T >
-constexpr vec3_t< T >
-operator*(std::type_identity_t< T > scalar, vec3_t< T > value)
+constexpr vec_t
+operator*(float scalar, vec_t value)
 {
     return value * scalar;
 }
 
-template< typename T >
-constexpr vec3_t< T > &
-operator/=(vec3_t< T > &value, std::type_identity_t< T > scalar)
+constexpr vec_t &
+operator/=(vec_t &value, float scalar)
 {
     value[0] /= scalar;
     value[1] /= scalar;
@@ -98,27 +89,26 @@ operator/=(vec3_t< T > &value, std::type_identity_t< T > scalar)
     return value;
 }
 
-template< typename T >
-constexpr vec3_t< T >
-operator/(vec3_t< T > value, std::type_identity_t< T > scalar)
+constexpr vec_t
+operator/(vec_t value, float scalar)
 {
     return value /= scalar;
 }
 
 inline float
-dot(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
+dot(const vec_t &lhs, const vec_t &rhs)
 {
     return lhs[0] * rhs[0] + lhs[1] * rhs[1] + lhs[2] * rhs[2];
 }
 
 inline float
-mag(const vec3_t< float > &value)
+mag(const vec_t &value)
 {
     return std::sqrt(dot(value, value));
 }
 
-inline vec3_t< float >
-cross(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
+inline vec_t
+cross(const vec_t &lhs, const vec_t &rhs)
 {
     return { static_cast< float >(static_cast< double >(lhs[1]) * rhs[2] -
                                   static_cast< double >(rhs[1]) * lhs[2]),
@@ -128,16 +118,15 @@ cross(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
                                   static_cast< double >(rhs[0]) * lhs[1]) };
 }
 
-inline vec3_t< float >
-safe_unit_from(const vec3_t< float > &value)
+inline vec_t
+safe_unit_from(const vec_t &value)
 {
     const float magnitude = mag(value);
-    return magnitude < 1e-5f ? vec3_t< float >{} : value / magnitude;
+    return magnitude < 1e-5f ? vec_t{} : value / magnitude;
 }
 
 inline void
-expand_bounds(vec3_t< float > &min, vec3_t< float > &max,
-              const vec3_t< float > &point)
+expand_bounds(vec_t &min, vec_t &max, const vec_t &point)
 {
     for (std::size_t i = 0; i < point.size(); ++i) {
         min[i] = std::min(min[i], point[i]);
@@ -148,11 +137,10 @@ expand_bounds(vec3_t< float > &min, vec3_t< float > &max,
 template< typename T >
 using mat3_t = boost::qvm::mat< T, 3, 3 >;
 
-template< typename T >
-constexpr vec3_t< T >
-operator*(const mat3_t< T > &transform, const vec3_t< T > &vector)
+constexpr vec_t
+operator*(const mat3_t< float > &transform, const vec_t &vector)
 {
-    vec3_t< T > result{};
+    vec_t result{};
     for (std::size_t row = 0; row < 3; ++row) {
         for (std::size_t column = 0; column < 3; ++column) {
             result[row] += transform.a[row][column] * vector[column];
@@ -174,7 +162,7 @@ identity_mat3()
 
 namespace geom = pof::geometry;
 
-// vec3_t aliases std::array, so argument-dependent lookup cannot find the
+// vec_t aliases std::array, so argument-dependent lookup cannot find the
 // arithmetic operators in pof::geometry. Import only those operators as a
 // compatibility bridge while model code moves into namespace pof.
 using geom::operator*;

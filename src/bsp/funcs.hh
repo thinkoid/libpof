@@ -12,24 +12,24 @@
 
 namespace pof::bsp {
 
-geom::vec3_t< float > POFTranslate(geom::vec3_t< float > v);
+geom::vec_t POFTranslate(geom::vec_t v);
 
 // functions for reading a BSP into PMF
 
 void BSPTransPMF(unsigned int offset, unsigned char *data, defpoints_t &points,
-                 std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys);
+                 pof::model::poly_array_t &polygons, unsigned int &upolys);
 
 void TranslateFPoly(unsigned int offset, unsigned char *data,
-                    defpoints_t &points, std::vector< pof::model::polygon_t > &polygons,
+                    defpoints_t &points, pof::model::poly_array_t &polygons,
                     unsigned int &upolys);
 
 void TranslateTPoly(unsigned int offset, unsigned char *data,
-                    defpoints_t &points, std::vector< pof::model::polygon_t > &polygons,
+                    defpoints_t &points, pof::model::poly_array_t &polygons,
                     unsigned int &upolys);
 
 void InterpretSortNorm(unsigned int offset, unsigned char *data,
                        defpoints_t &points,
-                       std::vector< pof::model::polygon_t > &polygons,
+                       pof::model::poly_array_t &polygons,
                        unsigned int &upolys);
 
 } // namespace pof::bsp

@@ -118,17 +118,17 @@ handler_t::Parse_Memory_OBJ2(char *buffer)
     memcpy(&temp.submodel_parent, localptr, sizeof(int));
     localptr += sizeof(int);
 
-    memcpy(&temp.offset, localptr, sizeof(geom::vec3_t< float >));
-    localptr += sizeof(geom::vec3_t< float >);
+    memcpy(&temp.offset, localptr, sizeof(geom::vec_t));
+    localptr += sizeof(geom::vec_t);
 
-    memcpy(&temp.geometric_center, localptr, sizeof(geom::vec3_t< float >));
-    localptr += sizeof(geom::vec3_t< float >);
+    memcpy(&temp.geometric_center, localptr, sizeof(geom::vec_t));
+    localptr += sizeof(geom::vec_t);
 
-    memcpy(&temp.bounding_box_min_point, localptr, sizeof(geom::vec3_t< float >));
-    localptr += sizeof(geom::vec3_t< float >);
+    memcpy(&temp.bounding_box_min_point, localptr, sizeof(geom::vec_t));
+    localptr += sizeof(geom::vec_t);
 
-    memcpy(&temp.bounding_box_max_point, localptr, sizeof(geom::vec3_t< float >));
-    localptr += sizeof(geom::vec3_t< float >);
+    memcpy(&temp.bounding_box_max_point, localptr, sizeof(geom::vec_t));
+    localptr += sizeof(geom::vec_t);
 
     temp.submodel_name = Parse_BPOFstring(localptr);
 
@@ -237,12 +237,12 @@ handler_t::Parse_Memory_GLOW(char *buffer)
 
         for (unsigned int j = 0; j < num_Lights; j++) {
             memcpy(&hull_lights.lights[i].lights[j].point, localptr,
-                   sizeof(geom::vec3_t< float >));
-            localptr += sizeof(geom::vec3_t< float >);
+                   sizeof(geom::vec_t));
+            localptr += sizeof(geom::vec_t);
 
             memcpy(&hull_lights.lights[i].lights[j].norm, localptr,
-                   sizeof(geom::vec3_t< float >));
-            localptr += sizeof(geom::vec3_t< float >);
+                   sizeof(geom::vec_t));
+            localptr += sizeof(geom::vec_t);
 
             memcpy(&hull_lights.lights[i].lights[j].radius, localptr,
                    sizeof(float));
@@ -296,8 +296,8 @@ handler_t::Parse_Memory_SHLD(char *buffer)
     shields.vertecies.resize(num_vertices);
 
     for (unsigned int i = 0; i < num_vertices; i++) {
-        memcpy(&shields.vertecies[i], localptr, sizeof(geom::vec3_t< float >));
-        localptr += sizeof(geom::vec3_t< float >);
+        memcpy(&shields.vertecies[i], localptr, sizeof(geom::vec_t));
+        localptr += sizeof(geom::vec_t);
     }
 
     unsigned int num_faces;
@@ -334,7 +334,7 @@ handler_t::Parse_Memory_EYE(char *buffer)
 void
 handler_t::Parse_Memory_ACEN(char *buffer)
 { // really hard.. mwahahah
-    memcpy(&autocentering.point, buffer, sizeof(geom::vec3_t< float >));
+    memcpy(&autocentering.point, buffer, sizeof(geom::vec_t));
 }
 
 void
@@ -365,13 +365,13 @@ handler_t::Parse_Memory_INSG(char *buffer)
 
         for (unsigned int j = 0; j < num_verticies; j++) {
             memcpy(&insignia.insignias[i].vertex_pos[j], localptr,
-                   sizeof(geom::vec3_t< float >));
-            localptr += sizeof(geom::vec3_t< float >);
+                   sizeof(geom::vec_t));
+            localptr += sizeof(geom::vec_t);
         }
 
         memcpy(&insignia.insignias[i].offset, localptr,
-               sizeof(geom::vec3_t< float >));
-        localptr += sizeof(geom::vec3_t< float >);
+               sizeof(geom::vec_t));
+        localptr += sizeof(geom::vec_t);
 
         for (unsigned int k = 0; k < num_faces; k++) {
             memcpy(&insignia.insignias[i].faces[k], localptr, sizeof(insignia_face_t));
@@ -404,8 +404,8 @@ handler_t::Parse_Memory_PATH(char *buffer)
 
         for (unsigned int j = 0; j < num_verts; j++) {
             memcpy(&paths.paths[i].verts[j].pos, localptr,
-                   sizeof(geom::vec3_t< float >));
-            localptr += sizeof(geom::vec3_t< float >);
+                   sizeof(geom::vec_t));
+            localptr += sizeof(geom::vec_t);
 
             memcpy(&paths.paths[i].verts[j].radius, localptr, sizeof(float));
             localptr += sizeof(float);
@@ -464,8 +464,8 @@ handler_t::Parse_Memory_SPCL(char *buffer)
         specials.special_points[i].properties = Parse_BPOFstring(localptr);
 
         memcpy(&specials.special_points[i].point, localptr,
-               sizeof(geom::vec3_t< float >));
-        localptr += sizeof(geom::vec3_t< float >);
+               sizeof(geom::vec_t));
+        localptr += sizeof(geom::vec_t);
 
         memcpy(&specials.special_points[i].radius, localptr, sizeof(float));
         localptr += sizeof(float);
@@ -476,7 +476,7 @@ void
 handler_t::Parse_Memory_HDR2(char *buffer)
 {
     unsigned int i, first = sizeof(float) + (2 * sizeof(int)) +
-                            (2 * sizeof(geom::vec3_t< float >));
+                            (2 * sizeof(geom::vec_t));
     char *localptr = buffer;
     //header
     //i get to cheat on the first 6 vars because they are all non-dyamic and i can pull chiggy stuff :)
@@ -508,8 +508,8 @@ handler_t::Parse_Memory_HDR2(char *buffer)
     memcpy(&header.mass, localptr, sizeof(float));
     localptr += sizeof(float);
 
-    memcpy(&header.mass_center, localptr, sizeof(geom::vec3_t< float >));
-    localptr += sizeof(geom::vec3_t< float >);
+    memcpy(&header.mass_center, localptr, sizeof(geom::vec_t));
+    localptr += sizeof(geom::vec_t);
 
     memcpy(header.moment_inertia, localptr, sizeof(float) * 9);
     localptr += (sizeof(float) * 9);
@@ -683,7 +683,7 @@ handler_t::ClearAllData()
     shields.vertecies.clear();
     shields.shield_faces.clear();
     eyes.eye_positions.clear();
-    autocentering.point = geom::vec3_t< float >{};
+    autocentering.point = geom::vec_t{};
     insignia.insignias.clear();
     paths.paths.clear();
     pofinfo.strings.clear();
@@ -723,8 +723,8 @@ handler_t::PNT_PointCount(int mode, int slot)
 
 
 bool
-handler_t::PNT_GetPoint(int mode, int slot, int point_num, geom::vec3_t< float > &point,
-                  geom::vec3_t< float > &norm)
+handler_t::PNT_GetPoint(int mode, int slot, int point_num, geom::vec_t &point,
+                  geom::vec_t &norm)
 {
     if ((unsigned)slot > PNT_Alias(mode)->slots.size())
         return false;
@@ -770,7 +770,7 @@ handler_t::T_Count_Points(int mode, int bank)
 
 bool
 handler_t::T_Get_Bank(int mode, int bank, int &sobj_parent, int &sobj_par_phys,
-                geom::vec3_t< float > &normal)
+                geom::vec_t &normal)
 {
     if ((unsigned)bank > T_Count_Banks(mode))
         return false;
@@ -784,7 +784,7 @@ handler_t::T_Get_Bank(int mode, int bank, int &sobj_parent, int &sobj_par_phys,
 
 
 bool
-handler_t::T_Get_FirePoint(int mode, int bank, int point, geom::vec3_t< float > &pos)
+handler_t::T_Get_FirePoint(int mode, int bank, int point, geom::vec_t &pos)
 {
     if ((unsigned)bank > T_Count_Banks(mode))
         return false;
@@ -872,7 +872,7 @@ handler_t::OBJ2_Get_Parent(int SOBJNum, int &parent)
 
 
 bool
-handler_t::OBJ2_Get_Offset(int SOBJNum, geom::vec3_t< float > &offset)
+handler_t::OBJ2_Get_Offset(int SOBJNum, geom::vec_t &offset)
 {
     if ((unsigned)SOBJNum > OBJ2_Count())
         return false;
@@ -883,7 +883,7 @@ handler_t::OBJ2_Get_Offset(int SOBJNum, geom::vec3_t< float > &offset)
 
 
 bool
-handler_t::OBJ2_Get_GeoCenter(int SOBJNum, geom::vec3_t< float > &GeoCent)
+handler_t::OBJ2_Get_GeoCenter(int SOBJNum, geom::vec_t &GeoCent)
 {
     if ((unsigned)SOBJNum > OBJ2_Count())
         return false;
@@ -894,7 +894,7 @@ handler_t::OBJ2_Get_GeoCenter(int SOBJNum, geom::vec3_t< float > &GeoCent)
 
 
 bool
-handler_t::OBJ2_Get_BoundingMin(int SOBJNum, geom::vec3_t< float > &min)
+handler_t::OBJ2_Get_BoundingMin(int SOBJNum, geom::vec_t &min)
 {
     if ((unsigned)SOBJNum > OBJ2_Count())
         return false;
@@ -905,7 +905,7 @@ handler_t::OBJ2_Get_BoundingMin(int SOBJNum, geom::vec3_t< float > &min)
 
 
 bool
-handler_t::OBJ2_Get_BoundingMax(int SOBJNum, geom::vec3_t< float > &max)
+handler_t::OBJ2_Get_BoundingMax(int SOBJNum, geom::vec_t &max)
 {
     if ((unsigned)SOBJNum > OBJ2_Count())
         return false;
@@ -1012,7 +1012,7 @@ handler_t::SPCL_Count()
 
 bool
 handler_t::SPCL_Get_Special(int num, std::string &Name, std::string &Properties,
-                      geom::vec3_t< float > &point, float &radius)
+                      geom::vec_t &point, float &radius)
 {
     if ((unsigned)num > SPCL_Count())
         return false;
@@ -1061,8 +1061,8 @@ handler_t::DOCK_Get_SplinePath(int dock, int spline_path_num, int &path)
 }
 
 bool
-handler_t::DOCK_Get_Point(int dock, int point, geom::vec3_t< float > &pnt,
-                    geom::vec3_t< float > &norm)
+handler_t::DOCK_Get_Point(int dock, int point, geom::vec_t &pnt,
+                    geom::vec_t &norm)
 {
     if (dock < 0 || point < 0 || (unsigned)dock > DOCK_Count_Docks() ||
         (unsigned)point > DOCK_Count_Points(dock))
@@ -1105,7 +1105,7 @@ handler_t::FUEL_Count_Glows(int thruster)
 
 bool
 handler_t::FUEL_Get_GlowPoint(int thruster, int gp, float &radius,
-                        geom::vec3_t< float > &pos, geom::vec3_t< float > &norm)
+                        geom::vec_t &pos, geom::vec_t &norm)
 {
     if ((unsigned)thruster > FUEL_Count_Thrusters() ||
         (unsigned)gp > FUEL_Count_Glows(thruster))
@@ -1144,7 +1144,7 @@ handler_t::SHLD_Count_Faces()
 
 
 bool
-handler_t::SHLD_Get_Face(int face, geom::vec3_t< float > &normal, int fcs[3],
+handler_t::SHLD_Get_Face(int face, geom::vec_t &normal, int fcs[3],
                    int nbs[3])
 {
     if ((unsigned)face > SHLD_Count_Faces())
@@ -1160,7 +1160,7 @@ handler_t::SHLD_Get_Face(int face, geom::vec3_t< float > &normal, int fcs[3],
 }
 
 bool
-handler_t::SHLD_Get_Vertex(int vertex, geom::vec3_t< float > &vert)
+handler_t::SHLD_Get_Vertex(int vertex, geom::vec_t &vert)
 {
     if ((unsigned)vertex > SHLD_Count_Vertices())
         return false;
@@ -1178,8 +1178,8 @@ handler_t::EYE_Count_Eyes()
 }
 
 bool
-handler_t::EYE_Get_Eye(int eye, int &sobj_num, geom::vec3_t< float > &offset,
-                 geom::vec3_t< float > &normal)
+handler_t::EYE_Get_Eye(int eye, int &sobj_num, geom::vec_t &offset,
+                 geom::vec_t &normal)
 {
     if ((unsigned)eye > eyes.eye_positions.size())
         return false;
@@ -1193,7 +1193,7 @@ handler_t::EYE_Get_Eye(int eye, int &sobj_num, geom::vec3_t< float > &offset,
 
 // ACEN Functions
 
-geom::vec3_t< float >
+geom::vec_t
 handler_t::ACEN_Get_acen()
 {
     return autocentering.point;
@@ -1225,7 +1225,7 @@ handler_t::INSG_Count_Faces(int insig)
 
 
 bool
-handler_t::INSG_Get_Insignia(int insig, int &lod, geom::vec3_t< float > &offset)
+handler_t::INSG_Get_Insignia(int insig, int &lod, geom::vec_t &offset)
 {
     if ((unsigned)insig > INSG_Count_Insignia())
         return false;
@@ -1236,7 +1236,7 @@ handler_t::INSG_Get_Insignia(int insig, int &lod, geom::vec3_t< float > &offset)
 }
 
 bool
-handler_t::INSG_Get_Insig_Vertex(int insig, int vert, geom::vec3_t< float > &vertex)
+handler_t::INSG_Get_Insig_Vertex(int insig, int vert, geom::vec_t &vertex)
 {
     if ((unsigned)insig > INSG_Count_Insignia() ||
         (unsigned)vert > INSG_Count_Vertecies(insig))
@@ -1248,8 +1248,8 @@ handler_t::INSG_Get_Insig_Vertex(int insig, int vert, geom::vec3_t< float > &ver
 
 bool
 handler_t::INSG_Get_Insig_Face(int insig, int face, int vert_indecies[],
-                         geom::vec3_t< float > &u_tex_coord,
-                         geom::vec3_t< float > &v_tex_coord)
+                         geom::vec_t &u_tex_coord,
+                         geom::vec_t &v_tex_coord)
 {
     if ((unsigned)insig > INSG_Count_Insignia() ||
         (unsigned)face > INSG_Count_Faces(insig))
@@ -1269,8 +1269,8 @@ handler_t::INSG_Get_Insig_Face(int insig, int face, int vert_indecies[],
     // and i didn't want to change what the user of the class sees for function calls
 
     memcpy((char *)&u_tex_coord, (char *)a,
-           sizeof(geom::vec3_t< float >)); // mesa BITCH :)
-    memcpy((char *)&v_tex_coord, (char *)b, sizeof(geom::vec3_t< float >));
+           sizeof(geom::vec_t)); // mesa BITCH :)
+    memcpy((char *)&v_tex_coord, (char *)b, sizeof(geom::vec_t));
 
     return true;
 }
@@ -1304,7 +1304,7 @@ handler_t::PATH_Get_Path(int path, std::string &name, std::string &parents)
 }
 
 bool
-handler_t::PATH_Get_Vert(int path, int vert, geom::vec3_t< float > &point, float &rad)
+handler_t::PATH_Get_Vert(int path, int vert, geom::vec_t &point, float &rad)
 {
     if ((unsigned)path > PATH_Count_Paths() ||
         (unsigned)vert > PATH_Count_Verts(path))
@@ -1328,7 +1328,7 @@ handler_t::GLOW_Count_Glows(int group)
 
 bool
 handler_t::GLOW_Get_GlowPoint(int group, int gp, float &radius,
-                        geom::vec3_t< float > &pos, geom::vec3_t< float > &norm)
+                        geom::vec_t &pos, geom::vec_t &norm)
 {
     if (group < 0 || (unsigned)group >= GLOW_Count_LightGroups())
         return false;

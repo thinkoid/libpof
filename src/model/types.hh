@@ -21,8 +21,8 @@ namespace pof::model {
 
 struct vertex_t
 {
-    geom::vec3_t< float > point{};
-    geom::vec3_t< float > norm{};
+    geom::vec_t point{};
+    geom::vec_t norm{};
     float u{};
     float v{};
     float facet_angle = -1;
@@ -35,24 +35,28 @@ operator==(const vertex_t &t, const vertex_t &o)
            t.facet_angle == o.facet_angle;
 }
 
+using vert_array_t = std::vector< vertex_t >;
 
 
-struct polygon_t
+
+struct poly_t
 {
-    std::vector< vertex_t > verts;
+    vert_array_t verts;
     int texture_id = -1;
-    geom::vec3_t< float > norm{};
+    geom::vec_t norm{};
 
     // This derived value is not saved to disk.
-    geom::vec3_t< float > centeroid{};
+    geom::vec_t centeroid{};
 };
 
 inline bool
-operator==(const polygon_t &t, const polygon_t &o)
+operator==(const poly_t &t, const poly_t &o)
 {
     return t.verts == o.verts && t.texture_id == o.texture_id &&
            t.norm == o.norm && t.centeroid == o.centeroid;
 }
+
+using poly_array_t = std::vector< poly_t >;
 
 class model_t;
 
@@ -65,13 +69,13 @@ struct sobj_t
     float radius{};
     float radius_override{};
     bool radius_overridden{};
-    geom::vec3_t< float > offset{};
+    geom::vec_t offset{};
 
-    geom::vec3_t< float > geometric_center{};
-    geom::vec3_t< float > bounding_box_min_point{};
-    geom::vec3_t< float > bounding_box_max_point{};
-    geom::vec3_t< float > bounding_box_min_point_override{};
-    geom::vec3_t< float > bounding_box_max_point_override{};
+    geom::vec_t geometric_center{};
+    geom::vec_t bounding_box_min_point{};
+    geom::vec_t bounding_box_max_point{};
+    geom::vec_t bounding_box_min_point_override{};
+    geom::vec_t bounding_box_max_point_override{};
     bool bounding_box_min_point_overridden{};
     bool bounding_box_max_point_overridden{};
 
@@ -82,16 +86,16 @@ struct sobj_t
     int movement_type = MNONE;
     int movement_axis = ANONE;
 
-    std::vector< polygon_t > polygons;
+    poly_array_t polygons;
     void Transform(model_t &model, int idx, const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation, bool transform_pivot,
+                   const geom::vec_t &translation, bool transform_pivot,
                    bool fixed_pivot);
 
 private:
     void TransformBefore(model_t &model, int idx);
     void TransformAfter(model_t &model, int idx,
                         const geom::transform_t &transform,
-                        const geom::vec3_t< float > &translation,
+                        const geom::vec_t &translation,
                         bool transform_pivot, bool fixed_pivot);
 };
 
@@ -117,27 +121,31 @@ operator==(const sobj_t &t, const sobj_t &o)
            t.movement_axis == o.movement_axis && t.polygons == o.polygons;
 }
 
+using sobj_array_t = std::vector< sobj_t >;
 
-struct crs_sect_t
+
+struct xsection_t
 {
     float depth{}, radius{};
 };
 
 inline bool
-operator==(const crs_sect_t &t, const crs_sect_t &o)
+operator==(const xsection_t &t, const xsection_t &o)
 {
     return t.depth == o.depth && t.radius == o.radius;
 }
+
+using xsection_array_t = std::vector< xsection_t >;
 
 
 struct eye_pos_t
 {
     int sobj_number = -1; // subobject number this eye is attached to
-    geom::vec3_t< float > sobj_offset{}; // offset from subobject
-    geom::vec3_t< float > normal{ 0, 0, 1 };
+    geom::vec_t sobj_offset{}; // offset from subobject
+    geom::vec_t normal{ 0, 0, 1 };
 
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -147,15 +155,17 @@ operator==(const eye_pos_t &t, const eye_pos_t &o)
            t.normal == o.normal;
 }
 
+using eye_array_t = std::vector< eye_pos_t >;
+
 
 struct special_t
 {
     std::string name;
     std::string properties = "$special=subsystem";
-    geom::vec3_t< float > point{};
+    geom::vec_t point{};
     float radius{};
     void Transform(model_t &model, const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -165,14 +175,16 @@ operator==(const special_t &t, const special_t &o)
            t.radius == o.radius;
 }
 
+using special_array_t = std::vector< special_t >;
+
 // GPNT/MPNT
 
 struct hardpoint_t
 {
-    geom::vec3_t< float > point{};
-    geom::vec3_t< float > norm{ 0, 0, 1 };
+    geom::vec_t point{};
+    geom::vec_t norm{ 0, 0, 1 };
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 inline bool
 operator==(const hardpoint_t &t, const hardpoint_t &o)
@@ -180,12 +192,14 @@ operator==(const hardpoint_t &t, const hardpoint_t &o)
     return t.point == o.point && t.norm == o.norm;
 }
 
+using hardpoint_array_t = std::vector< hardpoint_t >;
+
 struct slot_t
 {
     int type = GUN; // GUN/MISSILE
-    std::vector< hardpoint_t > muzzles;
+    hardpoint_array_t muzzles;
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -194,6 +208,8 @@ operator==(const slot_t &t, const slot_t &o)
     return t.type == o.type && t.muzzles == o.muzzles;
 }
 
+using slot_array_t = std::vector< slot_t >;
+
 
 struct turret_t
 {
@@ -201,10 +217,10 @@ struct turret_t
     int sobj_parent = -1; // parent subobject (the subobject with which this turret is associated) (*)
     int sobj_par_phys = -1; // physical parent subobject (the subobject to which the turret rotates) (*)
 
-    geom::vec3_t< float > turret_normal{};
-    std::vector< geom::vec3_t< float > > fire_points;
+    geom::vec_t turret_normal{};
+    geom::vec_array_t fire_points;
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -215,14 +231,16 @@ operator==(const turret_t &t, const turret_t &o)
            t.turret_normal == o.turret_normal && t.fire_points == o.fire_points;
 }
 
+using turret_array_t = std::vector< turret_t >;
+
 
 struct dock_point_t
 {
     std::string properties; // notes below
     std::vector< int > paths;
-    std::vector< hardpoint_t > dockpoints;
+    hardpoint_array_t dockpoints;
     void Transform(model_t &model, const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -232,15 +250,17 @@ operator==(const dock_point_t &t, const dock_point_t &o)
            t.dockpoints == o.dockpoints;
 }
 
+using dock_point_array_t = std::vector< dock_point_t >;
+
 
 struct thrust_glow_t
 {
-    geom::vec3_t< float > pos{};
-    geom::vec3_t< float > norm{ 0, 0, -1 }; // used to tell if behind glow
+    geom::vec_t pos{};
+    geom::vec_t norm{ 0, 0, -1 }; // used to tell if behind glow
     float radius{};
 
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -249,12 +269,14 @@ operator==(const thrust_glow_t &t, const thrust_glow_t &o)
     return t.pos == o.pos && t.norm == o.norm && t.radius == o.radius;
 }
 
+using thrust_glow_array_t = std::vector< thrust_glow_t >;
+
 struct thruster_t
 {
-    std::vector< thrust_glow_t > points;
+    thrust_glow_array_t points;
     std::string properties;
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -263,13 +285,15 @@ operator==(const thruster_t &t, const thruster_t &o)
     return t.points == o.points && t.properties == o.properties;
 }
 
+using thruster_array_t = std::vector< thruster_t >;
+
 
 struct shield_triangle_t
 {
-    geom::vec3_t< float > face_normal{};
-    geom::vec3_t< float > corners[3]{};
+    geom::vec_t face_normal{};
+    geom::vec_t corners[3]{};
     void Transform(model_t &model, const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -279,15 +303,17 @@ operator==(const shield_triangle_t &t, const shield_triangle_t &o)
            t.corners[1] == o.corners[1] && t.corners[2] == o.corners[2];
 }
 
+using shield_triangle_array_t = std::vector< shield_triangle_t >;
+
 
 struct insig_face_t
 {
-    geom::vec3_t< float > verts[3]{};
+    geom::vec_t verts[3]{};
     float u[3]{};
     float v[3]{};
 
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -299,17 +325,19 @@ operator==(const insig_face_t &t, const insig_face_t &o)
            t.v[2] == o.v[2];
 }
 
+using insig_face_array_t = std::vector< insig_face_t >;
+
 struct insig_generator_t
 {
-    geom::vec3_t< float > pos{};
-    geom::vec3_t< float > forward{ -1, 0, 0 };
-    geom::vec3_t< float > up{ 0, 1, 0 };
+    geom::vec_t pos{};
+    geom::vec_t forward{ -1, 0, 0 };
+    geom::vec_t up{ 0, 1, 0 };
     float radius = 3.0f;
     float distance = 0.005f;
     int subdivision = 128;
     float merge_eps = 0.9999f;
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -322,12 +350,12 @@ operator==(const insig_generator_t &t, const insig_generator_t &o)
 struct insig_t
 {
     int lod{};
-    geom::vec3_t< float > offset{}; // offset from center of ship
-    std::vector< insig_face_t > faces;
+    geom::vec_t offset{}; // offset from center of ship
+    insig_face_array_t faces;
 
     insig_generator_t generator;
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -337,14 +365,16 @@ operator==(const insig_t &t, const insig_t &o)
            t.generator == o.generator;
 }
 
+using insig_array_t = std::vector< insig_t >;
+
 
 struct pvert_t
 {
-    geom::vec3_t< float > pos{};
+    geom::vec_t pos{};
     float radius{};
 
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -353,13 +383,15 @@ operator==(const pvert_t &t, const pvert_t &o)
     return t.pos == o.pos && t.radius == o.radius;
 }
 
+using pvert_array_t = std::vector< pvert_t >;
+
 struct path_t
 {
     std::string name;
     std::string parent;
-    std::vector< pvert_t > verts;
+    pvert_array_t verts;
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -367,6 +399,8 @@ operator==(const path_t &t, const path_t &o)
 {
     return t.name == o.name && t.parent == o.parent && t.verts == o.verts;
 }
+
+using path_array_t = std::vector< path_t >;
 
 
 struct glow_array_t
@@ -378,9 +412,9 @@ struct glow_array_t
     int LOD{};
     int type{};
     std::string properties;
-    std::vector< thrust_glow_t > lights;
+    thrust_glow_array_t lights;
     void Transform(const geom::transform_t &transform,
-                   const geom::vec3_t< float > &translation);
+                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -400,11 +434,11 @@ struct header_data
     float max_radius_override{}; // custom maximum radius of entire ship
     bool max_radius_overridden{};
 
-    geom::vec3_t< float > min_bounding{}; // min bounding box point
-    geom::vec3_t< float > max_bounding{}; // max bounding box point
-    geom::vec3_t< float >
+    geom::vec_t min_bounding{}; // min bounding box point
+    geom::vec_t max_bounding{}; // max bounding box point
+    geom::vec_t
         min_bounding_override{}; // user-specified override for min bounding box point
-    geom::vec3_t< float >
+    geom::vec_t
         max_bounding_override{}; // user-specified override for max bounding box point
     bool min_bounding_overridden{};
     bool max_bounding_overridden{};
@@ -414,12 +448,12 @@ struct header_data
     std::vector< int > debris_pieces; // same as details, but stores debris instead
 
     float mass{}; // mass of the entire model
-    geom::vec3_t< float > mass_center{};
+    geom::vec_t mass_center{};
 
     float MOI[3][3]{ { 1.0f, 0.0f, 0.0f },
                      { 0.0f, 1.0f, 0.0f },
                      { 0.0f, 0.0f, 1.0f } };
-    std::vector< crs_sect_t >
+    xsection_array_t
         cross_sections; // FS2 uses this to split exploding ships
     // i'd do muzzle_light for FS2 - but it's useless
 };
@@ -450,6 +484,8 @@ struct bsp_cache_t
     std::vector< char > bsp_data;
     bool changed = false;
 };
+
+using bsp_cache_array_t = std::vector< bsp_cache_t >;
 
 
 } // namespace pof::model

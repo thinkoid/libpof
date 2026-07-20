@@ -5,14 +5,12 @@
 #include <cassert>
 #include <type_traits>
 
-static_assert(std::is_same_v< geom::vec3_t< float >, std::array< float, 3 > >);
-static_assert(std::is_same_v< geom::vec3_t< double >, std::array< double, 3 > >);
+static_assert(std::is_same_v< geom::vec_t, std::array< float, 3 > >);
 
 namespace {
 
 void
-assert_vector(const geom::vec3_t< float > &actual,
-              const geom::vec3_t< float > &expected)
+assert_vector(const geom::vec_t &actual, const geom::vec_t &expected)
 {
     assert(actual == expected);
 }
@@ -22,7 +20,7 @@ assert_vector(const geom::vec3_t< float > &actual,
 int
 main()
 {
-    geom::vec3_t< float > value{ 1.0f, 2.0f, 3.0f };
+    geom::vec_t value{ 1.0f, 2.0f, 3.0f };
     assert(value[0] == 1.0f);
     assert(value[1] == 2.0f);
     assert(value[2] == 3.0f);
@@ -30,23 +28,23 @@ main()
     value[1] = 4.0f;
     assert(value[1] == 4.0f);
 
-    geom::vec3_t< double > arithmetic{ 1.0, 2.0, 3.0 };
-    arithmetic += geom::vec3_t< double >{ 3.0, 2.0, 1.0 };
-    assert((arithmetic == geom::vec3_t< double >{ 4.0, 4.0, 4.0 }));
-    assert((arithmetic - geom::vec3_t< double >{ 1.0, 2.0, 3.0 } ==
-            geom::vec3_t< double >{ 3.0, 2.0, 1.0 }));
-    arithmetic *= 2.0;
-    assert((arithmetic == geom::vec3_t< double >{ 8.0, 8.0, 8.0 }));
-    assert((arithmetic / 4.0 == geom::vec3_t< double >{ 2.0, 2.0, 2.0 }));
-    assert((0.5 * arithmetic == geom::vec3_t< double >{ 4.0, 4.0, 4.0 }));
+    geom::vec_t arithmetic{ 1.0f, 2.0f, 3.0f };
+    arithmetic += geom::vec_t{ 3.0f, 2.0f, 1.0f };
+    assert((arithmetic == geom::vec_t{ 4.0f, 4.0f, 4.0f }));
+    assert((arithmetic - geom::vec_t{ 1.0f, 2.0f, 3.0f } ==
+            geom::vec_t{ 3.0f, 2.0f, 1.0f }));
+    arithmetic *= 2.0f;
+    assert((arithmetic == geom::vec_t{ 8.0f, 8.0f, 8.0f }));
+    assert((arithmetic / 4.0f == geom::vec_t{ 2.0f, 2.0f, 2.0f }));
+    assert((0.5f * arithmetic == geom::vec_t{ 4.0f, 4.0f, 4.0f }));
 
     assert(geom::hash_of(value) == geom::hash_of(value));
 
     assert_vector(geom::cross({ 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }),
                   { 0.0f, 0.0f, 1.0f });
 
-    geom::vec3_t< float > min{ -1.0f, -1.0f, -1.0f };
-    geom::vec3_t< float > max{ 1.0f, 1.0f, 1.0f };
+    geom::vec_t min{ -1.0f, -1.0f, -1.0f };
+    geom::vec_t max{ 1.0f, 1.0f, 1.0f };
     geom::expand_bounds(min, max, { -2.0f, 3.0f, 0.5f });
     assert_vector(min, { -2.0f, -1.0f, -1.0f });
     assert_vector(max, { 1.0f, 3.0f, 1.0f });

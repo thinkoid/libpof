@@ -74,15 +74,15 @@ private:
     unsigned int PNT_SlotCount(int mode);
     unsigned int PNT_PointCount(int mode, int slot);
     bool PNT_GetPoint(int mode, int slot, int point_num,
-                      geom::vec3_t< float > &point, geom::vec3_t< float > &norm);
+                      geom::vec_t &point, geom::vec_t &norm);
 
     // Turret-bank readers shared by the TGUN_/TMIS_ accessors (mode 0 = gun, 1 = missile)
     unsigned int T_Count_Banks(int mode);
     unsigned int T_Count_Points(int mode, int bank);
     bool T_Get_Bank(int mode, int bank, int &sobj_parent, int &sobj_par_phys,
-                    geom::vec3_t< float > &normal);
+                    geom::vec_t &normal);
     bool T_Get_FirePoint(int mode, int bank, int point,
-                         geom::vec3_t< float > &pos);
+                         geom::vec_t &pos);
 
     void ClearAllData();
 
@@ -126,16 +126,16 @@ public:
     // Header Functions
     float HDR2_Get_MaxRadius() { return header.max_radius; }
 
-    geom::vec3_t< float > HDR2_Get_MinBound() { return header.min_bounding; }
+    geom::vec_t HDR2_Get_MinBound() { return header.min_bounding; }
 
-    geom::vec3_t< float > HDR2_Get_MaxBound() { return header.max_bounding; }
+    geom::vec_t HDR2_Get_MaxBound() { return header.max_bounding; }
 
     void HDR2_Get_Details(int &num, std::vector< int > &SOBJ_nums);
     void HDR2_Get_Debris(int &num, std::vector< int > &SOBJ_nums);
 
     float HDR2_Get_Mass() { return header.mass; }
 
-    geom::vec3_t< float > HDR2_Get_MassCenter() { return header.mass_center; }
+    geom::vec_t HDR2_Get_MassCenter() { return header.mass_center; }
 
     void HDR2_Get_MomentInertia(float inertia[3][3]);
     void HDR2_Get_CrossSections(int &num, std::vector< cross_section_t > &sections);
@@ -146,10 +146,10 @@ public:
 
     bool OBJ2_Get_Radius(int SOBJNum, float &rad);
     bool OBJ2_Get_Parent(int SOBJNum, int &parent);
-    bool OBJ2_Get_Offset(int SOBJNum, geom::vec3_t< float > &offset);
-    bool OBJ2_Get_GeoCenter(int SOBJNum, geom::vec3_t< float > &GeoCent);
-    bool OBJ2_Get_BoundingMin(int SOBJNum, geom::vec3_t< float > &min);
-    bool OBJ2_Get_BoundingMax(int SOBJNum, geom::vec3_t< float > &max);
+    bool OBJ2_Get_Offset(int SOBJNum, geom::vec_t &offset);
+    bool OBJ2_Get_GeoCenter(int SOBJNum, geom::vec_t &GeoCent);
+    bool OBJ2_Get_BoundingMin(int SOBJNum, geom::vec_t &min);
+    bool OBJ2_Get_BoundingMax(int SOBJNum, geom::vec_t &max);
     bool OBJ2_Get_Name(int SOBJNum, std::string &name);
     bool OBJ2_Get_Props(int SOBJNum, std::string &properties);
     bool OBJ2_Get_MoveType(int SOBJNum, int &type);
@@ -160,7 +160,7 @@ public:
     //'SPCL' specials functions
     unsigned int SPCL_Count();
     bool SPCL_Get_Special(int num, std::string &Name, std::string &Properties,
-                          geom::vec3_t< float > &point, float &radius);
+                          geom::vec_t &point, float &radius);
 
     //GPNT and MPNT
     //These functions are just moded aliases for the underlying PNT_ readers
@@ -169,8 +169,8 @@ public:
 
     unsigned int GPNT_PointCount(int slot) { return PNT_PointCount(0, slot); }
 
-    bool GPNT_GetPoint(int slot, int point_num, geom::vec3_t< float > &point,
-                       geom::vec3_t< float > &norm)
+    bool GPNT_GetPoint(int slot, int point_num, geom::vec_t &point,
+                       geom::vec_t &norm)
     {
         return PNT_GetPoint(0, slot, point_num, point, norm);
     }
@@ -179,8 +179,8 @@ public:
 
     unsigned int MPNT_PointCount(int slot) { return PNT_PointCount(1, slot); }
 
-    bool MPNT_GetPoint(int slot, int point_num, geom::vec3_t< float > &point,
-                       geom::vec3_t< float > &norm)
+    bool MPNT_GetPoint(int slot, int point_num, geom::vec_t &point,
+                       geom::vec_t &norm)
     {
         return PNT_GetPoint(1, slot, point_num, point, norm);
     }
@@ -193,12 +193,12 @@ public:
     unsigned int TGUN_Count_Points(int bank) { return T_Count_Points(0, bank); }
 
     bool TGUN_Get_Bank(int bank, int &sobj_parent, int &sobj_par_phys,
-                       geom::vec3_t< float > &normal)
+                       geom::vec_t &normal)
     {
         return T_Get_Bank(0, bank, sobj_parent, sobj_par_phys, normal);
     }
 
-    bool TGUN_Get_FirePoint(int bank, int point, geom::vec3_t< float > &pos)
+    bool TGUN_Get_FirePoint(int bank, int point, geom::vec_t &pos)
     {
         return T_Get_FirePoint(0, bank, point, pos);
     }
@@ -208,12 +208,12 @@ public:
     unsigned int TMIS_Count_Points(int bank) { return T_Count_Points(1, bank); }
 
     bool TMIS_Get_Bank(int bank, int &sobj_parent, int &sobj_par_phys,
-                       geom::vec3_t< float > &normal)
+                       geom::vec_t &normal)
     {
         return T_Get_Bank(1, bank, sobj_parent, sobj_par_phys, normal);
     }
 
-    bool TMIS_Get_FirePoint(int bank, int point, geom::vec3_t< float > &pos)
+    bool TMIS_Get_FirePoint(int bank, int point, geom::vec_t &pos)
     {
         return T_Get_FirePoint(1, bank, point, pos);
     }
@@ -224,8 +224,8 @@ public:
     unsigned int DOCK_Count_Points(int dock);
 
     bool DOCK_Get_SplinePath(int dock, int spline_path_num, int &path);
-    bool DOCK_Get_Point(int dock, int point, geom::vec3_t< float > &pnt,
-                        geom::vec3_t< float > &norm);
+    bool DOCK_Get_Point(int dock, int point, geom::vec_t &pnt,
+                        geom::vec_t &norm);
     bool DOCK_Get_DockProps(int dock, std::string &properties);
 
     // FUEL Functions
@@ -233,8 +233,8 @@ public:
     unsigned int FUEL_Count_Glows(int thruster);
 
     bool FUEL_Get_GlowPoint(int thruster, int gp, float &radius,
-                            geom::vec3_t< float > &pos,
-                            geom::vec3_t< float > &norm);
+                            geom::vec_t &pos,
+                            geom::vec_t &norm);
     bool FUEL_Get_ThrusterProps(int thruster, std::string &properties);
 
     // GLOW Functions
@@ -243,8 +243,8 @@ public:
     unsigned int GLOW_Count_Glows(int group);
 
     bool GLOW_Get_GlowPoint(int group, int gp, float &radius,
-                            geom::vec3_t< float > &pos,
-                            geom::vec3_t< float > &norm);
+                            geom::vec_t &pos,
+                            geom::vec_t &norm);
     bool GLOW_Get_Group(int group, int &disp_time, int &on_time, int &off_time,
                         int &obj_parent, int &LOD, int &type,
                         std::string &properties);
@@ -253,36 +253,36 @@ public:
     unsigned int SHLD_Count_Vertices();
     unsigned int SHLD_Count_Faces();
 
-    bool SHLD_Get_Face(int face, geom::vec3_t< float > &normal, int fcs[3],
+    bool SHLD_Get_Face(int face, geom::vec_t &normal, int fcs[3],
                        int nbs[3]);
-    bool SHLD_Get_Vertex(int vertex, geom::vec3_t< float > &vert);
+    bool SHLD_Get_Vertex(int vertex, geom::vec_t &vert);
 
     // EYE Functions
     unsigned int EYE_Count_Eyes();
-    bool EYE_Get_Eye(int eye, int &sobj_num, geom::vec3_t< float > &offset,
-                     geom::vec3_t< float > &normal);
+    bool EYE_Get_Eye(int eye, int &sobj_num, geom::vec_t &offset,
+                     geom::vec_t &normal);
 
     // ACEN Functions
-    geom::vec3_t< float > ACEN_Get_acen();
+    geom::vec_t ACEN_Get_acen();
 
     // INSG Functions
     unsigned int INSG_Count_Insignia();
     unsigned int INSG_Count_Vertecies(int insig);
     unsigned int INSG_Count_Faces(int insig);
 
-    bool INSG_Get_Insignia(int insig, int &lod, geom::vec3_t< float > &offset);
+    bool INSG_Get_Insignia(int insig, int &lod, geom::vec_t &offset);
     bool INSG_Get_Insig_Vertex(int insig, int vert,
-                               geom::vec3_t< float > &vertex);
+                               geom::vec_t &vertex);
     bool INSG_Get_Insig_Face(int insig, int face, int vert_indecies[3],
-                             geom::vec3_t< float > &u_tex_coord,
-                             geom::vec3_t< float > &v_tex_coord);
+                             geom::vec_t &u_tex_coord,
+                             geom::vec_t &v_tex_coord);
 
     // PATH Functions
     unsigned int PATH_Count_Paths();
     unsigned int PATH_Count_Verts(int path);
 
     bool PATH_Get_Path(int path, std::string &name, std::string &parents);
-    bool PATH_Get_Vert(int path, int vert, geom::vec3_t< float > &point,
+    bool PATH_Get_Vert(int path, int vert, geom::vec_t &point,
                        float &rad);
 
     // PINF Functions

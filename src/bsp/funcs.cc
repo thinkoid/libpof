@@ -10,8 +10,8 @@
 
 namespace pof::bsp {
 
-geom::vec3_t< float >
-POFTranslate(geom::vec3_t< float > v)
+geom::vec_t
+POFTranslate(geom::vec_t v)
 {
     v[0] = -v[0];
     return v;
@@ -22,7 +22,7 @@ POFTranslate(geom::vec3_t< float > v)
 
 void
 BSPTransPMF(unsigned int offset, unsigned char *data, defpoints_t &points,
-            std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys)
+            pof::model::poly_array_t &polygons, unsigned int &upolys)
 {
     block_header_t blkhdr;
     unsigned char *curpos = data + offset;
@@ -68,13 +68,13 @@ BSPTransPMF(unsigned int offset, unsigned char *data, defpoints_t &points,
 
 void
 TranslateFPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
-               std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys)
+               pof::model::poly_array_t &polygons, unsigned int &upolys)
 {
     block_header_t blkhdr;
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
-    pof::model::polygon_t temp_poly;
+    pof::model::poly_t temp_poly;
 
     flat_poly_t fpoly;
     fpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
@@ -107,14 +107,14 @@ TranslateFPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
 
 void
 TranslateTPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
-               std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys)
+               pof::model::poly_array_t &polygons, unsigned int &upolys)
 {
     block_header_t blkhdr;
     unsigned char *curpos = data + offset;
     blkhdr.Read((char *)curpos);
 
     tmap_poly_t tpoly;
-    pof::model::polygon_t temp_poly;
+    pof::model::poly_t temp_poly;
 
     tpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
     // 2^32-1 = 4294967295
@@ -149,7 +149,7 @@ TranslateTPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
 
 void
 InterpretSortNorm(unsigned int offset, unsigned char *data, defpoints_t &points,
-                  std::vector< pof::model::polygon_t > &polygons, unsigned int &upolys)
+                  pof::model::poly_array_t &polygons, unsigned int &upolys)
 {
     block_header_t blkhdr;
     sort_norm_t snorm;

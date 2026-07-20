@@ -46,18 +46,18 @@ defpoints_t::Read(char *buffer, block_header_t hdr)
     // buffer now in alignment to read the vertex data;
 
     for (int i = 0; i < n_verts; i++) {
-        memcpy(&vertex_data[i].vertex, buffer, sizeof(geom::vec3_t< float >));
-        buffer += sizeof(geom::vec3_t< float >);
+        memcpy(&vertex_data[i].vertex, buffer, sizeof(geom::vec_t));
+        buffer += sizeof(geom::vec_t);
 
         if (int(norm_counts[i]) > 0) {
             vertex_data[i].norms.resize(norm_counts[i]);
             memcpy(&vertex_data[i].norms.front(), buffer,
-                   sizeof(geom::vec3_t< float >) * int(norm_counts[i]));
+                   sizeof(geom::vec_t) * int(norm_counts[i]));
             size_t normal_offset = normals.size();
             normals.resize(normals.size() + norm_counts[i]);
             memcpy(&normals.front() + normal_offset, buffer,
-                   sizeof(geom::vec3_t< float >) * int(norm_counts[i]));
-            buffer += (sizeof(geom::vec3_t< float >) * norm_counts[i]);
+                   sizeof(geom::vec_t) * int(norm_counts[i]));
+            buffer += (sizeof(geom::vec_t) * norm_counts[i]);
         }
         else
             vertex_data[i].norms.clear();
@@ -88,7 +88,7 @@ defpoints_t::MySize()
     }
 
     return (20 + n_verts +
-            (sizeof(geom::vec3_t< float >) * (Collector + n_verts)));
+            (sizeof(geom::vec_t) * (Collector + n_verts)));
 }
 
 
@@ -110,11 +110,11 @@ flat_poly_t::Read(char *buffer, block_header_t hdr)
 {
     head = hdr;
 
-    memcpy(&normal, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
+    memcpy(&normal, buffer, sizeof(geom::vec_t));
+    buffer += sizeof(geom::vec_t);
 
-    memcpy(&center, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
+    memcpy(&center, buffer, sizeof(geom::vec_t));
+    buffer += sizeof(geom::vec_t);
 
     memcpy(&radius, buffer, sizeof(float));
     buffer += sizeof(float);
@@ -169,11 +169,11 @@ tmap_poly_t::Read(char *buffer, block_header_t hdr)
 {
     head = hdr;
 
-    memcpy(&normal, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
+    memcpy(&normal, buffer, sizeof(geom::vec_t));
+    buffer += sizeof(geom::vec_t);
 
-    memcpy(&center, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
+    memcpy(&center, buffer, sizeof(geom::vec_t));
+    buffer += sizeof(geom::vec_t);
 
     memcpy(&radius, buffer, sizeof(float));
     buffer += sizeof(float);
@@ -200,11 +200,11 @@ sort_norm_t::Read(char *buffer, block_header_t hdr)
 {
     head = hdr;
 
-    memcpy(&plane_normal, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
+    memcpy(&plane_normal, buffer, sizeof(geom::vec_t));
+    buffer += sizeof(geom::vec_t);
 
-    memcpy(&plane_point, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
+    memcpy(&plane_point, buffer, sizeof(geom::vec_t));
+    buffer += sizeof(geom::vec_t);
 
     memcpy(&reserved, buffer, sizeof(int));
     buffer += sizeof(int);
@@ -224,11 +224,11 @@ sort_norm_t::Read(char *buffer, block_header_t hdr)
     memcpy(&online_offset, buffer, sizeof(int));
     buffer += sizeof(int);
 
-    memcpy(&min_bounding_box_point, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
+    memcpy(&min_bounding_box_point, buffer, sizeof(geom::vec_t));
+    buffer += sizeof(geom::vec_t);
 
-    memcpy(&max_bounding_box_point, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
+    memcpy(&max_bounding_box_point, buffer, sizeof(geom::vec_t));
+    buffer += sizeof(geom::vec_t);
 
     return MySize();
 }
