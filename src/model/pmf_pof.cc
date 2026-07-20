@@ -82,9 +82,9 @@ model_t::LoadFromPOF(std::string filename)
 
     for (i = 0; i < eyes.size(); i++) {
         poffile.EYE_Get_Eye(i, eyes[i].sobj_number, eyes[i].sobj_offset,
-                            eyes[i].normal);
+                            eyes[i].norm);
         eyes[i].sobj_offset = pof::bsp::POFTranslate(eyes[i].sobj_offset);
-        eyes[i].normal = pof::bsp::POFTranslate(eyes[i].normal);
+        eyes[i].norm = pof::bsp::POFTranslate(eyes[i].norm);
     }
 
     // SPCL
@@ -132,10 +132,10 @@ model_t::LoadFromPOF(std::string filename)
 
     for (i = 0; i < poffile.TGUN_Count_Banks(); i++) {
         turrets[i].type = GUN;
-        poffile.TGUN_Get_Bank(i, turrets[i].sobj_parent, turrets[i].sobj_par_phys,
-                              turrets[i].turret_normal);
+        poffile.TGUN_Get_Bank(i, turrets[i].parent, turrets[i].physical_parent,
+                              turrets[i].norm);
 
-        turrets[i].turret_normal = pof::bsp::POFTranslate(turrets[i].turret_normal);
+        turrets[i].norm = pof::bsp::POFTranslate(turrets[i].norm);
 
         turrets[i].fire_points.resize(poffile.TGUN_Count_Points(i));
 
@@ -148,11 +148,11 @@ model_t::LoadFromPOF(std::string filename)
     k = poffile.TGUN_Count_Banks();
     for (i = 0; i < poffile.TMIS_Count_Banks(); i++) {
         turrets[i + k].type = GUN;
-        poffile.TMIS_Get_Bank(i, turrets[i + k].sobj_parent,
-                              turrets[i + k].sobj_par_phys,
-                              turrets[i + k].turret_normal);
+        poffile.TMIS_Get_Bank(i, turrets[i + k].parent,
+                              turrets[i + k].physical_parent,
+                              turrets[i + k].norm);
 
-        turrets[i + k].turret_normal = pof::bsp::POFTranslate(turrets[i + k].turret_normal);
+        turrets[i + k].norm = pof::bsp::POFTranslate(turrets[i + k].norm);
 
         turrets[i + k].fire_points.resize(poffile.TMIS_Count_Points(i));
 
@@ -193,14 +193,14 @@ model_t::LoadFromPOF(std::string filename)
     for (i = 0; i < poffile.FUEL_Count_Thrusters(); i++) {
         poffile.FUEL_Get_ThrusterProps(i, thrusters[i].properties);
 
-        thrusters[i].points.resize(poffile.FUEL_Count_Glows(i));
+        thrusters[i].glow_points.resize(poffile.FUEL_Count_Glows(i));
         for (j = 0; j < poffile.FUEL_Count_Glows(i); j++) {
-            poffile.FUEL_Get_GlowPoint(i, j, thrusters[i].points[j].radius,
-                                       thrusters[i].points[j].pos,
-                                       thrusters[i].points[j].norm);
-            thrusters[i].points[j].pos = pof::bsp::POFTranslate(thrusters[i].points[j].pos);
-            thrusters[i].points[j].norm = pof::bsp::POFTranslate(
-                thrusters[i].points[j].norm);
+            poffile.FUEL_Get_GlowPoint(i, j, thrusters[i].glow_points[j].radius,
+                                       thrusters[i].glow_points[j].pos,
+                                       thrusters[i].glow_points[j].norm);
+            thrusters[i].glow_points[j].pos = pof::bsp::POFTranslate(thrusters[i].glow_points[j].pos);
+            thrusters[i].glow_points[j].norm = pof::bsp::POFTranslate(
+                thrusters[i].glow_points[j].norm);
         }
     }
 
@@ -208,9 +208,9 @@ model_t::LoadFromPOF(std::string filename)
     shield_mesh.resize(poffile.SHLD_Count_Faces());
     int fcs[3], nbs[3];
     for (i = 0; i < shield_mesh.size(); i++) {
-        poffile.SHLD_Get_Face(i, shield_mesh[i].face_normal, fcs, nbs);
+        poffile.SHLD_Get_Face(i, shield_mesh[i].norm, fcs, nbs);
 
-        shield_mesh[i].face_normal = pof::bsp::POFTranslate(shield_mesh[i].face_normal);
+        shield_mesh[i].norm = pof::bsp::POFTranslate(shield_mesh[i].norm);
 
         for (j = 0; j < 3; j++) {
             poffile.SHLD_Get_Vertex(fcs[j], shield_mesh[i].corners[j]);

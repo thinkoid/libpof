@@ -139,7 +139,7 @@ sobj_t::TransformAfter(model_t &model, int idx,
     // Turrets:
     for (int i = 0; i < model.GetTurretCount(); i++) {
         turret_t &turret = model.Turret(i);
-        if (turret.sobj_par_phys == idx) {
+        if (turret.physical_parent == idx) {
             turret.Transform(transform, subtranslation);
         }
     }
@@ -175,7 +175,7 @@ void
 turret_t::Transform(const geom::transform_t &transform,
                       const geom::vec_t &translation)
 {
-    turret_normal = geom::safe_unit_from(transform * turret_normal);
+    norm = geom::safe_unit_from(transform * norm);
     for (geom::vec_array_t::iterator it = fire_points.begin();
          it < fire_points.end(); ++it) {
         *it = transform * *it + translation;
@@ -187,7 +187,7 @@ eye_pos_t::Transform(const geom::transform_t &transform,
                        const geom::vec_t &translation)
 {
     sobj_offset = transform * sobj_offset + translation;
-    normal = geom::safe_unit_from(transform * normal);
+    norm = geom::safe_unit_from(transform * norm);
 }
 
 void
@@ -204,8 +204,8 @@ void
 thruster_t::Transform(const geom::transform_t &transform,
                         const geom::vec_t &translation)
 {
-    for (thrust_glow_array_t::iterator it = points.begin();
-         it < points.end(); ++it) {
+    for (thrust_glow_array_t::iterator it = glow_points.begin();
+         it < glow_points.end(); ++it) {
         it->Transform(transform, translation);
     }
 }
@@ -301,7 +301,7 @@ shield_triangle_t::Transform(model_t &model,
                                const geom::transform_t &transform,
                                const geom::vec_t &translation)
 {
-    face_normal = geom::safe_unit_from(transform * face_normal);
+    norm = geom::safe_unit_from(transform * norm);
     header_data header = model.get_header();
     for (int i = 0; i < 3; i++) {
         corners[i] = transform * corners[i] + translation;

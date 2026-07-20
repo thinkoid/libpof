@@ -146,7 +146,7 @@ struct eye_pos_t
 {
     int sobj_number = -1; // subobject number this eye is attached to
     geom::vec_t sobj_offset{}; // offset from subobject
-    geom::vec_t normal{ 0, 0, 1 };
+    geom::vec_t norm{ 0, 0, 1 };
 
     void Transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
@@ -156,7 +156,7 @@ inline bool
 operator==(const eye_pos_t &t, const eye_pos_t &o)
 {
     return t.sobj_number == o.sobj_number && t.sobj_offset == o.sobj_offset &&
-           t.normal == o.normal;
+           t.norm == o.norm;
 }
 
 using eye_array_t = std::vector< eye_pos_t >;
@@ -220,10 +220,10 @@ using slot_array_t = std::vector< slot_t >;
 struct turret_t
 {
     int type = GUN; // GUN/MISSILE
-    int sobj_parent = -1; // parent subobject (the subobject with which this turret is associated) (*)
-    int sobj_par_phys = -1; // physical parent subobject (the subobject to which the turret rotates) (*)
+    int parent = -1; // parent subobject (the subobject with which this turret is associated) (*)
+    int physical_parent = -1; // physical parent subobject (the subobject to which the turret rotates) (*)
 
-    geom::vec_t turret_normal{}; // rest/aim direction
+    geom::vec_t norm{}; // rest/aim direction
     geom::vec_array_t fire_points; // barrel muzzle positions
 
     void Transform(const geom::transform_t &transform,
@@ -233,9 +233,9 @@ struct turret_t
 inline bool
 operator==(const turret_t &t, const turret_t &o)
 {
-    return t.type == o.type && t.sobj_parent == o.sobj_parent &&
-           t.sobj_par_phys == o.sobj_par_phys &&
-           t.turret_normal == o.turret_normal && t.fire_points == o.fire_points;
+    return t.type == o.type && t.parent == o.parent &&
+           t.physical_parent == o.physical_parent &&
+           t.norm == o.norm && t.fire_points == o.fire_points;
 }
 
 using turret_array_t = std::vector< turret_t >;
@@ -280,7 +280,7 @@ using thrust_glow_array_t = std::vector< thrust_glow_t >;
 
 struct thruster_t
 {
-    thrust_glow_array_t points;
+    thrust_glow_array_t glow_points;
     std::string properties;
     void Transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
@@ -289,7 +289,7 @@ struct thruster_t
 inline bool
 operator==(const thruster_t &t, const thruster_t &o)
 {
-    return t.points == o.points && t.properties == o.properties;
+    return t.glow_points == o.glow_points && t.properties == o.properties;
 }
 
 using thruster_array_t = std::vector< thruster_t >;
@@ -297,7 +297,7 @@ using thruster_array_t = std::vector< thruster_t >;
 
 struct shield_triangle_t
 {
-    geom::vec_t face_normal{};
+    geom::vec_t norm{};
     geom::vec_t corners[3]{};
     void Transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec_t &translation);
@@ -306,7 +306,7 @@ struct shield_triangle_t
 inline bool
 operator==(const shield_triangle_t &t, const shield_triangle_t &o)
 {
-    return t.face_normal == o.face_normal && t.corners[0] == o.corners[0] &&
+    return t.norm == o.norm && t.corners[0] == o.corners[0] &&
            t.corners[1] == o.corners[1] && t.corners[2] == o.corners[2];
 }
 
