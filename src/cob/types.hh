@@ -1,4 +1,5 @@
 // -*- mode: c++; -*-
+
 #pragma once
 
 // In-memory representations of the chunks in a Caligari trueSpace object

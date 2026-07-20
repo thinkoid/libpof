@@ -1,4 +1,5 @@
 // -*- mode: c++; -*-
+
 #pragma once
 
 // The COB file handler: reads/edits/writes a Caligari object file and

@@ -10,6 +10,7 @@
 //  We're only doing one level of indirection (array management)
 //  from the internal data, to the class, the GUI has raw access otherwise
 
+
 #pragma once
 
 #include <geometry/vec3d.hh>

@@ -1,4 +1,5 @@
 // -*- mode: c++; -*-
+
 #pragma once
 
 // The BSP/IDTA data handler: reads and writes the blocks of a POF BSP tree.

@@ -1,6 +1,7 @@
 // -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format data structures
 
+
 #pragma once
 
 #include <geometry/vec3d.hh>

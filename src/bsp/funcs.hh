@@ -1,4 +1,5 @@
 // -*- mode: c++; -*-
+
 #pragma once
 
 // POF BSP tree construction, packing, and rendering.

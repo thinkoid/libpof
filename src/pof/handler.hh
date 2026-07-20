@@ -1,4 +1,5 @@
 // -*- mode: c++; -*-
+
 #pragma once
 
 // The POF file handler: the working representation of a Parallax Object File,
