@@ -80,10 +80,7 @@ document_t::load(const QUrl &url)
 
     m_model->Reset();
 
-    const std::string p = path.toStdString();
-    const int rc = path.endsWith(QStringLiteral(".pmf"), Qt::CaseInsensitive)
-        ? m_model->LoadFromPMF(p)
-        : m_model->LoadFromPOF(p);
+    const int rc = m_model->LoadFromPOF(path.toStdString());
 
     clear_groups();
 

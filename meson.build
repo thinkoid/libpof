@@ -28,14 +28,12 @@ cpp_args = cpp.get_supported_arguments(
     '-fext-numeric-literals',
 )
 
-# The POF model library: reads/writes Parallax Object Files as pure geometry
-# data, free of any GUI or renderer. The Qt viewer links against this.
-# Parked (present but out of build): cob/, dae/, vp/, model/pmf_cob.cc,
-# model/pmf_dae.cc, geometry/geo_sphere.cc -- the format converters and the
-# GL-only geosphere, kept as the seed for future format work.
+# The POF model library: reads Parallax Object Files into pure geometry data,
+# free of any GUI or renderer. The Qt viewer links against this. This is a
+# read-only viewer path -- the POF/PMF writers, the COB/DAE/VP converters, and
+# the BSP-compiler have all been removed (see git history).
 pof_sources = files(
     'src/bsp/funcs.cc',
-    'src/bsp/handler.cc',
     'src/bsp/types.cc',
     'src/geometry/matrix.cc',
     'src/geometry/transform.cc',

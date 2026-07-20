@@ -22,10 +22,6 @@
 #include <string>
 #include <vector>
 
-#define PMF_VERSION 103
-#define PMF_MIN_VERSION 100
-#define PMF_MAX_VERSION PMF_VERSION
-
 enum CHUNK {
     ROOT,
     HDR2,
@@ -99,9 +95,6 @@ private:
     // priv funcs
     int FindTexture(std::string name);
 
-    bool PMFObj_to_POFObj2(int src_num, pof::object_chunk_t &dst, bool &bsp_compiled,
-                           float &model_radius);
-
     inline void POFTranslateBoundingBoxes(geom::vec3_t< float > &min,
                                           geom::vec3_t< float > &max)
     {
@@ -110,14 +103,7 @@ private:
         max[0] = temp;
     }
 
-    geom::mat3_t< float > moi_recalculate(float X, float Z, float xw, float zw);
-    geom::mat3_t< float > moi_recalculate(float X, float Z, float xw, float zw,
-                                          float Y, float dy);
-    bool moi_colide(std::vector< geom::vec3_t< float > > &cpoints, float x,
-                    float z);
-
 public:
-    geom::mat3_t< float > moi_recalculate(int Xres, int Yres);
     geom::vec3_t< float > OffsetFromParent(int ObjNum);
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
@@ -153,44 +139,8 @@ public:
         bsp_cache.clear();
         can_bsp_cache = false;
     }
-    // Loaders
-    int LoadFromPMF(std::string filename); //PMF = PCS Model File
+    // Loader
     int LoadFromPOF(std::string filename);
-
-    int LoadFromCOB(std::string filename, float scaler, bool useFilter);
-    int LoadFromDAE(std::string filename, bool mirror_x, bool mirror_y,
-                    bool mirror_z);
-
-    //geometery manipulation
-
-    //splits the poly at position I into two seperate polyogns, along the ith and jth vert
-    static bool split_poly(std::vector< polygon_t > &polys, int I, int i,
-                           int j);
-
-    //poly fixing
-
-    //fixes a convex polygon within a list
-    //also fixes polygons whith more than 20 points
-    static void filter_polygon(std::vector< polygon_t > &polys, int i);
-
-    //calls the above on all polys in a list
-    static void filter_geometry(std::vector< polygon_t > &polys);
-
-    // brute-force recovers the smoothing angle numbers for each polygon
-    void Calculate_Smoothing_Data(
-        int &sobjs_comp); // will IMMEDIATELY TERMINATE if has_fullsmoothing_data == true
-
-    // Savers
-    int SaveToPMF(std::string filename); // PMF = PCS Model File
-    int SaveToPOF(std::string filename);
-
-    int SaveToCOB(std::string filename, float scaler);
-
-    // These functions don't actually work, and they're not likely to - just kept here for historical purposes
-    // the ASE format was found to be unreliable
-    //int SaveToASE(std::string filename, AsyncProgress* progress, float scaler);
-    //int LoadFromASE(std::string filename, AsyncProgress* progress, float scaler);
-    int SaveToDAE(std::string filename, int helpers, int props_as_helpers);
 
     // Accessors
     const header_data &get_header() { return header; }
@@ -269,7 +219,6 @@ public:
             NULL); // we can add an emtpy lod, or initialize it upon creation
     void DelCrossSect(unsigned int idx);
 
-    int maybeAddTexture(std::string txt);
     void AddTextures(std::string txt = "");
     void DelTextures(unsigned int idx);
 

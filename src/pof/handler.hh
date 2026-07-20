@@ -119,10 +119,6 @@ public:
 
     // File IO Functions
     int LoadPOF(std::ifstream &infile); // must be binary mode
-    bool SavePOF(std::ofstream &outfile); // must be binary mode
-
-    // Misc
-    void StatsToFile(std::ofstream &outfile);
 
     // Constructor(s) and Destructor
     handler_t(std::ifstream &infile) // binary mode
