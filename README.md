@@ -9,6 +9,11 @@ PCS2 *editor* has been removed: no wxWidgets UI, no BSP compiler, no POF/PMF
 writers, and no COB/Collada/VP converters. What remains is the file parser, the
 in-memory model, and the viewer.
 
+<p align="center">
+  <img src="docs/img/textured.png" alt="A textured POF model in pofview" width="48%">
+  <img src="docs/img/wired.png" alt="The same model in wireframe" width="48%">
+</p>
+
 This repository is a Linux-only, C++23 fork. For the original PCS2
 documentation — its feature list, the PMF format notes, the historical
 changelog, and credits — see **[README.PCS2.md](README.PCS2.md)**.
