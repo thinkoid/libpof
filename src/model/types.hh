@@ -23,15 +23,9 @@ struct vertex_t
 {
     geom::vec3_t< float > point{};
     geom::vec3_t< float > norm{};
-    float u;
-    float v;
-    float facet_angle;
-    vertex_t()
-        : u(0.0)
-        , v(0.0)
-        , facet_angle(-1)
-    { }
-    //vertex_t(vertex_t &other) : point(other.point), norm(other.norm), u(other.u), v(other.v) {}
+    float u{};
+    float v{};
+    float facet_angle = -1;
 };
 
 inline bool
@@ -46,15 +40,11 @@ operator==(const vertex_t &t, const vertex_t &o)
 struct polygon_t
 {
     std::vector< vertex_t > verts;
-    int texture_id;
+    int texture_id = -1;
     geom::vec3_t< float > norm{};
 
     // This derived value is not saved to disk.
     geom::vec3_t< float > centeroid{};
-    polygon_t()
-        : texture_id(-1)
-    { }
-    //polygon_t(polygon_t &other) : verts(other.verts), texture_id(other.texture_id), norm(other.norm) {}
 };
 
 inline bool
@@ -69,12 +59,12 @@ class model_t;
 struct sobj_t
 {
     //int sobj_num is determined by it's place in the vector
-    int parent_sobj;
+    int parent_sobj = -1;
 
     // some physics useful stuff
-    float radius;
-    float radius_override;
-    bool radius_overridden;
+    float radius{};
+    float radius_override{};
+    bool radius_overridden{};
     geom::vec3_t< float > offset{};
 
     geom::vec3_t< float > geometric_center{};
@@ -82,27 +72,17 @@ struct sobj_t
     geom::vec3_t< float > bounding_box_max_point{};
     geom::vec3_t< float > bounding_box_min_point_override{};
     geom::vec3_t< float > bounding_box_max_point_override{};
-    bool bounding_box_min_point_overridden;
-    bool bounding_box_max_point_overridden;
+    bool bounding_box_min_point_overridden{};
+    bool bounding_box_max_point_overridden{};
 
     // other stuff
     std::string name;
     std::string properties;
 
-    int movement_type;
-    int movement_axis;
+    int movement_type = MNONE;
+    int movement_axis = ANONE;
 
     std::vector< polygon_t > polygons;
-    sobj_t()
-        : parent_sobj(-1)
-        , radius(0.0)
-        , radius_override(0.0f)
-        , radius_overridden(false)
-        , bounding_box_min_point_overridden(false)
-        , bounding_box_max_point_overridden(false)
-        , movement_type(MNONE)
-        , movement_axis(ANONE)
-    { }
     void Transform(model_t &model, int idx, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation, bool transform_pivot,
                    bool fixed_pivot);
@@ -140,12 +120,7 @@ operator==(const sobj_t &t, const sobj_t &o)
 
 struct crs_sect_t
 {
-    float depth, radius;
-
-    crs_sect_t()
-        : depth(0.0)
-        , radius(0.0)
-    { }
+    float depth{}, radius{};
 };
 
 inline bool
@@ -157,14 +132,10 @@ operator==(const crs_sect_t &t, const crs_sect_t &o)
 
 struct eye_pos_t
 {
-    int sobj_number; // subobject number this eye is attached to
+    int sobj_number = -1; // subobject number this eye is attached to
     geom::vec3_t< float > sobj_offset{}; // offset from subobject
-    geom::vec3_t< float > normal{};
+    geom::vec3_t< float > normal{ 0, 0, 1 };
 
-    eye_pos_t()
-        : sobj_number(-1)
-        , normal{ 0, 0, 1 }
-    { }
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -180,13 +151,9 @@ operator==(const eye_pos_t &t, const eye_pos_t &o)
 struct special_t
 {
     std::string name;
-    std::string properties;
+    std::string properties = "$special=subsystem";
     geom::vec3_t< float > point{};
-    float radius;
-    special_t()
-        : properties("$special=subsystem")
-        , radius(0.0)
-    { }
+    float radius{};
     void Transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -203,10 +170,7 @@ operator==(const special_t &t, const special_t &o)
 struct hardpoint_t
 {
     geom::vec3_t< float > point{};
-    geom::vec3_t< float > norm{};
-    hardpoint_t()
-        : norm{ 0, 0, 1 }
-    { }
+    geom::vec3_t< float > norm{ 0, 0, 1 };
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -218,11 +182,8 @@ operator==(const hardpoint_t &t, const hardpoint_t &o)
 
 struct slot_t
 {
-    int type; // GUN/MISSILE
+    int type = GUN; // GUN/MISSILE
     std::vector< hardpoint_t > muzzles;
-    slot_t()
-        : type(GUN)
-    { }
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -236,17 +197,12 @@ operator==(const slot_t &t, const slot_t &o)
 
 struct turret_t
 {
-    int type; // GUN/MISSILE
-    int sobj_parent; // parent subobject (the subobject with which this turret is associated) (*)
-    int sobj_par_phys; // physical parent subobject (the subobject to which the turret rotates) (*)
+    int type = GUN; // GUN/MISSILE
+    int sobj_parent = -1; // parent subobject (the subobject with which this turret is associated) (*)
+    int sobj_par_phys = -1; // physical parent subobject (the subobject to which the turret rotates) (*)
 
     geom::vec3_t< float > turret_normal{};
     std::vector< geom::vec3_t< float > > fire_points;
-    turret_t()
-        : type(GUN)
-        , sobj_parent(-1)
-        , sobj_par_phys(-1)
-    { }
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -280,19 +236,9 @@ operator==(const dock_point_t &t, const dock_point_t &o)
 struct thrust_glow_t
 {
     geom::vec3_t< float > pos{};
-    geom::vec3_t< float > norm{}; // used to tell if behind glow
-    float radius;
+    geom::vec3_t< float > norm{ 0, 0, -1 }; // used to tell if behind glow
+    float radius{};
 
-    thrust_glow_t()
-        : norm{ 0, 0, -1 }
-        , radius(0.0)
-    { }
-    thrust_glow_t(geom::vec3_t< float > apos, geom::vec3_t< float > anorm,
-                    float arad)
-        : pos(apos)
-        , norm(anorm)
-        , radius(arad)
-    { }
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -356,20 +302,12 @@ operator==(const insig_face_t &t, const insig_face_t &o)
 struct insig_generator_t
 {
     geom::vec3_t< float > pos{};
-    geom::vec3_t< float > forward{};
-    geom::vec3_t< float > up{};
-    float radius;
-    float distance;
-    int subdivision;
-    float merge_eps;
-    insig_generator_t()
-        : forward{ -1, 0, 0 }
-        , up{ 0, 1, 0 }
-        , radius(3.0f)
-        , distance(0.005f)
-        , subdivision(128)
-        , merge_eps(0.9999f)
-    { }
+    geom::vec3_t< float > forward{ -1, 0, 0 };
+    geom::vec3_t< float > up{ 0, 1, 0 };
+    float radius = 3.0f;
+    float distance = 0.005f;
+    int subdivision = 128;
+    float merge_eps = 0.9999f;
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -383,17 +321,13 @@ operator==(const insig_generator_t &t, const insig_generator_t &o)
 
 struct insig_t
 {
-    int lod;
+    int lod{};
     geom::vec3_t< float > offset{}; // offset from center of ship
     std::vector< insig_face_t > faces;
 
     insig_generator_t generator;
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
-
-    insig_t()
-        : lod(0)
-    { }
 };
 
 inline bool
@@ -407,11 +341,8 @@ operator==(const insig_t &t, const insig_t &o)
 struct pvert_t
 {
     geom::vec3_t< float > pos{};
-    float radius;
+    float radius{};
 
-    pvert_t()
-        : radius(0.0)
-    { }
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -440,23 +371,14 @@ operator==(const path_t &t, const path_t &o)
 
 struct glow_array_t
 {
-    int disp_time;
-    int on_time;
-    int off_time;
-    int obj_parent;
-    int LOD;
-    int type;
+    int disp_time{};
+    int on_time{};
+    int off_time{};
+    int obj_parent{};
+    int LOD{};
+    int type{};
     std::string properties;
     std::vector< thrust_glow_t > lights;
-    glow_array_t()
-        : disp_time(0)
-        , on_time(0)
-        , off_time(0)
-        , obj_parent(0)
-        , LOD(0)
-        , type(0)
-        , lights()
-    { }
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -526,19 +448,7 @@ operator==(const header_data &t, const header_data &h)
 struct bsp_cache_t
 {
     std::vector< char > bsp_data;
-    bool changed;
-
-    bsp_cache_t()
-        : changed(false)
-    { }
-
-    void decache() // use this when it's been changed
-    {
-        bsp_data.clear();
-        changed = true;
-    }
-
-    ~bsp_cache_t() { }
+    bool changed = false;
 };
 
 

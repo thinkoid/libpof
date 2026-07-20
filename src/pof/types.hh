@@ -21,8 +21,8 @@ namespace pof {
 // (GLOW and SLDC are fs2_open chunks, not part of version 2117.)
 struct chunk_header_t
 {
-    char chunk_id[4]; // the four-character chunk tag
-    int length; // payload byte count that follows
+    char chunk_id[4]{}; // the four-character chunk tag
+    int length{}; // payload byte count that follows
 };
 
 // The file opens with char[4] file_id (must be 'PSPO') and int version
@@ -31,21 +31,21 @@ struct chunk_header_t
 // Needed for HDR2.
 struct cross_section_t
 {
-    float depth, radius;
+    float depth{}, radius{};
 };
 
 struct muzzle_light_t
 {
     geom::vec3_t< float > location{};
-    int type;
+    int type{};
 };
 
 // 'HDR2' - object header info (assuming version 2116/2117).
 struct header_chunk_t
 {
-    float max_radius; // maximum radius of entire ship
-    int obj_flags; // bit 1 = textures contain tiling
-    unsigned int num_subobjects;
+    float max_radius{}; // maximum radius of entire ship
+    int obj_flags{}; // bit 1 = textures contain tiling
+    unsigned int num_subobjects{};
 
     geom::vec3_t< float > min_bounding{}; // min bounding box point
     geom::vec3_t< float > max_bounding{}; // max bounding box point
@@ -53,19 +53,12 @@ struct header_chunk_t
     std::vector< int > sobj_detaillevels; // OBJ2 index per detail level, 0 highest
     std::vector< int > sobj_debris; // OBJ2 index per debris piece
 
-    float mass; // volume mass for version < 2009, area mass otherwise
+    float mass{}; // volume mass for version < 2009, area mass otherwise
     geom::vec3_t< float > mass_center{};
     float moment_inertia[3][3]{};
 
     std::vector< cross_section_t > cross_sections;
     std::vector< muzzle_light_t > lights;
-
-    header_chunk_t()
-        : max_radius(0)
-        , obj_flags(0)
-        , num_subobjects(0)
-        , mass(0)
-    { }
 };
 
 // 'TXTR' - textures used on this ship. The order here is the index a face uses
@@ -86,7 +79,7 @@ struct info_chunk_t
 struct path_vertex_t
 {
     geom::vec3_t< float > pos{};
-    float radius;
+    float radius{};
     std::vector< int > sobj_number; // the SOBJ number for each turret
 };
 
@@ -109,7 +102,7 @@ struct special_point_t
     std::string name;
     std::string properties;
     geom::vec3_t< float > point{};
-    float radius;
+    float radius{};
 };
 
 // 'SPCL' - data for special points.
@@ -121,8 +114,8 @@ struct special_chunk_t
 struct shield_face_t
 {
     geom::vec3_t< float > face_normal{};
-    int face_vertices[3]; // indices into the vertex list
-    int neighbors[3]; // indices into the face list
+    int face_vertices[3]{}; // indices into the vertex list
+    int neighbors[3]{}; // indices into the face list
 };
 
 // 'SHLD' - data for the shield mesh.
@@ -135,8 +128,8 @@ struct shield_chunk_t
 // 'SLDC' - shield collision tree (fs2_open).
 struct shield_collision_node_head_t // size = 5
 {
-    char type; // 0 = SPLIT, 1 = LEAF/polylist
-    unsigned int size;
+    char type{}; // 0 = SPLIT, 1 = LEAF/polylist
+    unsigned int size{};
 };
 
 struct shield_collision_node_split_t // size = 37
@@ -144,8 +137,8 @@ struct shield_collision_node_split_t // size = 37
     shield_collision_node_head_t header;
     geom::vec3_t< float > bound_min{};
     geom::vec3_t< float > bound_max{};
-    unsigned int front_offset;
-    unsigned int back_offset;
+    unsigned int front_offset{};
+    unsigned int back_offset{};
 };
 
 struct shield_collision_node_leaf_t // size = 33 + num_polygons * 4
@@ -153,7 +146,7 @@ struct shield_collision_node_leaf_t // size = 33 + num_polygons * 4
     shield_collision_node_head_t header;
     geom::vec3_t< float > bound_min{};
     geom::vec3_t< float > bound_max{};
-    unsigned int num_polygons;
+    unsigned int num_polygons{};
     // followed by num_polygons unsigned int polygon indices
 };
 
@@ -164,7 +157,7 @@ struct shield_collision_chunk_t
 
 struct eye_point_t
 {
-    int sobj_number; // subobject this eye is attached to
+    int sobj_number{}; // subobject this eye is attached to
     geom::vec3_t< float > sobj_offset{};
     geom::vec3_t< float > normal{};
 };
@@ -196,8 +189,8 @@ struct firepoint_chunk_t
 
 struct turret_bank_t
 {
-    int sobj_parent; // subobject this turret is associated with
-    int sobj_par_phys; // subobject the turret rotates against
+    int sobj_parent{}; // subobject this turret is associated with
+    int sobj_par_phys{}; // subobject the turret rotates against
 
     geom::vec3_t< float > turret_normal{};
     std::vector< geom::vec3_t< float > > position; // firing positions
@@ -229,7 +222,7 @@ struct glow_point_t
 {
     geom::vec3_t< float > pos{};
     geom::vec3_t< float > norm{}; // used to tell if behind the glow
-    float radius;
+    float radius{};
 };
 
 struct thruster_bank_t
@@ -248,11 +241,11 @@ struct thruster_chunk_t
 // polygons.
 struct object_chunk_t
 {
-    int submodel_number;
+    int submodel_number{};
 
     // Begin don't-touch data.
-    float radius;
-    int submodel_parent; // -1 if none
+    float radius{};
+    int submodel_parent = -1; // -1 if none
     geom::vec3_t< float > offset{}; // offset from parent object
     geom::vec3_t< float > geometric_center{};
     geom::vec3_t< float > bounding_box_min_point{};
@@ -262,29 +255,20 @@ struct object_chunk_t
     // User-editable fields.
     std::string submodel_name;
     std::string properties;
-    int movement_type;
-    int movement_axis;
+    int movement_type = -1;
+    int movement_axis = -1;
 
     // Begin don't-touch data.
-    int reserved; // must be 0
+    int reserved{}; // must be 0
     std::vector< char > bsp_data; // the polygons, blitted through untouched
     // End don't-touch data.
-
-    object_chunk_t()
-        : submodel_number(0)
-        , radius(0.0)
-        , submodel_parent(-1)
-        , movement_type(-1)
-        , movement_axis(-1)
-        , reserved(0)
-    { }
 };
 
 struct insignia_face_point_t
 {
-    int vertex_index;
-    float u_texture_coordinate;
-    float v_texture_coordinate;
+    int vertex_index{};
+    float u_texture_coordinate{};
+    float v_texture_coordinate{};
 };
 
 struct insignia_face_t
@@ -294,7 +278,7 @@ struct insignia_face_t
 
 struct insignia_t
 {
-    int detail_level; // ship detail level
+    int detail_level{}; // ship detail level
     std::vector< geom::vec3_t< float > > vertex_pos;
     geom::vec3_t< float > offset{}; // offset of the insignia in model coords
     std::vector< insignia_face_t > faces;
@@ -317,28 +301,19 @@ struct hull_light_point_t
 {
     geom::vec3_t< float > point{};
     geom::vec3_t< float > norm{};
-    float radius;
+    float radius{};
 };
 
 struct hull_light_group_t
 {
-    int disp_time;
-    int on_time;
-    int off_time;
-    int obj_parent;
-    int LOD;
-    int type;
+    int disp_time{};
+    int on_time{};
+    int off_time{};
+    int obj_parent{};
+    int LOD{};
+    int type{};
     std::string properties;
     std::vector< hull_light_point_t > lights;
-
-    hull_light_group_t()
-        : disp_time(0)
-        , on_time(0)
-        , off_time(0)
-        , obj_parent(0)
-        , LOD(0)
-        , type(0)
-    { }
 };
 
 struct glow_chunk_t
