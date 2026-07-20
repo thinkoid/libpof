@@ -1,86 +1,78 @@
-# POF Constructor Suite 2.1 - Official Release
-==================================================
+# pofview
+
+A small, read-only viewer for FreeSpace 2 POF (`.pof`) models, carved out of
+**POF Constructor Suite 2 (PCS2)**.
+
+pofview loads a model through a standalone POF library (`libpof`) and displays
+it with Qt 6 / QML **Quick3D** — a shaded surface with orbit navigation. The
+PCS2 *editor* has been removed: no wxWidgets UI, no BSP compiler, no POF/PMF
+writers, and no COB/Collada/VP converters. What remains is the file parser, the
+in-memory model, and the viewer.
+
+This repository is a Linux-only, C++23 fork. For the original PCS2
+documentation — its feature list, the PMF format notes, the historical
+changelog, and credits — see **[README.PCS2.md](README.PCS2.md)**.
 
 ## Building
 
-PCS2 uses Meson and Ninja:
+pofview uses **Meson** and **Ninja** and needs a C++23 compiler:
 
 ```sh
 meson setup build
 ninja -C build
+meson test -C build
 ```
 
-The Linux build requires wxWidgets, OpenGL and GLU, libepoxy, the Boost headers,
-DevIL with ILU, and pugixml.
+Dependencies:
 
-Contents:
-1. Changes from 1.x
-2. What is PMF?
-3. Changelog
-4. Reporting Bugs
-5. Document History
+- **Boost** headers (Boost.QVM provides the 3×3 matrix type)
+- **Qt 6** — Core, Gui, Qml, Quick, QuickControls2, Quick3D
 
----------------------------------------------------
-# 1. Changes from 1.x
----------------------------------------------------
-+ New Internal file format
-+ New BSP Compiler
-+ New Render Window design + capabilities
-+ Moment of Interia (MOI)
-+ Support for multiple-polygon leaf nodes in the BSP
-+ Support for diffuse, glow and shine in render window
-+ Renderer Support for Vertex Buffer Objects
+Linux only.
 
----------------------------------------------------
-# 2. What is PMF?
----------------------------------------------------
-PMF is PCS Model File, it's POF Constructor Suite 2's internal model format.
+## Layout
 
-It is a flexible model format that is easy to convert others into, and stores all the data needed for a .pof.
+- **`libpof`** (`src/pof`, `src/model`, `src/bsp`, `src/util`) — reads a POF
+  into pure geometry data, free of any GUI or renderer. This is the read side
+  only.
+- **`pofview`** (`src/viewer`) — the Qt Quick3D application. POF geometry is fed
+  to Quick3D through a `QQuick3DGeometry` subclass; no OpenGL is authored here.
+- **`tests`** — focused unit tests run by `meson test`: the geometry value type
+  and the POF string-table parser.
 
-This makes it so that PCS2 only has to have one place in the entire code where any model format is converted to .pof.
-All supported formats go through PMF as an intermediary and as the active model editor.
+## Relationship to PCS2
 
----------------------------------------------------
-# 3. Changelog
----------------------------------------------------
-2.1:
-  * Collada import and export
-  * Affine transformations
-  * Insignia editor and generator
-  * Bounding box and radius editor
-  * Many performance improvements and bug fixes
+PCS2 was a full model *editor*. This fork keeps only the read-and-view path and
+modernizes it:
 
-2.0.3:
-  * Resolved OpenGL VBO related crash on model unload
-  * Fixed issue with Geometry filter on/off flag being ignored (oops)
+- The wxWidgets editor UI, the BSP compiler, the format writers, and the
+  COB/Collada/VP importers were removed (see git history).
+- The POF loader and in-memory model were extracted into `libpof` and are being
+  brought to C++23 — a single concrete `geom::vec_t`, named container aliases,
+  and `std::array`/`std::vector` value types in place of raw C arrays.
+- Rendering moved from the hand-written OpenGL/VBO window to Qt Quick3D.
 
-2.0.2:
-  * Resolved #35 (graphics error when selecting textures with VBOs enabled)
-  * Added "Use OpenGL VBOs (if able)" Option and enabled Vertex Buffer rendering
-  * Resolved #64 "Sub-object rotation failure in PCS2.0.1 and 2d" reported by Water
-  * Possibly Resolved #68 [and dups] "Inverted bounding box on submodel still showing up".
-  * Possibly resolved #61 by adding Option to use or not use the geometry filter (default to on)
+## Working on the code
 
-2.0.1:
-  * (Installer) now write Conversion Options setting COB Scaling
-  * BSPGEN's BSP Caching validation has been reokved - models not produced by BSPGEN had BSPGEN tags
-  * Resolved an issue causing INSG (Insignia) Corruption (Mantis #59)
-  * Resolved an issue with PCS2 not reading COB smoothing data correctly (Mantis #51)
+The port follows a few standing conventions (the surviving core of the earlier
+modernization plan):
 
-2.0: Initial Release
+- **Build** — C++23; Meson and Ninja are the only build system. Raise warnings
+  as their causes are fixed rather than suppressing diagnostics.
+- **Standard library first** — prefer standard ownership, algorithms, and
+  containers over Boost equivalents; `std::optional` where absence is part of an
+  interface; `std::filesystem` for paths; `std::string_view` for borrowed text.
+  Case folding is kept explicitly ASCII where asset names require it.
+- **Binary formats** — before changing POF/PMF parsing, add characterization
+  tests covering good reads, truncated input, and invalid lengths and chunk
+  boundaries. Walk buffers with cursors over `std::span<const std::byte>`, and
+  propagate I/O and validation failures without publishing partial state.
+- **Value types** — `std::array` where the extent is part of the type; no
+  `memcpy` or pointer punning in non-trivial value types. Keep the project's
+  vector and matrix types where they express real domain operations —
+  standardize their storage, don't force an unrelated abstraction.
 
----------------------------------------------------
-# 4. Reporting bugs
----------------------------------------------------
-Since the loss of http://www.ferrium.org/mantis/ all bugs should be reported here via the Github issue tracker.
-If a bug is already reported, add a note to the existing issue, otherwise create a new issue.
+## License
 
----------------------------------------------------
-# 5. Document History
----------------------------------------------------
-  * Mar 29, 2017 - Updated bug reporting
-  * Jan 26. 2014 - Updated for 2.1
-  * May 15. 2008 - Updated for 2.0.2 added Reporting bugs
-  * Feb 11, 2008 - Updated for 2.0.1
-  * Feb 9, 2008 - Initial revision for PCS2.0 Final release
+Released under the GNU General Public License; see **[LICENSE](LICENSE)**.
+pofview derives from POF Constructor Suite 2 by the FreeSpace community.
