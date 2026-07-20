@@ -3,7 +3,6 @@
 
 #include <util/nul_strings.hh>
 
-#include <cstdint>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -11,54 +10,6 @@
 #include <strings.h> // strncasecmp
 
 namespace pof {
-
-template< typename T >
-void
-write_to_file(std::ostream &out, const T &value)
-{
-    out.write(reinterpret_cast< const char * >(&value), sizeof(T));
-}
-
-template<>
-void
-write_to_file(std::ostream &out, const std::string &value)
-{
-    out.write(value.c_str(), value.size());
-}
-
-template<>
-void
-write_to_file(std::ostream &out, const std::vector< char > &value)
-{
-    out.write(value.data(), value.size());
-}
-
-void
-write_to_file(std::ostream &out, const char *value)
-{
-    out.write(value, strlen(value));
-}
-
-template<>
-void write_to_file(std::ostream &out, const uint64_t &value);
-template<>
-void write_to_file(std::ostream &out, const int64_t &value);
-
-
-void
-handler_t::SLDC_SetTree(const std::vector< char > &sldc_tree)
-// setting this to empty will empty the tree
-{
-    shield_collision.tree_data = sldc_tree;
-}
-
-void
-handler_t::SLDC_SetTree(std::vector< char > &&sldc_tree)
-// setting this to empty will empty the tree
-{
-    shield_collision.tree_data.swap(sldc_tree);
-}
-
 
 // File IO Functions
 
@@ -179,31 +130,7 @@ handler_t::Parse_Memory_OBJ2(char *buffer)
     memcpy(&temp.bounding_box_max_point, localptr, sizeof(geom::vec3_t< float >));
     localptr += sizeof(geom::vec3_t< float >);
 
-    //string copy
-    /*memcpy(&temp.submodel_name.length, localptr, sizeof(int));
-	localptr += sizeof(int);
-	
-	if (temp.submodel_name.length)
-		temp.submodel_name.str = new char[temp.submodel_name.length];
-	else
-		temp.submodel_name.str = 0;
-
-	memcpy(temp.submodel_name.str, localptr, temp.submodel_name.length);
-	localptr += temp.submodel_name.length;*/
-
     temp.submodel_name = Parse_BPOFstring(localptr);
-
-    //string copy
-    /*memcpy(&temp.properties.length, localptr, sizeof(int));
-	localptr += sizeof(int);
-	
-	if (temp.properties.length)
-		temp.properties.str = new char[temp.properties.length];
-	else
-		temp.properties.str = NULL;
-
-	memcpy(temp.properties.str, localptr, temp.properties.length);
-	localptr += temp.properties.length;*/
 
     temp.properties = Parse_BPOFstring(localptr);
 
@@ -242,19 +169,6 @@ handler_t::Parse_Memory_DOCK(char *buffer)
     docking.points.resize(num_docks);
 
     for (unsigned int i = 0; i < num_docks; i++) {
-        /*
-		memcpy(&docking.points[i].properties.length, localptr, sizeof(int));
-		localptr += sizeof(int);
-
-		if (docking.points[i].properties.length)
-			docking.points[i].properties.str = new char[docking.points[i].properties.length];
-		else
-			docking.points[i].properties.str = NULL;
-
-		memcpy(docking.points[i].properties.str, localptr, docking.points[i].properties.length);
-		localptr += docking.points[i].properties.length;
-		*/
-
         docking.points[i].properties = Parse_BPOFstring(localptr);
 
         unsigned int num_spline_paths;
@@ -317,17 +231,6 @@ handler_t::Parse_Memory_GLOW(char *buffer)
         memcpy(&num_Lights, localptr, sizeof(int));
         localptr += sizeof(int);
 
-        /*memcpy(&hull_lights.lights[i].properties.length, localptr, sizeof(int));
-		localptr += sizeof(int);
-
-		if (hull_lights.lights[i].properties.length)
-			hull_lights.lights[i].properties.str = new char[hull_lights.lights[i].properties.length];
-		else
-			hull_lights.lights[i].properties.str = NULL;
-
-		memcpy(hull_lights.lights[i].properties.str, localptr, hull_lights.lights[i].properties.length);
-		localptr += hull_lights.lights[i].properties.length;*/
-
         hull_lights.lights[i].properties = Parse_BPOFstring(localptr);
 
         hull_lights.lights[i].lights.resize(num_Lights);
@@ -367,23 +270,8 @@ handler_t::Parse_Memory_FUEL(char *buffer)
 
         //warning: Version check. version >= 2117 only
         if (version >= 2117) {
-            /*memcpy(&thrusters.thrusters[i].properties.length, localptr, sizeof(int));
-			localptr += sizeof(int);
-
-			if (thrusters.thrusters[i].properties.length)
-				thrusters.thrusters[i].properties.str = new char[thrusters.thrusters[i].properties.length];
-			else
-				thrusters.thrusters[i].properties.str = NULL;
-			
-			memcpy(thrusters.thrusters[i].properties.str, localptr, thrusters.thrusters[i].properties.length);
-			localptr += thrusters.thrusters[i].properties.length;*/
             thrusters.thrusters[i].properties = Parse_BPOFstring(localptr);
         }
-        //else
-        //{
-        //	thrusters.thrusters[i].properties.str = NULL;
-        //	thrusters.thrusters[i].properties.length = 0;
-        //}// End version check block
 
         thrusters.thrusters[i].points.resize(num_glows);
 
@@ -504,28 +392,8 @@ handler_t::Parse_Memory_PATH(char *buffer)
     paths.paths.resize(num_paths);
 
     for (unsigned int i = 0; i < num_paths; i++) {
-        /*memcpy(&paths.paths[i].name.length, localptr, sizeof(int));
-		localptr += sizeof(int);
-
-		if (paths.paths[i].name.length)
-			paths.paths[i].name.str.resize(length);
-		else
-			paths.paths[i].name.str = NULL;
-			
-		memcpy(paths.paths[i].name.str, localptr, paths.paths[i].name.length);
-		localptr += paths.paths[i].name.length;*/
         paths.paths[i].name = Parse_BPOFstring(localptr);
 
-        /*memcpy(&paths.paths[i].parent.length, localptr, sizeof(int));
-		localptr += sizeof(int);
-
-		if (paths.paths[i].parent.length)
-			paths.paths[i].parent.str.resize(length);
-		else
-			paths.paths[i].parent.str = NULL;
-
-		memcpy(paths.paths[i].parent.str, localptr, paths.paths[i].parent.length);
-		localptr += paths.paths[i].parent.length;*/
         paths.paths[i].parent = Parse_BPOFstring(localptr);
 
         unsigned int num_verts;
@@ -591,28 +459,8 @@ handler_t::Parse_Memory_SPCL(char *buffer)
     specials.special_points.resize(num_special_points);
 
     for (unsigned int i = 0; i < num_special_points; i++) {
-        /*memcpy(&specials.special_points[i].name.length, localptr, sizeof(int));
-		localptr += sizeof(int);
-
-		if (specials.special_points[i].name.length)
-			specials.special_points[i].name.str = new char[specials.special_points[i].name.length];
-		else
-			specials.special_points[i].name.str = NULL;
-
-		memcpy(specials.special_points[i].name.str, localptr, specials.special_points[i].name.length);
-		localptr += specials.special_points[i].name.length;*/
         specials.special_points[i].name = Parse_BPOFstring(localptr);
 
-        /*memcpy(&specials.special_points[i].properties.length, localptr, sizeof(int));
-		localptr += sizeof(int);
-
-		if (specials.special_points[i].properties.length)
-			specials.special_points[i].properties.str = new char[specials.special_points[i].properties.length];
-		else
-			specials.special_points[i].properties.str = NULL;
-
-		memcpy(specials.special_points[i].properties.str, localptr, specials.special_points[i].properties.length);
-		localptr += specials.special_points[i].properties.length;*/
         specials.special_points[i].properties = Parse_BPOFstring(localptr);
 
         memcpy(&specials.special_points[i].point, localptr,
@@ -706,16 +554,6 @@ handler_t::Parse_Memory_TXTR(char *buffer)
     textures.tex_filename.resize(num_textures);
 
     for (unsigned int i = 0; i < num_textures; i++) {
-        /*memcpy(&textures.tex_filename[i].length, localptr, sizeof(int));
-		localptr += sizeof(int);
-
-		if (textures.tex_filename[i].length)
-			textures.tex_filename[i].str = new char[textures.tex_filename[i].length];
-		else
-			textures.tex_filename[i].str = NULL;
-
-		memcpy(textures.tex_filename[i].str, localptr, textures.tex_filename[i].length);
-		localptr += textures.tex_filename[i].length;*/
         textures.tex_filename[i] = Parse_BPOFstring(localptr);
     }
 }
@@ -853,7 +691,7 @@ handler_t::ClearAllData()
     shield_collision = shield_collision_chunk_t();
 }
 
-// These are the actual workhorse functions that will be aliased by the GPNT_ and MPNT_ functions
+// These are the actual workhorse readers aliased by the GPNT_ and MPNT_ functions
 // Mode 0 = Gun, 1 = missile
 
 firepoint_chunk_t *
@@ -864,29 +702,6 @@ handler_t::PNT_Alias(int mode) //hehe
     if (mode == 1)
         return &missilepoints;
     return &gunpoints;
-}
-
-
-void
-handler_t::PNT_AddSlot(int mode)
-{
-    PNT_Alias(mode)->slots.push_back(gun_slot_t());
-}
-
-
-bool
-handler_t::PNT_AddPoint(int mode, int slot, geom::vec3_t< float > point,
-                  geom::vec3_t< float > norm)
-{
-    if ((unsigned)slot > PNT_SlotCount(mode))
-        return false;
-
-    gun_point_t newgun;
-
-    newgun.norm = norm;
-    newgun.point = point;
-    PNT_Alias(mode)->slots[slot].guns.push_back(newgun);
-    return true;
 }
 
 
@@ -908,47 +723,6 @@ handler_t::PNT_PointCount(int mode, int slot)
 
 
 bool
-handler_t::PNT_DelSlot(int mode, int slot_num)
-{
-    if ((unsigned)slot_num > PNT_Alias(mode)->slots.size())
-        return false;
-    PNT_Alias(mode)->slots.erase(PNT_Alias(mode)->slots.begin() + slot_num);
-    return true;
-}
-
-bool
-handler_t::PNT_DelPoint(int mode, int slot, int point)
-{
-    if ((unsigned)slot > PNT_Alias(mode)->slots.size())
-        return false;
-
-    if ((unsigned)point > PNT_Alias(mode)->slots[slot].guns.size())
-        return false;
-
-    PNT_Alias(mode)->slots[slot].guns.erase(
-        PNT_Alias(mode)->slots[slot].guns.begin() + point);
-    return true;
-}
-
-
-bool
-handler_t::PNT_EditPoint(int mode, int slot, int point_num, geom::vec3_t< float > point,
-                   geom::vec3_t< float > norm)
-{
-    if ((unsigned)slot > PNT_Alias(mode)->slots.size())
-        return false;
-
-    if ((unsigned)point_num > PNT_Alias(mode)->slots[slot].guns.size())
-        return false;
-
-    PNT_Alias(mode)->slots[slot].guns[point_num].point = point;
-    PNT_Alias(mode)->slots[slot].guns[point_num].norm = norm;
-
-    return true;
-}
-
-
-bool
 handler_t::PNT_GetPoint(int mode, int slot, int point_num, geom::vec3_t< float > &point,
                   geom::vec3_t< float > &norm)
 {
@@ -964,7 +738,7 @@ handler_t::PNT_GetPoint(int mode, int slot, int point_num, geom::vec3_t< float >
     return true;
 }
 
-// These are the actual workhorse functions that will be aliased by the TGUN_ and TMIS_ functions
+// These are the actual workhorse readers aliased by the TGUN_ and TMIS_ functions
 // Mode 0 = Gun, 1 = missile
 
 turret_chunk_t *
@@ -975,81 +749,6 @@ handler_t::T_Alias(int mode) //hehe
     if (mode == 1)
         return &turretmissiles;
     return &turretguns;
-}
-
-void
-handler_t::T_Add_Bank(int mode, int sobj_parent, int sobj_par_phys,
-                geom::vec3_t< float > normal)
-{
-    turret_bank_t nbank;
-    nbank.sobj_par_phys = sobj_par_phys;
-    nbank.sobj_parent = sobj_parent;
-    nbank.turret_normal = normal;
-    T_Alias(mode)->banks.push_back(nbank);
-}
-
-
-bool
-handler_t::T_Add_FirePoint(int mode, int bank, geom::vec3_t< float > pos)
-{
-    if ((unsigned)bank > T_Count_Banks(mode))
-        return false;
-    T_Alias(mode)->banks[bank].position.push_back(pos);
-    return true;
-}
-
-
-bool
-handler_t::T_Edit_Bank(int mode, int bank, int sobj_parent, int sobj_par_phys,
-                 geom::vec3_t< float > normal)
-{
-    if ((unsigned)bank > T_Count_Banks(mode))
-        return false;
-
-    T_Alias(mode)->banks[bank].sobj_par_phys = sobj_par_phys;
-    T_Alias(mode)->banks[bank].sobj_parent = sobj_parent;
-    T_Alias(mode)->banks[bank].turret_normal = normal;
-
-    return true;
-}
-
-
-bool
-handler_t::T_Edit_FirePoint(int mode, int bank, int point, geom::vec3_t< float > pos)
-{
-    if ((unsigned)bank > T_Count_Banks(mode))
-        return false;
-
-    if ((unsigned)point > T_Count_Points(mode, bank))
-        return false;
-
-    T_Alias(mode)->banks[bank].position[point] = pos;
-
-    return true;
-}
-
-
-bool
-handler_t::T_Del_FirePoint(int mode, int bank, int point)
-{
-    if ((unsigned)bank > T_Count_Banks(mode))
-        return false;
-
-    if ((unsigned)point > T_Count_Points(mode, bank))
-        return false;
-    T_Alias(mode)->banks[bank].position.erase(
-        T_Alias(mode)->banks[bank].position.begin() + point);
-    return true;
-}
-
-
-bool
-handler_t::T_Del_Bank(int mode, int bank)
-{
-    if ((unsigned)bank > T_Count_Banks(mode))
-        return false;
-    T_Alias(mode)->banks.erase(T_Alias(mode)->banks.begin() + bank);
-    return true;
 }
 
 
@@ -1099,56 +798,6 @@ handler_t::T_Get_FirePoint(int mode, int bank, int point, geom::vec3_t< float > 
 }
 
 // Texture Functions
-int
-handler_t::TXTR_AddTexture(std::string texname)
-{
-    textures.tex_filename.push_back(texname);
-    return 0;
-}
-
-
-bool
-handler_t::TXTR_DelTexture(int texture)
-{
-    textures.tex_filename.erase(textures.tex_filename.begin() + texture);
-    return true;
-}
-
-
-int
-handler_t::TXTR_FindTexture(std::string texname)
-{
-    //char *temp;
-
-    for (unsigned int i = 0; i < textures.tex_filename.size(); i++) {
-        //temp = new char[textures.tex_filename[i].length + 1];
-
-        //memset(temp, 0, textures.tex_filename[i].length + 1);
-
-        //strncpy(temp, textures.tex_filename[i].str, textures.tex_filename[i].length);
-
-        //if (std::string(temp) == texname)
-        //	return i;
-        if (texname == textures.tex_filename[i])
-            return i;
-
-        //delete[] temp;
-    }
-
-    return -1;
-}
-
-bool
-handler_t::TXTR_Edit_Texture(int texture, std::string textname)
-{
-    if (texture < 0 || (unsigned)texture > textures.tex_filename.size())
-        return false;
-
-    textures.tex_filename[texture] = textname;
-    return true;
-}
-
-
 std::string
 handler_t::TXTR_GetTextures(int texture)
 {
@@ -1167,24 +816,12 @@ handler_t::HDR2_Get_Details(int &num, std::vector< int > &SOBJ_nums)
     SOBJ_nums = header.sobj_detaillevels;
 }
 
-void
-handler_t::HDR2_Set_Details(int num, std::vector< int > SOBJ_nums)
-{
-    header.sobj_detaillevels = SOBJ_nums;
-}
-
 
 void
 handler_t::HDR2_Get_Debris(int &num, std::vector< int > &SOBJ_nums)
 {
     num = header.sobj_debris.size();
     SOBJ_nums = header.sobj_debris;
-}
-
-void
-handler_t::HDR2_Set_Debris(int num, std::vector< int > SOBJ_nums)
-{
-    header.sobj_debris = SOBJ_nums;
 }
 
 
@@ -1196,14 +833,6 @@ handler_t::HDR2_Get_MomentInertia(float inertia[3][3])
             inertia[i][j] = header.moment_inertia[i][j];
 }
 
-void
-handler_t::HDR2_Set_MomentInertia(float inertia[3][3])
-{
-    for (int i = 0; i < 3; i++)
-        for (int j = 0; j < 3; j++)
-            header.moment_inertia[i][j] = inertia[i][j];
-}
-
 
 void
 handler_t::HDR2_Get_CrossSections(int &num, std::vector< cross_section_t > &sections)
@@ -1212,89 +841,13 @@ handler_t::HDR2_Get_CrossSections(int &num, std::vector< cross_section_t > &sect
     sections = header.cross_sections;
 }
 
-void
-handler_t::HDR2_Set_CrossSections(int num, std::vector< cross_section_t > sections)
-{
-    header.cross_sections = sections;
-}
-
-
-void
-handler_t::HDR2_Get_Lights(int &num, std::vector< muzzle_light_t > &li)
-{
-    num = header.lights.size();
-    li = header.lights;
-}
-
-void
-handler_t::HDR2_Set_Lights(int num, const std::vector< muzzle_light_t > &li)
-{
-    header.lights = li;
-}
-
 // Object [OBJ2] Stuff
-int
-handler_t::OBJ2_Add(object_chunk_t &obj)
-{
-    int i = OBJ2_Add_SOBJ();
-    objects[i] = obj;
-
-    return i;
-}
-
-int
-handler_t::OBJ2_Add_SOBJ()
-{
-    objects.push_back(object_chunk_t());
-    return objects.size() - 1;
-}
-
-
-bool
-handler_t::OBJ2_Del_SOBJ(int SOBJNum)
-{
-    objects.erase(objects.begin() + SOBJNum);
-    return true;
-}
-
-
 unsigned int
 handler_t::OBJ2_Count()
 {
     return objects.size();
 }
 
-
-bool
-handler_t::OBJ2_Set_SOBJNum(int SOBJNum, int num)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].submodel_number = num;
-
-    return true;
-}
-
-bool
-handler_t::OBJ2_Get_SOBJNum(int SOBJNum, int &num)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    num = objects[SOBJNum].submodel_number;
-
-    return true;
-}
-
-
-bool
-handler_t::OBJ2_Set_Radius(int SOBJNum, float rad)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].radius = rad;
-
-    return true;
-}
 
 bool
 handler_t::OBJ2_Get_Radius(int SOBJNum, float &rad)
@@ -1308,16 +861,6 @@ handler_t::OBJ2_Get_Radius(int SOBJNum, float &rad)
 
 
 bool
-handler_t::OBJ2_Set_Parent(int SOBJNum, int parent)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].submodel_parent = parent;
-
-    return true;
-}
-
-bool
 handler_t::OBJ2_Get_Parent(int SOBJNum, int &parent)
 {
     if ((unsigned)SOBJNum > OBJ2_Count())
@@ -1327,16 +870,6 @@ handler_t::OBJ2_Get_Parent(int SOBJNum, int &parent)
     return true;
 }
 
-
-bool
-handler_t::OBJ2_Set_Offset(int SOBJNum, geom::vec3_t< float > offset)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].offset = offset;
-
-    return true;
-}
 
 bool
 handler_t::OBJ2_Get_Offset(int SOBJNum, geom::vec3_t< float > &offset)
@@ -1350,16 +883,6 @@ handler_t::OBJ2_Get_Offset(int SOBJNum, geom::vec3_t< float > &offset)
 
 
 bool
-handler_t::OBJ2_Set_GeoCenter(int SOBJNum, geom::vec3_t< float > GeoCent)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].geometric_center = GeoCent;
-
-    return true;
-}
-
-bool
 handler_t::OBJ2_Get_GeoCenter(int SOBJNum, geom::vec3_t< float > &GeoCent)
 {
     if ((unsigned)SOBJNum > OBJ2_Count())
@@ -1369,16 +892,6 @@ handler_t::OBJ2_Get_GeoCenter(int SOBJNum, geom::vec3_t< float > &GeoCent)
     return true;
 }
 
-
-bool
-handler_t::OBJ2_Set_BoundingMin(int SOBJNum, geom::vec3_t< float > min)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].bounding_box_min_point = min;
-
-    return true;
-}
 
 bool
 handler_t::OBJ2_Get_BoundingMin(int SOBJNum, geom::vec3_t< float > &min)
@@ -1392,16 +905,6 @@ handler_t::OBJ2_Get_BoundingMin(int SOBJNum, geom::vec3_t< float > &min)
 
 
 bool
-handler_t::OBJ2_Set_BoundingMax(int SOBJNum, geom::vec3_t< float > max)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].bounding_box_max_point = max;
-
-    return true;
-}
-
-bool
 handler_t::OBJ2_Get_BoundingMax(int SOBJNum, geom::vec3_t< float > &max)
 {
     if ((unsigned)SOBJNum > OBJ2_Count())
@@ -1411,16 +914,6 @@ handler_t::OBJ2_Get_BoundingMax(int SOBJNum, geom::vec3_t< float > &max)
     return true;
 }
 
-
-bool
-handler_t::OBJ2_Set_Name(int SOBJNum, std::string name)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].submodel_name = name;
-
-    return true;
-}
 
 bool
 handler_t::OBJ2_Get_Name(int SOBJNum, std::string &name)
@@ -1434,16 +927,6 @@ handler_t::OBJ2_Get_Name(int SOBJNum, std::string &name)
 
 
 bool
-handler_t::OBJ2_Set_Props(int SOBJNum, std::string properties)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].properties = properties;
-
-    return true;
-}
-
-bool
 handler_t::OBJ2_Get_Props(int SOBJNum, std::string &properties)
 {
     if ((unsigned)SOBJNum > OBJ2_Count())
@@ -1455,16 +938,6 @@ handler_t::OBJ2_Get_Props(int SOBJNum, std::string &properties)
 
 
 bool
-handler_t::OBJ2_Set_MoveType(int SOBJNum, int type)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count())
-        return false;
-    objects[SOBJNum].movement_type = type;
-
-    return true;
-}
-
-bool
 handler_t::OBJ2_Get_MoveType(int SOBJNum, int &type)
 {
     if ((unsigned)SOBJNum > OBJ2_Count() || SOBJNum < 0)
@@ -1474,16 +947,6 @@ handler_t::OBJ2_Get_MoveType(int SOBJNum, int &type)
     return true;
 }
 
-
-bool
-handler_t::OBJ2_Set_MoveAxis(int SOBJNum, int axis)
-{
-    if ((unsigned)SOBJNum > OBJ2_Count() || SOBJNum < 0)
-        return false;
-    objects[SOBJNum].movement_axis = axis;
-
-    return true;
-}
 
 bool
 handler_t::OBJ2_Get_MoveAxis(int SOBJNum, int &axis)
@@ -1540,30 +1003,6 @@ handler_t::OBJ2_Get_BSPData(int SOBJNum, std::vector< char > &bsp_data)
 
 //'SPCL' specials functions
 
-void
-handler_t::SPCL_AddSpecial(std::string Name, std::string Properties,
-                     geom::vec3_t< float > point, float radius)
-{
-    // string apstring aps
-    special_point_t npoint;
-    npoint.name = Name;
-    npoint.point = point;
-    npoint.properties = Properties;
-    npoint.radius = radius;
-    specials.special_points.push_back(npoint);
-}
-
-
-bool
-handler_t::SPCL_DelSpecial(int num)
-{
-    if ((unsigned)num > SPCL_Count())
-        return false;
-    specials.special_points.erase(specials.special_points.begin() + num);
-    return true;
-}
-
-
 unsigned int
 handler_t::SPCL_Count()
 {
@@ -1585,56 +1024,7 @@ handler_t::SPCL_Get_Special(int num, std::string &Name, std::string &Properties,
     return true;
 }
 
-
-bool
-handler_t::SPCL_Edit_Special(int num, std::string Name, std::string Properties,
-                       geom::vec3_t< float > point, float radius)
-{
-    //apstring string str
-
-    if ((unsigned)num > SPCL_Count())
-        return false;
-
-    specials.special_points[num].name = Name;
-    specials.special_points[num].properties = Properties;
-    specials.special_points[num].point = point;
-    specials.special_points[num].radius = radius;
-
-    return true;
-}
-
 // DOCK Functions
-
-void
-handler_t::DOCK_Add_Dock(std::string properties)
-{
-    dock_point_t npt;
-    npt.properties = properties;
-    docking.points.push_back(npt);
-}
-
-bool
-handler_t::DOCK_Add_SplinePath(int dock, int path)
-{
-    if (dock < 0 || (unsigned)dock > DOCK_Count_Docks())
-        return false;
-    docking.points[dock].path_number.push_back(path);
-    return true;
-}
-
-bool
-handler_t::DOCK_Add_Point(int dock, geom::vec3_t< float > point,
-                    geom::vec3_t< float > norm)
-{
-    if (dock < 0 || (unsigned)dock > DOCK_Count_Docks())
-        return false;
-    gun_point_t np;
-    np.norm = norm;
-    np.point = point;
-    docking.points[dock].points.push_back(np);
-    return true;
-}
-
 
 unsigned int
 handler_t::DOCK_Count_Docks()
@@ -1696,99 +1086,7 @@ handler_t::DOCK_Get_DockProps(int dock, std::string &properties)
     }
 }
 
-
-bool
-handler_t::DOCK_Edit_SplinePath(int dock, int spline_path_num, int path)
-{
-    if (dock < 0 || spline_path_num < 0 || (unsigned)dock > DOCK_Count_Docks() ||
-        (unsigned)spline_path_num > DOCK_Count_SplinePaths(dock))
-        return false;
-
-    docking.points[dock].path_number[spline_path_num] = path;
-    return true;
-}
-
-bool
-handler_t::DOCK_Edit_Point(int dock, int point, geom::vec3_t< float > pnt,
-                     geom::vec3_t< float > norm)
-{
-    if (dock < 0 || point < 0 || (unsigned)dock > DOCK_Count_Docks() ||
-        (unsigned)point > DOCK_Count_Points(dock))
-        return false;
-
-    docking.points[dock].points[point].norm = norm;
-    docking.points[dock].points[point].point = pnt;
-    return true;
-}
-
-bool
-handler_t::DOCK_Edit_DockProps(int dock, std::string properties)
-{
-    if (dock < 0 || (unsigned)dock > DOCK_Count_Docks())
-        return false;
-
-    docking.points[dock].properties = properties;
-
-    return true;
-}
-
-
-bool
-handler_t::DOCK_Del_Dock(int dock)
-{
-    if (dock < 0 || (unsigned)dock > DOCK_Count_Docks())
-        return false;
-    docking.points.erase(docking.points.begin() + dock);
-    return true;
-}
-
-bool
-handler_t::DOCK_Del_SplinePath(int dock, int spline_path_num)
-{
-    if (dock < 0 || (unsigned)dock > DOCK_Count_Docks() ||
-        (unsigned)spline_path_num > DOCK_Count_SplinePaths(dock))
-        return false;
-    docking.points[dock].path_number.erase(
-        docking.points[dock].path_number.begin() + spline_path_num);
-    return true;
-}
-
-bool
-handler_t::DOCK_Del_Point(int dock, int point)
-{
-    if (dock < 0 || (unsigned)dock > DOCK_Count_Docks() ||
-        (unsigned)point > DOCK_Count_Points(dock))
-        return false;
-    docking.points[dock].points.erase(docking.points[dock].points.begin() +
-                                      point);
-    return true;
-}
-
 // FUEL Functions
-
-void
-handler_t::FUEL_Add_Thruster(std::string properties)
-{
-    thruster_bank_t n;
-    n.properties = properties;
-    thrusters.thrusters.push_back(n);
-}
-
-bool
-handler_t::FUEL_Add_GlowPoint(int bank, float radius, geom::vec3_t< float > pos,
-                        geom::vec3_t< float > norm)
-{
-    if ((unsigned)bank > FUEL_Count_Thrusters())
-        return false;
-    // new glow
-    glow_point_t ng;
-    ng.norm = norm;
-    ng.pos = pos;
-    ng.radius = radius;
-    thrusters.thrusters[bank].points.push_back(ng);
-    return true;
-}
-
 
 unsigned int
 handler_t::FUEL_Count_Thrusters()
@@ -1802,53 +1100,6 @@ handler_t::FUEL_Count_Glows(int thruster)
     if ((unsigned)thruster > FUEL_Count_Thrusters())
         return -1;
     return thrusters.thrusters[thruster].points.size();
-}
-
-
-bool
-handler_t::FUEL_Edit_GlowPoint(int thruster, int gp, float radius,
-                         geom::vec3_t< float > pos, geom::vec3_t< float > norm)
-{
-    if ((unsigned)thruster > FUEL_Count_Thrusters() ||
-        (unsigned)gp > FUEL_Count_Glows(thruster))
-        return false;
-
-    thrusters.thrusters[thruster].points[gp].radius = radius;
-    thrusters.thrusters[thruster].points[gp].pos = pos;
-    thrusters.thrusters[thruster].points[gp].norm = norm;
-
-    return true;
-}
-
-bool
-handler_t::FUEL_Edit_ThrusterProps(int thruster, std::string properties)
-{
-    if ((unsigned)thruster > FUEL_Count_Thrusters())
-        return false;
-    thrusters.thrusters[thruster].properties = properties;
-
-    return true;
-}
-
-
-bool
-handler_t::FUEL_Del_Thruster(int thrust)
-{
-    if ((unsigned)thrust > FUEL_Count_Thrusters())
-        return false;
-    thrusters.thrusters.erase(thrusters.thrusters.begin() + thrust);
-    return true;
-}
-
-bool
-handler_t::FUEL_Del_GlowPoint(int thruster, int glowpoint)
-{
-    if ((unsigned)thruster > FUEL_Count_Thrusters() ||
-        (unsigned)glowpoint > FUEL_Count_Glows(thruster))
-        return false;
-    thrusters.thrusters[thruster].points.erase(
-        thrusters.thrusters[thruster].points.begin() + glowpoint);
-    return true;
 }
 
 
@@ -1878,27 +1129,6 @@ handler_t::FUEL_Get_ThrusterProps(int thruster, std::string &properties)
 }
 
 // SHLD Functions
-void
-handler_t::SHLD_Add_Vertex(geom::vec3_t< float > vert)
-{
-    shields.vertecies.push_back(vert);
-}
-
-void
-handler_t::SHLD_Add_Face(geom::vec3_t< float > normal, const int fcs[3],
-                   const int nbs[3])
-{
-    shield_face_t nface;
-
-    nface.face_normal = normal;
-
-    for (int i = 0; i < 3; i++) {
-        nface.face_vertices[i] = fcs[i];
-        nface.neighbors[i] = nbs[i];
-    }
-    shields.shield_faces.push_back(nface);
-}
-// fcs = int[3] faces, nbs = int[3] neighbors
 
 unsigned int
 handler_t::SHLD_Count_Vertices()
@@ -1939,73 +1169,7 @@ handler_t::SHLD_Get_Vertex(int vertex, geom::vec3_t< float > &vert)
     return true;
 }
 
-
-bool
-handler_t::SHLD_Edit_Vertex(int vertex, geom::vec3_t< float > &vert)
-{
-    if ((unsigned)vertex > SHLD_Count_Vertices())
-        return false;
-    shields.vertecies[vertex] = vert;
-
-    return true;
-}
-
-bool
-handler_t::SHLD_Edit_Face(int face, geom::vec3_t< float > normal, const int fcs[3],
-                    const int nbs[3])
-{
-    if ((unsigned)face > SHLD_Count_Faces())
-        return false;
-    shields.shield_faces[face].face_normal = normal;
-
-    for (int i = 0; i < 3; i++) {
-        shields.shield_faces[face].face_vertices[i] = fcs[i];
-        shields.shield_faces[face].neighbors[i] = nbs[i];
-    }
-
-    return true;
-}
-
-
-bool
-handler_t::SHLD_Del_Vertex(int vertex)
-{
-    if ((unsigned)vertex > SHLD_Count_Vertices())
-        return false;
-    shields.vertecies.erase(shields.vertecies.begin() + vertex);
-    return true;
-}
-
-bool
-handler_t::SHLD_Del_Face(int face)
-{
-    if ((unsigned)face > SHLD_Count_Faces())
-        return false;
-    shields.shield_faces.erase(shields.shield_faces.begin() + face);
-    return true;
-}
-
 // EYE Functions
-void
-handler_t::EYE_Add_Eye(int sobj_num, geom::vec3_t< float > offset,
-                 geom::vec3_t< float > normal)
-{
-    eye_point_t eye_temp;
-    eye_temp.normal = normal;
-    eye_temp.sobj_number = sobj_num;
-    eye_temp.sobj_offset = offset;
-    eyes.eye_positions.push_back(eye_temp);
-}
-
-
-bool
-handler_t::EYE_Del_Eye(int eye)
-{
-    if (eye >= (int)eyes.eye_positions.size())
-        return false;
-    eyes.eye_positions.erase(eyes.eye_positions.begin() + eye);
-    return true;
-}
 
 unsigned int
 handler_t::EYE_Count_Eyes()
@@ -2027,47 +1191,7 @@ handler_t::EYE_Get_Eye(int eye, int &sobj_num, geom::vec3_t< float > &offset,
     return true;
 }
 
-bool
-handler_t::EYE_Edit_Eye(int eye, int sobj_num, geom::vec3_t< float > offset,
-                  geom::vec3_t< float > normal)
-{
-    if ((unsigned)eye > eyes.eye_positions.size())
-        return false;
-
-    eyes.eye_positions[eye].normal = normal;
-    eyes.eye_positions[eye].sobj_number = sobj_num;
-    eyes.eye_positions[eye].sobj_offset = offset;
-
-    return true;
-}
-
 // ACEN Functions
-
-bool
-handler_t::ACEN_IsSet()
-{
-    geom::vec3_t< float > temp{};
-    temp[0] = 0;
-    temp[1] = 0;
-    temp[2] = 0;
-    return !(ACEN_Get_acen() == temp);
-}
-
-void
-handler_t::ACEN_Set_acen(geom::vec3_t< float > point)
-{
-    autocentering.point = point;
-}
-
-bool
-handler_t::ACEN_Del_acen()
-{
-    autocentering.point[0] = 0;
-    autocentering.point[1] = 0;
-    autocentering.point[2] = 0;
-
-    return true;
-}
 
 geom::vec3_t< float >
 handler_t::ACEN_Get_acen()
@@ -2076,69 +1200,6 @@ handler_t::ACEN_Get_acen()
 }
 
 // INSG Functions
-
-void
-handler_t::INSG_Add_insignia(int lod, geom::vec3_t< float > offset)
-{
-    //First one of the add functions written with the more efficient coding
-    //Talk about ExecutionTime-- and Efficiency++
-    insignia_t ni;
-    //the New one
-    ni.detail_level = lod;
-    ni.offset = offset;
-    insignia.insignias.push_back(ni);
-}
-
-bool
-handler_t::INSG_Add_Insig_Vertex(int insig, geom::vec3_t< float > vertex)
-{
-    // man look at this new code... joygasm :)
-    if ((unsigned)insig > INSG_Count_Insignia())
-        return false;
-    insignia.insignias[insig].vertex_pos.push_back(vertex);
-    return true;
-}
-
-bool
-handler_t::INSG_Add_Insig_Face(int insig, const int vert_indecies[],
-                         const geom::vec3_t< float > u_tex_coord,
-                         const geom::vec3_t< float > v_tex_coord)
-{
-    // i cannot get over this efficiency yet
-    if ((unsigned)insig > INSG_Count_Insignia())
-        return false;
-
-    insignia_face_t nf;
-    //new face;
-
-    float a[3], b[3];
-    int i;
-    //this [the memcpy's] really stems from me rewriting the code from an error in my binary read/write
-    // and i didn't want to change what the user of the class sees for function calls
-    memcpy((char *)a, (char *)&u_tex_coord,
-           sizeof(geom::vec3_t< float >)); // mesa BITCH :)
-    memcpy((char *)b, (char *)&v_tex_coord, sizeof(geom::vec3_t< float >));
-
-    for (i = 0; i < 3; i++) {
-        nf.points[i].vertex_index = vert_indecies[i];
-        nf.points[i].u_texture_coordinate = a[i];
-        nf.points[i].v_texture_coordinate = b[i];
-    }
-    insignia.insignias[insig].faces.push_back(nf);
-    return true;
-}
-
-
-bool
-handler_t::INSG_Add_Insig_Face(int insig, insignia_face_t &InsgFace)
-// this is how i should have written it in the first place
-{
-    if ((unsigned)insig > INSG_Count_Insignia())
-        return false;
-    insignia.insignias[insig].faces.push_back(InsgFace);
-    return true;
-}
-
 
 unsigned int
 handler_t::INSG_Count_Insignia()
@@ -2172,20 +1233,6 @@ handler_t::INSG_Get_Insignia(int insig, int &lod, geom::vec3_t< float > &offset)
     offset = insignia.insignias[insig].offset;
 
     return true;
-}
-
-int
-handler_t::INST_Find_Vert(int insig, geom::vec3_t< float > vertex)
-{
-    if ((unsigned)insig > INSG_Count_Insignia())
-        return -1;
-
-    for (unsigned int i = 0; i < insignia.insignias[insig].vertex_pos.size();
-         i++) {
-        if (insignia.insignias[insig].vertex_pos[i] == vertex)
-            return i;
-    }
-    return -1;
 }
 
 bool
@@ -2228,158 +1275,7 @@ handler_t::INSG_Get_Insig_Face(int insig, int face, int vert_indecies[],
     return true;
 }
 
-
-bool
-handler_t::INSG_Del_Insignia(int insg)
-{
-    if ((unsigned)insg > INSG_Count_Insignia())
-        return false;
-    insignia.insignias.erase(insignia.insignias.begin() + insg);
-    return true;
-}
-
-bool
-handler_t::INSG_Del_Insig_Vertex(int insig, int vert)
-{
-    //rewrote to new way
-    if ((unsigned)insig > INSG_Count_Insignia() ||
-        (unsigned)vert > INSG_Count_Vertecies(insig))
-        return false;
-    insignia.insignias[insig].vertex_pos.erase(
-        insignia.insignias[insig].vertex_pos.begin() + vert);
-    return true;
-}
-
-bool
-handler_t::INSG_Del_Insig_Face(int insig, int face)
-{
-    // the first function i wrote after realizing a more efficient way of reallocating the
-    //	data, the rest will be recoded later
-    if ((unsigned)insig > INSG_Count_Insignia() ||
-        (unsigned)face > INSG_Count_Faces(insig))
-        return false;
-    insignia.insignias[insig].faces.erase(
-        insignia.insignias[insig].faces.begin() + face);
-    return true;
-}
-
-
-bool
-handler_t::INSG_Edit_Insignia(int insig, int lod, geom::vec3_t< float > offset)
-{
-    if ((unsigned)insig > INSG_Count_Insignia())
-        return false;
-    insignia.insignias[insig].detail_level = lod;
-    insignia.insignias[insig].offset = offset;
-
-    return true;
-}
-
-bool
-handler_t::INSG_Edit_Insig_Vertex(int insig, int vert, geom::vec3_t< float > vertex)
-{
-    if ((unsigned)insig > INSG_Count_Insignia() ||
-        (unsigned)vert > INSG_Count_Vertecies(insig))
-        return false;
-
-    insignia.insignias[insig].vertex_pos[vert] = vertex;
-    return true;
-}
-
-bool
-handler_t::INSG_Edit_Insig_Face(int insig, int face, const int vert_indecies[],
-                          const geom::vec3_t< float > u_tex_coord,
-                          const geom::vec3_t< float > v_tex_coord)
-{
-    if ((unsigned)insig > INSG_Count_Insignia() ||
-        (unsigned)face > INSG_Count_Faces(insig))
-        return false;
-
-    float a[3], b[3];
-    int i;
-    //this [the memcpy's] really stems from me rewriting the code from an error in my binary read/write
-    // and i didn't want to change what the user of the class sees for function calls
-    memcpy((char *)a, (char *)&u_tex_coord,
-           sizeof(geom::vec3_t< float >)); // mesa BITCH :)
-    memcpy((char *)b, (char *)&v_tex_coord, sizeof(geom::vec3_t< float >));
-
-    for (i = 0; i < 3; i++) {
-        insignia.insignias[insig].faces[face].points[i].vertex_index =
-            vert_indecies[i];
-        insignia.insignias[insig].faces[face].points[i].u_texture_coordinate =
-            a[i];
-        insignia.insignias[insig].faces[face].points[i].v_texture_coordinate =
-            b[i];
-    }
-
-    return true;
-}
-
 // PATH Functions
-
-void
-handler_t::PATH_Add_Path(std::string name, std::string parent)
-{
-    path_t newpath;
-    newpath.name = name;
-    newpath.parent = parent;
-    paths.paths.push_back(newpath);
-}
-
-bool
-handler_t::PATH_Add_Vert(int path, geom::vec3_t< float > point, float rad)
-{
-    if ((unsigned)path > PATH_Count_Paths())
-        return false;
-    path_vertex_t newvert;
-    newvert.pos = point;
-    newvert.radius = rad;
-    paths.paths[path].verts.push_back(newvert);
-    return true;
-}
-
-bool
-handler_t::PATH_Add_Turret(int path, int vert, int sobj_number)
-{
-    if (path < 0 || vert < 0 || (unsigned)path > PATH_Count_Paths() ||
-        (unsigned)path > PATH_Count_Verts(path))
-        return false;
-    paths.paths[path].verts[vert].sobj_number.push_back(sobj_number);
-    return true;
-}
-
-
-bool
-handler_t::PATH_Del_Path(int path)
-{
-    if ((unsigned)path > PATH_Count_Paths())
-        return false;
-    paths.paths.erase(paths.paths.begin() + path);
-    return true;
-}
-
-bool
-handler_t::PATH_Del_Vert(int path, int vert)
-{
-    if ((unsigned)path > PATH_Count_Paths() ||
-        (unsigned)vert > PATH_Count_Verts(path))
-        return false;
-    paths.paths[path].verts.erase(paths.paths[path].verts.begin() + vert);
-    return true;
-}
-
-bool
-handler_t::PATH_Del_Turret(int path, int vert, int turret)
-{
-    if ((unsigned)path > PATH_Count_Paths() ||
-        (unsigned)vert > PATH_Count_Verts(path) ||
-        (unsigned)turret > PATH_Count_Turrets(path, vert))
-        return false;
-    paths.paths[path].verts[vert].sobj_number.erase(
-        paths.paths[path].verts[vert].sobj_number.begin() + turret);
-    return true;
-}
-
 
 unsigned int
 handler_t::PATH_Count_Paths()
@@ -2393,16 +1289,6 @@ handler_t::PATH_Count_Verts(int path)
     if ((unsigned)path > PATH_Count_Paths())
         return -1;
     return paths.paths[path].verts.size();
-}
-
-unsigned int
-handler_t::PATH_Count_Turrets(int path, int vert)
-{
-    if ((unsigned)path > PATH_Count_Paths() ||
-        (unsigned)vert > PATH_Count_Verts(path))
-        return -1;
-
-    return paths.paths[path].verts[vert].sobj_number.size();
 }
 
 
@@ -2430,91 +1316,7 @@ handler_t::PATH_Get_Vert(int path, int vert, geom::vec3_t< float > &point, float
     return true;
 }
 
-bool
-handler_t::PATH_Get_Turret(int path, int vert, int turret, int &sobj_number)
-{
-    // i LOVE short circuit evaluation :)
-    if (path < 0 || vert < 0 || turret < 0 ||
-        (unsigned)path > PATH_Count_Paths() ||
-        (unsigned)vert > PATH_Count_Verts(path) ||
-        (unsigned)turret > PATH_Count_Turrets(path, vert))
-        return false;
-
-    sobj_number = paths.paths[path].verts[vert].sobj_number[turret];
-    return true;
-}
-
-
-bool
-handler_t::PATH_Edit_Path(int path, std::string name, std::string parent)
-{
-    if ((unsigned)path > PATH_Count_Paths())
-        return false;
-
-    paths.paths[path].name = name;
-    paths.paths[path].parent = parent;
-    return true;
-}
-
-bool
-handler_t::PATH_Edit_Vert(int path, int vert, geom::vec3_t< float > point, float rad)
-{
-    if ((unsigned)path > PATH_Count_Paths() ||
-        (unsigned)vert > PATH_Count_Verts(path))
-        return false;
-
-    paths.paths[path].verts[vert].pos = point;
-    paths.paths[path].verts[vert].radius = rad;
-
-    return true;
-}
-
-bool
-handler_t::PATH_Edit_Turret(int path, int vert, int turret, int sobj_number)
-{
-    // i LOVE short circuit evaluation :)
-    if ((unsigned)path > PATH_Count_Paths() ||
-        (unsigned)vert > PATH_Count_Verts(path) ||
-        (unsigned)turret > PATH_Count_Turrets(path, vert))
-        return false;
-
-    paths.paths[path].verts[vert].sobj_number[turret] = sobj_number;
-    return true;
-}
-
-
 // GLOW Functions
-
-void
-handler_t::GLOW_Add_LightGroup(int disp_time, int on_time, int off_time, int obj_parent,
-                         int LOD, int type, std::string properties)
-{
-    hull_light_group_t n;
-
-    n.disp_time = disp_time;
-    n.obj_parent = obj_parent;
-    n.off_time = off_time;
-    n.on_time = on_time;
-    n.LOD = LOD;
-    n.type = type;
-    n.properties = properties;
-    hull_lights.lights.push_back(n);
-}
-
-bool
-handler_t::GLOW_Add_GlowPoint(int group, float radius, geom::vec3_t< float > pos,
-                        geom::vec3_t< float > norm)
-{
-    if (group < 0 || (unsigned)group >= GLOW_Count_LightGroups())
-        return false;
-
-    hull_light_point_t n;
-    n.norm = norm;
-    n.radius = radius;
-    n.point = pos;
-    hull_lights.lights[group].lights.push_back(n);
-    return true;
-}
 
 unsigned int
 handler_t::GLOW_Count_Glows(int group)
@@ -2522,61 +1324,6 @@ handler_t::GLOW_Count_Glows(int group)
     if (group < 0 || (unsigned)group > GLOW_Count_LightGroups())
         return -1;
     return hull_lights.lights[group].lights.size();
-}
-
-bool
-handler_t::GLOW_Edit_GlowPoint(int group, int gp, float radius,
-                         geom::vec3_t< float > pos, geom::vec3_t< float > norm)
-{
-    if (group < 0 || (unsigned)group >= GLOW_Count_LightGroups())
-        return false;
-    if (gp < 0 || (unsigned)gp > GLOW_Count_Glows(group))
-        return false;
-
-    hull_lights.lights[group].lights[gp].radius = radius;
-    hull_lights.lights[group].lights[gp].norm = norm;
-    hull_lights.lights[group].lights[gp].point = pos;
-
-    return true;
-}
-
-bool
-handler_t::GLOW_Edit_Group(int group, int disp_time, int on_time, int off_time,
-                     int obj_parent, int LOD, int type, std::string properties)
-{
-    if (group < 0 || (unsigned)group >= GLOW_Count_LightGroups())
-        return false;
-    hull_lights.lights[group].disp_time = disp_time;
-    hull_lights.lights[group].on_time = on_time;
-    hull_lights.lights[group].off_time = off_time;
-    hull_lights.lights[group].obj_parent = obj_parent;
-    hull_lights.lights[group].LOD = LOD;
-    hull_lights.lights[group].type = type;
-
-    hull_lights.lights[group].properties = properties;
-
-    return true;
-}
-
-bool
-handler_t::GLOW_Del_Group(int group)
-{
-    if ((unsigned)group > GLOW_Count_LightGroups() || group < 0)
-        return false;
-    hull_lights.lights.erase(hull_lights.lights.begin() + group);
-    return true;
-}
-
-bool
-handler_t::GLOW_Del_GlowPoint(int group, int glowpoint)
-{
-    if (group < 0 || (unsigned)group >= GLOW_Count_LightGroups())
-        return false;
-    if (glowpoint < 0 || (unsigned)glowpoint > GLOW_Count_Glows(group))
-        return false;
-    hull_lights.lights[group].lights.erase(
-        hull_lights.lights[group].lights.begin() + group);
-    return true;
 }
 
 bool
@@ -2613,35 +1360,11 @@ handler_t::GLOW_Get_Group(int group, int &disp_time, int &on_time, int &off_time
 
 // PINF Functions
 
-void
-handler_t::PINF_Set(std::string pof_info)
-{
-    pofinfo.strings.resize(pof_info.length() + 1);
-    memcpy(&pofinfo.strings.front(), pof_info.c_str(), pof_info.length());
-    pofinfo.strings[pof_info.length()] = '\0';
-}
-
-void
-handler_t::PINF_Set(char *str, int sz)
-{
-    pofinfo.strings.resize(sz + 1);
-    memcpy(&pofinfo.strings.front(), str, sz);
-    pofinfo.strings[sz] = '\0';
-}
-
-bool
-handler_t::PINF_Del()
-{
-    pofinfo.strings.clear();
-    return true;
-}
-
 std::vector< std::string >
 handler_t::PINF_Get() const
 {
     return parse_nul_separated_strings(pofinfo.strings);
 }
-
 
 
 } // namespace pof
