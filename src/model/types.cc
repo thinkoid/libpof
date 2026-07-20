@@ -2,12 +2,28 @@
 //	POF Constructor Suite 2 File Format data structure functions
 
 #include <cfloat>
-#include <util/ascii_case.hh>
 
 #include <model/file.hh>
 #include <model/types.hh>
 #include <geometry/transform.hh>
 
+#include <algorithm>
+#include <cctype>
+#include <string>
+#include <string_view>
+
+namespace {
+
+inline bool
+stricmp(std::string_view lhs, std::string_view rhs)
+{
+    return std::ranges::equal(
+        lhs, rhs, {},
+        static_cast<int(*)(int)>(tolower),
+        static_cast<int(*)(int)>(tolower));
+}
+
+}
 
 namespace pof::model {
 
@@ -40,10 +56,10 @@ sobj_t::TransformBefore(model_t &model, int idx)
     for (int i = 0; i < model.GetPathCount(); i++) {
         path_t &path = model.Path(i);
         if (!path.parent.empty() &&
-            (ascii_iequals(path.parent, name) ||
+            (stricmp(path.parent, name) ||
              (path.parent.size() > 1 &&
-              ascii_iequals(path.parent.substr(1), name)) ||
-             (name.size() > 1 && ascii_iequals(path.parent, name.substr(1))))) {
+              stricmp(path.parent.substr(1), name)) ||
+             (name.size() > 1 && stricmp(path.parent, name.substr(1))))) {
             path.Transform(transform, global_offset);
         }
     }
@@ -138,10 +154,10 @@ sobj_t::TransformAfter(model_t &model, int idx,
     for (int i = 0; i < model.GetPathCount(); i++) {
         path_t &path = model.Path(i);
         if (!path.parent.empty() &&
-            (ascii_iequals(path.parent, name) ||
+            (stricmp(path.parent, name) ||
              (path.parent.size() > 1 &&
-              ascii_iequals(path.parent.substr(1), name)) ||
-             (name.size() > 1 && ascii_iequals(path.parent, name.substr(1))))) {
+              stricmp(path.parent.substr(1), name)) ||
+             (name.size() > 1 && stricmp(path.parent, name.substr(1))))) {
             path.Transform(transform, subtranslation + global_offset);
         }
     }
@@ -324,10 +340,9 @@ special_t::Transform(model_t &model, const geom::transform_t &transform,
     for (int i = 0; i < model.GetPathCount(); i++) {
         path_t &path = model.Path(i);
         if (!path.parent.empty() &&
-            (ascii_iequals(path.parent, name) ||
-             (path.parent.size() > 1 &&
-              ascii_iequals(path.parent.substr(1), name)) ||
-             (name.size() > 1 && ascii_iequals(path.parent, name.substr(1))))) {
+            (stricmp(path.parent, name) ||
+             (path.parent.size() > 1 && stricmp(path.parent.substr(1), name)) ||
+             (name.size() > 1 && stricmp(path.parent, name.substr(1))))) {
             path.Transform(transform, translation);
         }
     }
