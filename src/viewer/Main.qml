@@ -11,47 +11,99 @@ ApplicationWindow {
     width: 1100
     height: 760
     title: "pofview — " + doc.status
+    color: "#0b0c0e"
 
     // "surface" | "wireframe" | "textured"
     property string renderMode: "surface"
+    readonly property bool hasModel: doc.groupCount > 0
 
-    // HUD accent, worn by the active render mode.
-    readonly property color accent: "#2ec4b6"
-    // HUD button label size and family (fontconfig resolves "monospace").
-    readonly property int hudFontSize: 17
-    readonly property string hudFontFamily: "Iosevka"
+    // Targeting-computer palette + type. Everything is Iosevka, uppercase,
+    // teal on near-black, with two greys for primary and secondary text.
+    readonly property string mono: "Iosevka"
+    readonly property color colPrimary: "#e7ebeb"
+    readonly property color colDim: "#6f7678"
+    readonly property color colAccent: "#3fd6c9"
+    readonly property color colHair: Qt.rgba(1, 1, 1, 0.30)
 
-    Shortcut {
-        sequence: "Escape"
-        onActivated: Qt.quit()
+    readonly property int fsTitle: 26
+    readonly property int fsBody: 22
+    readonly property int edgeMargin: 28
+
+    Shortcut { sequence: "Escape"; onActivated: Qt.quit() }
+    Shortcut { sequence: "O"; onActivated: openDialog.open() }
+
+    // ---- reusable chrome pieces -------------------------------------------
+
+    // A clickable render-mode word: teal when active, dim otherwise, brightening
+    // on hover. Drawn from a bare Text -- owes nothing to any Controls style.
+    component ModeLink: Text {
+        id: link
+        property string mode
+        text: mode.toUpperCase()
+        font.family: win.mono
+        font.pointSize: win.fsBody
+        color: win.renderMode === mode ? win.colAccent
+             : mh.hovered ? win.colPrimary
+             : win.colDim
+        HoverHandler { id: mh }
+        TapHandler { onTapped: win.renderMode = link.mode }
     }
 
-    // A flat HUD button: just the label, with a snug highlight hugging the
-    // name -- accent fill when active, a faint wash on hover. No box, no border.
-    component HudButton: Rectangle {
-        id: btn
+    // A KEY:VALUE stat cell for the footer readout.
+    component Stat: Row {
         property string label
-        property bool active: false
-        signal clicked
-
-        implicitWidth: btnText.implicitWidth + 12
-        implicitHeight: btnText.implicitHeight + 4
-        radius: 4
-        color: active ? win.accent
-             : hover.hovered ? Qt.rgba(1, 1, 1, 0.14)
-             : "transparent"
-
+        property string value
+        spacing: 6
         Text {
-            id: btnText
-            anchors.centerIn: parent
-            text: btn.label
-            font.family: win.hudFontFamily
-            font.pointSize: win.hudFontSize
-            color: btn.active ? "#0a0e10" : "#e7ebf0"
+            text: parent.label + ":"
+            font.family: win.mono; font.pointSize: win.fsBody
+            color: win.colDim
         }
-        HoverHandler { id: hover }
-        TapHandler { onTapped: btn.clicked() }
+        Text {
+            text: parent.value
+            font.family: win.mono; font.pointSize: win.fsBody
+            color: win.colPrimary
+        }
     }
+
+    // A KEY ACTION control hint (teal key, dim action).
+    component Hint: Row {
+        property string key
+        property string action
+        spacing: 6
+        Text {
+            text: parent.key
+            font.family: win.mono; font.pointSize: win.fsBody
+            color: win.colAccent
+        }
+        Text {
+            text: parent.action
+            font.family: win.mono; font.pointSize: win.fsBody
+            color: win.colDim
+        }
+    }
+
+    // One L-bracket hugging a viewport-frame corner.
+    component Bracket: Item {
+        property bool atRight: false
+        property bool atBottom: false
+        width: 26
+        height: 26
+        Rectangle { // horizontal arm
+            width: parent.width; height: 2
+            x: 0
+            y: parent.atBottom ? parent.height - height : 0
+            color: win.colHair
+        }
+        Rectangle { // vertical arm
+            width: 2; height: parent.height
+            y: 0
+            x: parent.atRight ? parent.width - width : 0
+            color: win.colHair
+        }
+    }
+
+    // ---- the 3D view -------------------------------------------------------
 
     View3D {
         id: view
@@ -59,7 +111,7 @@ ApplicationWindow {
 
         environment: SceneEnvironment {
             backgroundMode: SceneEnvironment.Color
-            clearColor: "#1e1f22"
+            clearColor: win.color
             antialiasingMode: SceneEnvironment.MSAA
             antialiasingQuality: SceneEnvironment.High
             debugSettings: DebugSettings {
@@ -79,24 +131,18 @@ ApplicationWindow {
             }
         }
 
-        // Key light: upper-left-front.
         DirectionalLight {
             eulerRotation: Qt.vector3d(-35, -60, 0)
             brightness: 1.0
         }
-        // Fill from the opposite side so shadowed faces don't go pure black.
         DirectionalLight {
             eulerRotation: Qt.vector3d(15, 120, 0)
             brightness: 0.5
         }
-        // Soft under-fill -- stands in for ambient (Quick3D has no ambient node;
-        // real ambient would be an IBL light probe).
         DirectionalLight {
             eulerRotation: Qt.vector3d(80, 0, 0)
             brightness: 0.25
         }
-        // Point light above and to the left, scaled to the model size, with no
-        // distance falloff so it reads the same on large and small models.
         PointLight {
             position: Qt.vector3d(-doc.radius * 1.5, doc.radius * 2.0,
                                   doc.radius * 1.2)
@@ -106,9 +152,6 @@ ApplicationWindow {
             quadraticFade: 0.0
         }
 
-        // One Model per texture group. Surface/wireframe show flat grey;
-        // textured mode maps each group's decoded bitmap (fed in from C++ as
-        // TextureData). Wireframe is a global SceneEnvironment overlay.
         Repeater3D {
             model: doc.groupCount
             delegate: Model {
@@ -138,69 +181,149 @@ ApplicationWindow {
         }
     }
 
-    // Floating HUD: translucent controls over the scene, brightening to full
-    // opacity while the pointer is over them and dimming back when it leaves.
-    Rectangle {
-        id: hud
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.margins: 16
-        radius: 10
-        color: Qt.rgba(0, 0, 0, 0.55)
-        implicitWidth: hudRow.implicitWidth + 20
-        implicitHeight: hudRow.implicitHeight + 8
+    // ---- HUD: line-work framing the void, text in the margins -------------
 
-        opacity: hudHover.hovered ? 1.0 : 0.4
-        Behavior on opacity {
-            NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+    // The viewport frame: brackets, edge range-ticks and centre crosshair sit
+    // inside these margins; the header/footer text lives outside it.
+    Item {
+        id: frame
+        anchors.fill: parent
+        anchors.topMargin: 116
+        anchors.bottomMargin: 116
+        anchors.leftMargin: 46
+        anchors.rightMargin: 46
+
+        Bracket { anchors.left: parent.left; anchors.top: parent.top }
+        Bracket {
+            atRight: true
+            anchors.right: parent.right; anchors.top: parent.top
         }
-        HoverHandler { id: hudHover }
+        Bracket {
+            atBottom: true
+            anchors.left: parent.left; anchors.bottom: parent.bottom
+        }
+        Bracket {
+            atRight: true; atBottom: true
+            anchors.right: parent.right; anchors.bottom: parent.bottom
+        }
 
-        RowLayout {
-            id: hudRow
+        // Range-ticks down each edge.
+        Column {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 22
+            Repeater {
+                model: 9
+                Rectangle { width: 11; height: 1; color: win.colHair }
+            }
+        }
+        Column {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 22
+            Repeater {
+                model: 9
+                Rectangle {
+                    width: 11; height: 1; color: win.colHair
+                    anchors.right: parent.right
+                }
+            }
+        }
+
+        // Centre crosshair.
+        Item {
             anchors.centerIn: parent
-            spacing: 4
-
-            HudButton {
-                label: "Open..."
-                onClicked: openDialog.open()
-            }
-            // Divider: sets Open… apart from the render-mode group.
+            width: 18; height: 18
             Rectangle {
-                Layout.leftMargin: 6
-                Layout.rightMargin: 6
-                Layout.preferredWidth: 1
-                Layout.fillHeight: true
-                Layout.topMargin: 2
-                Layout.bottomMargin: 2
-                color: Qt.rgba(1, 1, 1, 0.22)
+                anchors.centerIn: parent
+                width: parent.width; height: 1; color: win.colHair
             }
-            HudButton {
-                label: "Surface"
-                active: win.renderMode === "surface"
-                onClicked: win.renderMode = "surface"
+            Rectangle {
+                anchors.centerIn: parent
+                width: 1; height: parent.height; color: win.colHair
             }
-            HudButton {
-                label: "Wireframe"
-                active: win.renderMode === "wireframe"
-                onClicked: win.renderMode = "wireframe"
-            }
-            HudButton {
-                label: "Textured"
-                active: win.renderMode === "textured"
-                onClicked: win.renderMode = "textured"
+        }
+    }
+
+    // Top-left: title + state.
+    Column {
+        anchors.left: parent.left; anchors.top: parent.top
+        anchors.margins: edgeMargin
+        spacing: 5
+        Text {
+            text: win.hasModel
+                  ? "POFVIEW // " + doc.fileName.toUpperCase()
+                  : "POFVIEW"
+            font.family: win.mono; font.pointSize: win.fsTitle
+            color: win.colPrimary
+        }
+        Text {
+            text: doc.status
+            font.family: win.mono; font.pointSize: win.fsBody
+            color: win.colDim
+        }
+    }
+
+    // Top-right: render-mode selector.
+    Row {
+        anchors.right: parent.right; anchors.top: parent.top
+        anchors.margins: edgeMargin
+        spacing: 14
+        Text {
+            text: "VIEW /"
+            font.family: win.mono; font.pointSize: win.fsBody
+            color: win.colAccent
+        }
+        ModeLink { mode: "surface" }
+        ModeLink { mode: "wireframe" }
+        ModeLink { mode: "textured" }
+    }
+
+    // Bottom-left, upper row: the open action with a rule under it.
+    Column {
+        anchors.left: parent.left; anchors.bottom: parent.bottom
+        anchors.leftMargin: edgeMargin; anchors.bottomMargin: 62
+        spacing: 8
+        Row {
+            spacing: 0
+            Text {
+                text: "[O] "
+                font.family: win.mono; font.pointSize: win.fsBody
+                color: win.colAccent
             }
             Text {
-                text: doc.status
-                color: "#aab2bb"
-                font.family: win.hudFontFamily
-                font.pointSize: 12
-                elide: Text.ElideRight
-                verticalAlignment: Text.AlignVCenter
-                Layout.maximumWidth: 240
-                Layout.leftMargin: 8
+                text: "OPEN MODEL"
+                font.family: win.mono; font.pointSize: win.fsBody
+                color: openHH.hovered ? win.colPrimary : win.colDim
             }
+            HoverHandler { id: openHH }
+            TapHandler { onTapped: openDialog.open() }
         }
+        Rectangle { width: 260; height: 1; color: win.colHair }
+    }
+
+    // Bottom-left, lower row: the file/geometry readout.
+    Row {
+        anchors.left: parent.left; anchors.bottom: parent.bottom
+        anchors.leftMargin: edgeMargin; anchors.bottomMargin: edgeMargin
+        spacing: 24
+        Stat { label: "FILE";  value: win.hasModel ? doc.fileName : "—" }
+        Stat {
+            label: "SIZE"
+            value: win.hasModel ? Math.round(doc.fileSize / 1024) + " KB" : "—"
+        }
+        Stat { label: "TRIS";  value: win.hasModel ? "" + doc.triangleCount : "—" }
+        Stat { label: "VERTS"; value: win.hasModel ? "" + doc.vertexCount : "—" }
+    }
+
+    // Bottom-right: control legend.
+    Row {
+        anchors.right: parent.right; anchors.bottom: parent.bottom
+        anchors.rightMargin: edgeMargin; anchors.bottomMargin: edgeMargin
+        spacing: 22
+        Hint { key: "DRAG";  action: "ORBIT" }
+        Hint { key: "WHEEL"; action: "ZOOM" }
+        Hint { key: "ESC";   action: "QUIT" }
     }
 
     FileDialog {

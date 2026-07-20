@@ -8,6 +8,8 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <set>
+#include <tuple>
 
 namespace pof::viewer {
 
@@ -49,7 +51,7 @@ push_vertex(bucket_t &b, const pof::model::vertex_t &v,
 } // namespace
 
 std::vector< group_t >
-build_groups(pof::model::model_t &model)
+build_groups(pof::model::model_t &model, model_stats_t *stats)
 {
     // Keyed by texture_id, insertion into std::map keeps a stable order.
     std::map< int, bucket_t > buckets;
@@ -57,6 +59,9 @@ build_groups(pof::model::model_t &model)
     const geom::vec_t autocenter = model.GetAutoCenter();
     const int nobj = model.GetSOBJCount();
     std::vector< bool > visited(nobj < 0 ? 0 : nobj, false);
+
+    int tri_total = 0;
+    int vert_total = 0;
 
     std::function< void(int, geom::vec_t) > emit =
         [&](int sobj, geom::vec_t parent_offset) {
@@ -68,10 +73,16 @@ build_groups(pof::model::model_t &model)
             const geom::vec_t accum = parent_offset + obj.offset;
             const geom::vec_t world = accum - autocenter;
 
+            // Unique POF points in this subobject (raw, pre-offset positions).
+            std::set< std::tuple< float, float, float > > points;
+
             for (const auto &poly : obj.polygons) {
                 const size_t n = poly.verts.size();
                 if (n < 3)
                     continue;
+                tri_total += int(n - 2);
+                for (const auto &v : poly.verts)
+                    points.insert({ v.point[0], v.point[1], v.point[2] });
                 bucket_t &b = buckets[poly.texture_id];
                 // fan-triangulate the (convex) polygon: (0, k, k+1)
                 for (size_t k = 1; k + 1 < n; k++) {
@@ -80,6 +91,7 @@ build_groups(pof::model::model_t &model)
                     push_vertex(b, poly.verts[k + 1], world);
                 }
             }
+            vert_total += int(points.size());
 
             // Recurse into children, skipping "-destroyed" damage variants.
             for (int i = 0; i < nobj; i++) {
@@ -98,6 +110,11 @@ build_groups(pof::model::model_t &model)
     // index and walks up, so it lands on whatever LOD owns subobject 0.
     if (model.GetLODCount() >= 1)
         emit(model.LOD(0), geom::vec_t{ 0, 0, 0 });
+
+    if (stats) {
+        stats->triangles = tri_total;
+        stats->vertices = vert_total;
+    }
 
     std::vector< group_t > groups;
     groups.reserve(buckets.size());

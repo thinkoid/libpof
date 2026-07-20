@@ -24,12 +24,23 @@ struct group_t
     QVector3D lo, hi; // bounds
 };
 
+// Tallies over the drawn LOD, gathered during the same walk that builds the
+// groups. `vertices` counts unique POF points (per subobject), not the
+// fan-triangulated corners; `triangles` is the drawn triangle count.
+struct model_stats_t
+{
+    int triangles = 0;
+    int vertices = 0;
+};
+
 // Split a loaded model into per-texture groups. Walks only the chosen LOD's
 // subobject subtree (mirrors the old RenderGeometryRecursive): accumulates
 // offsets down the tree, skips "-destroyed" damage variants, shifts by
 // -autocenter. The other detail levels and debris are separate roots and are
-// never reached, so they don't stack onto the model.
-std::vector< group_t > build_groups(pof::model::model_t &model);
+// never reached, so they don't stack onto the model. If `stats` is non-null it
+// receives the triangle and unique-vertex counts for the drawn LOD.
+std::vector< group_t > build_groups(pof::model::model_t &model,
+                                    model_stats_t *stats = nullptr);
 
 // A Quick3D geometry holding one group's triangles. QML binds one Model per
 // group (see Main.qml's Repeater3D), each with its own material.

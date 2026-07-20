@@ -34,6 +34,10 @@ class document_t : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString status READ status NOTIFY changed)
+    Q_PROPERTY(QString fileName READ fileName NOTIFY changed)
+    Q_PROPERTY(int fileSize READ fileSize NOTIFY changed) // bytes
+    Q_PROPERTY(int triangleCount READ triangleCount NOTIFY changed)
+    Q_PROPERTY(int vertexCount READ vertexCount NOTIFY changed)
     Q_PROPERTY(float radius READ radius NOTIFY changed)
     Q_PROPERTY(int groupCount READ groupCount NOTIFY changed)
 
@@ -42,6 +46,10 @@ public:
     ~document_t() override;
 
     QString status() const { return m_status; }
+    QString fileName() const { return m_file_name; }
+    int fileSize() const { return m_file_size; }
+    int triangleCount() const { return m_triangles; }
+    int vertexCount() const { return m_vertices; }
     float radius() const { return m_radius; }
     int groupCount() const { return int(m_geoms.size()); }
 
@@ -64,7 +72,11 @@ private:
     QList< pof_geometry_t * > m_geoms;
     QStringList m_textures;                 // per-group name, parallel to geoms
     QList< QQuick3DTextureData * > m_texdata; // per-group bitmap, or nullptr
-    QString m_status = QStringLiteral("No model loaded");
+    QString m_status = QStringLiteral("NO MODEL");
+    QString m_file_name;
+    int m_file_size = 0;
+    int m_triangles = 0;
+    int m_vertices = 0;
     float m_radius = 100.0f;
 };
 

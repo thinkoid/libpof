@@ -85,7 +85,11 @@ document_t::load(const QUrl &url)
     clear_groups();
 
     if (rc != 0) {
-        m_status = QStringLiteral("Failed to load %1").arg(name);
+        m_status = QStringLiteral("LOAD FAILED");
+        m_file_name = name;
+        m_file_size = 0;
+        m_triangles = 0;
+        m_vertices = 0;
         Q_EMIT changed();
         return false;
     }
@@ -95,8 +99,9 @@ document_t::load(const QUrl &url)
     m_loader.set_search_paths(
         { QDir::cleanPath(dir + QStringLiteral("/../maps")), dir });
 
+    model_stats_t stats;
     const std::vector< std::string > tex_names = m_model->get_textures();
-    for (group_t &g : build_groups(*m_model)) {
+    for (group_t &g : build_groups(*m_model, &stats)) {
         auto *geo = new pof_geometry_t(nullptr);
         QQmlEngine::setObjectOwnership(geo, QQmlEngine::CppOwnership);
         geo->set_data(g.vertices, g.lo, g.hi);
@@ -115,7 +120,11 @@ document_t::load(const QUrl &url)
     m_radius = m_model->GetMaxRadius();
     if (m_radius <= 0.0f)
         m_radius = 100.0f;
-    m_status = name;
+    m_status = QStringLiteral("MODEL LOADED");
+    m_file_name = name;
+    m_file_size = int(info.size());
+    m_triangles = stats.triangles;
+    m_vertices = stats.vertices;
     Q_EMIT changed();
     return true;
 }
