@@ -354,7 +354,7 @@ model_t::LoadFromPOF(std::string filename)
         //	delete[] bspdata;
         //bspdata = NULL;
     }
-    Transform(geom::identity_mat3< float >(), geom::vec_t{});
+    transform(geom::identity_mat3< float >(), geom::vec_t{});
     header.max_radius_overridden = std::fabs(header.max_radius -
                                              header.max_radius_override) >
                                    0.0001f;

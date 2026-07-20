@@ -2,7 +2,7 @@
 //  The in-memory model: the working representation a POF is decoded into.
 //
 //  This is the read side only. LoadFromPOF fills the per-chunk vectors below
-//  and Transform bakes the subobject hierarchy into world space; the viewer
+//  and transform bakes the subobject hierarchy into world space; the viewer
 //  then reads geometry back through the accessors. The editing API (the
 //  Add/Set/Del modifiers, the format writers, the render/BSP-compile state)
 //  was removed with the reduction to a viewer library -- see git history.
@@ -55,7 +55,7 @@ private:
 
 public:
     geom::vec_t OffsetFromParent(int ObjNum);
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 
     model_t()

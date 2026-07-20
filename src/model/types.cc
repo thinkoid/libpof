@@ -28,20 +28,20 @@ iequals(std::string_view lhs, std::string_view rhs)
 namespace pof::model {
 
 void
-sobj_t::Transform(model_t &model, int idx, const geom::transform_t &transform,
+sobj_t::transform(model_t &model, int idx, const geom::transform_t &transform,
                     const geom::vec_t &translation,
                     bool transform_pivot, bool fixed_pivot)
 {
     if (parent_sobj == -1) {
         fixed_pivot = true;
     }
-    TransformBefore(model, idx);
-    TransformAfter(model, idx, transform, translation, transform_pivot,
+    transform_before(model, idx);
+    transform_after(model, idx, transform, translation, transform_pivot,
                    fixed_pivot);
 }
 
 void
-sobj_t::TransformBefore(model_t &model, int idx)
+sobj_t::transform_before(model_t &model, int idx)
 {
     geom::vec_t global_offset(-1.0f * model.OffsetFromParent(idx));
     geom::transform_t transform = geom::identity_mat3< float >();
@@ -49,7 +49,7 @@ sobj_t::TransformBefore(model_t &model, int idx)
     for (int i = 0; i < model.GetSOBJCount(); i++) {
         sobj_t &other = model.SOBJ(i);
         if (other.parent_sobj == idx) {
-            other.TransformBefore(model, i);
+            other.transform_before(model, i);
         }
     }
     // Paths:
@@ -60,20 +60,20 @@ sobj_t::TransformBefore(model_t &model, int idx)
              (path.parent.size() > 1 &&
               iequals(path.parent.substr(1), name)) ||
              (name.size() > 1 && iequals(path.parent, name.substr(1))))) {
-            path.Transform(transform, global_offset);
+            path.transform(transform, global_offset);
         }
     }
     // Glowpoints:
     for (int i = 0; i < model.GetLightCount(); i++) {
         glow_bank_t &lights = model.Light(i);
         if (lights.obj_parent == idx) {
-            lights.Transform(transform, global_offset);
+            lights.transform(transform, global_offset);
         }
     }
 }
 
 void
-sobj_t::TransformAfter(model_t &model, int idx,
+sobj_t::transform_after(model_t &model, int idx,
                          const geom::transform_t &transform,
                          const geom::vec_t &translation,
                          bool transform_pivot, bool fixed_pivot)
@@ -132,7 +132,7 @@ sobj_t::TransformAfter(model_t &model, int idx,
     for (int i = 0; i < model.GetSOBJCount(); i++) {
         sobj_t &other = model.SOBJ(i);
         if (other.parent_sobj == idx) {
-            other.TransformAfter(model, i, transform, subtranslation, true,
+            other.transform_after(model, i, transform, subtranslation, true,
                                  false);
         }
     }
@@ -140,14 +140,14 @@ sobj_t::TransformAfter(model_t &model, int idx,
     for (int i = 0; i < model.GetTurretCount(); i++) {
         turret_t &turret = model.Turret(i);
         if (turret.physical_parent == idx) {
-            turret.Transform(transform, subtranslation);
+            turret.transform(transform, subtranslation);
         }
     }
     // Eyepoints:
     for (int i = 0; i < model.GetEyeCount(); i++) {
         eye_pos_t &eye = model.Eye(i);
         if (eye.sobj_number == idx) {
-            eye.Transform(transform, subtranslation);
+            eye.transform(transform, subtranslation);
         }
     }
     // Paths:
@@ -158,21 +158,21 @@ sobj_t::TransformAfter(model_t &model, int idx,
              (path.parent.size() > 1 &&
               iequals(path.parent.substr(1), name)) ||
              (name.size() > 1 && iequals(path.parent, name.substr(1))))) {
-            path.Transform(transform, subtranslation + global_offset);
+            path.transform(transform, subtranslation + global_offset);
         }
     }
     // Glowpoints:
     for (int i = 0; i < model.GetLightCount(); i++) {
         glow_bank_t &lights = model.Light(i);
         if (lights.obj_parent == idx) {
-            lights.Transform(transform, subtranslation + global_offset);
+            lights.transform(transform, subtranslation + global_offset);
         }
     }
     model.SetObjectChanged(idx);
 }
 
 void
-turret_t::Transform(const geom::transform_t &transform,
+turret_t::transform(const geom::transform_t &transform,
                       const geom::vec_t &translation)
 {
     norm = geom::safe_unit_from(transform * norm);
@@ -183,7 +183,7 @@ turret_t::Transform(const geom::transform_t &transform,
 }
 
 void
-eye_pos_t::Transform(const geom::transform_t &transform,
+eye_pos_t::transform(const geom::transform_t &transform,
                        const geom::vec_t &translation)
 {
     sobj_offset = transform * sobj_offset + translation;
@@ -191,27 +191,27 @@ eye_pos_t::Transform(const geom::transform_t &transform,
 }
 
 void
-glow_bank_t::Transform(const geom::transform_t &transform,
+glow_bank_t::transform(const geom::transform_t &transform,
                           const geom::vec_t &translation)
 {
     for (thrust_glow_array_t::iterator it = lights.begin();
          it < lights.end(); ++it) {
-        it->Transform(transform, translation);
+        it->transform(transform, translation);
     }
 }
 
 void
-thruster_t::Transform(const geom::transform_t &transform,
+thruster_t::transform(const geom::transform_t &transform,
                         const geom::vec_t &translation)
 {
     for (thrust_glow_array_t::iterator it = glow_points.begin();
          it < glow_points.end(); ++it) {
-        it->Transform(transform, translation);
+        it->transform(transform, translation);
     }
 }
 
 void
-thrust_glow_t::Transform(const geom::transform_t &transform,
+thrust_glow_t::transform(const geom::transform_t &transform,
                            const geom::vec_t &translation)
 {
     float norm_before, norm_after;
@@ -230,19 +230,19 @@ thrust_glow_t::Transform(const geom::transform_t &transform,
 }
 
 void
-insig_t::Transform(const geom::transform_t &transform,
+insig_t::transform(const geom::transform_t &transform,
                      const geom::vec_t &translation)
 {
     offset = transform * offset + translation;
     for (insig_face_array_t::iterator it = faces.begin();
          it < faces.end(); ++it) {
-        it->Transform(transform, geom::vec_t{});
+        it->transform(transform, geom::vec_t{});
     }
-    generator.Transform(transform, translation);
+    generator.transform(transform, translation);
 }
 
 void
-insig_generator_t::Transform(const geom::transform_t &transform,
+insig_generator_t::transform(const geom::transform_t &transform,
                                const geom::vec_t &translation)
 {
     pos = transform * pos + translation;
@@ -251,7 +251,7 @@ insig_generator_t::Transform(const geom::transform_t &transform,
 }
 
 void
-insig_face_t::Transform(const geom::transform_t &transform,
+insig_face_t::transform(const geom::transform_t &transform,
                           const geom::vec_t &translation)
 {
     for (int i = 0; i < 3; i++) {
@@ -263,17 +263,17 @@ insig_face_t::Transform(const geom::transform_t &transform,
 }
 
 void
-path_t::Transform(const geom::transform_t &transform,
+path_t::transform(const geom::transform_t &transform,
                     const geom::vec_t &translation)
 {
     for (pvert_array_t::iterator it = verts.begin(); it < verts.end();
          ++it) {
-        it->Transform(transform, translation);
+        it->transform(transform, translation);
     }
 }
 
 void
-pvert_t::Transform(const geom::transform_t &transform,
+pvert_t::transform(const geom::transform_t &transform,
                      const geom::vec_t &translation)
 {
     pos = transform * pos + translation;
@@ -281,23 +281,23 @@ pvert_t::Transform(const geom::transform_t &transform,
 }
 
 void
-dock_point_t::Transform(model_t &model, const geom::transform_t &transform,
+dock_point_t::transform(model_t &model, const geom::transform_t &transform,
                           const geom::vec_t &translation)
 {
     for (hardpoint_array_t::iterator it = dockpoints.begin();
          it < dockpoints.end(); ++it) {
-        it->Transform(transform, translation);
+        it->transform(transform, translation);
     }
     for (std::vector< int >::iterator it = paths.begin(); it < paths.end();
          ++it) {
         if (*it < model.GetPathCount() && *it >= 0) {
-            model.Path(*it).Transform(transform, translation);
+            model.Path(*it).transform(transform, translation);
         }
     }
 }
 
 void
-shield_triangle_t::Transform(model_t &model,
+shield_triangle_t::transform(model_t &model,
                                const geom::transform_t &transform,
                                const geom::vec_t &translation)
 {
@@ -314,7 +314,7 @@ shield_triangle_t::Transform(model_t &model,
 }
 
 void
-hardpoint_t::Transform(const geom::transform_t &transform,
+hardpoint_t::transform(const geom::transform_t &transform,
                          const geom::vec_t &translation)
 {
     norm = geom::safe_unit_from(transform * norm);
@@ -322,17 +322,17 @@ hardpoint_t::Transform(const geom::transform_t &transform,
 }
 
 void
-slot_t::Transform(const geom::transform_t &transform,
+slot_t::transform(const geom::transform_t &transform,
                     const geom::vec_t &translation)
 {
     for (hardpoint_array_t::iterator it = muzzles.begin();
          it < muzzles.end(); ++it) {
-        it->Transform(transform, translation);
+        it->transform(transform, translation);
     }
 }
 
 void
-special_t::Transform(model_t &model, const geom::transform_t &transform,
+special_t::transform(model_t &model, const geom::transform_t &transform,
                        const geom::vec_t &translation)
 {
     point = transform * point + translation;
@@ -343,7 +343,7 @@ special_t::Transform(model_t &model, const geom::transform_t &transform,
             (iequals(path.parent, name) ||
              (path.parent.size() > 1 && iequals(path.parent.substr(1), name)) ||
              (name.size() > 1 && iequals(path.parent, name.substr(1))))) {
-            path.Transform(transform, translation);
+            path.transform(transform, translation);
         }
     }
 }

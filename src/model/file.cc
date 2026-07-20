@@ -174,7 +174,7 @@ model_t::OffsetFromParent(int ObjNum)
 }
 
 void
-model_t::Transform(const geom::transform_t &transform,
+model_t::transform(const geom::transform_t &transform,
                      const geom::vec_t &translation)
 {
     std::set< int > dock_paths;
@@ -184,7 +184,7 @@ model_t::Transform(const geom::transform_t &transform,
     for (sobj_array_t::iterator it = subobjects.begin();
          it < subobjects.end(); ++it) {
         if (it->parent_sobj == -1) {
-            it->Transform(*this, (int)(it - subobjects.begin()), transform,
+            it->transform(*this, (int)(it - subobjects.begin()), transform,
                           translation, true, true);
         }
     }
@@ -194,15 +194,15 @@ model_t::Transform(const geom::transform_t &transform,
     }
     for (special_array_t::iterator it = special.begin();
          it < special.end(); ++it) {
-        it->Transform(*this, transform, translation);
+        it->transform(*this, transform, translation);
     }
     for (slot_array_t::iterator it = weapons.begin();
          it < weapons.end(); ++it) {
-        it->Transform(transform, translation);
+        it->transform(transform, translation);
     }
     for (dock_point_array_t::iterator it = docking.begin();
          it < docking.end(); ++it) {
-        it->Transform(*this, transform, translation);
+        it->transform(*this, transform, translation);
         for (std::vector< int >::iterator jt = it->paths.begin();
              jt < it->paths.end(); ++jt) {
             dock_paths.insert(*jt);
@@ -210,21 +210,21 @@ model_t::Transform(const geom::transform_t &transform,
     }
     for (thruster_array_t::iterator it = thrusters.begin();
          it < thrusters.end(); ++it) {
-        it->Transform(transform, translation);
+        it->transform(transform, translation);
     }
     for (shield_triangle_array_t::iterator it = shield_mesh.begin();
          it < shield_mesh.end(); ++it) {
-        it->Transform(*this, transform, translation);
+        it->transform(*this, transform, translation);
     }
     for (insig_array_t::iterator it = insignia.begin();
          it < insignia.end(); ++it) {
-        it->Transform(transform, translation);
+        it->transform(transform, translation);
     }
     for (path_array_t::iterator it = ai_paths.begin();
          it < ai_paths.end(); ++it) {
         if (it->parent.empty() &&
             dock_paths.find((int)(it - ai_paths.begin())) != dock_paths.end()) {
-            it->Transform(transform, translation);
+            it->transform(transform, translation);
         }
     }
     header.mass_center = transform * header.mass_center + translation;

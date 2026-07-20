@@ -90,13 +90,13 @@ struct sobj_t
     int movement_axis = ANONE; // ANONE | MV_X | MV_Y | MV_Z
 
     poly_array_t polygons;
-    void Transform(model_t &model, int idx, const geom::transform_t &transform,
+    void transform(model_t &model, int idx, const geom::transform_t &transform,
                    const geom::vec_t &translation, bool transform_pivot,
                    bool fixed_pivot);
 
 private:
-    void TransformBefore(model_t &model, int idx);
-    void TransformAfter(model_t &model, int idx,
+    void transform_before(model_t &model, int idx);
+    void transform_after(model_t &model, int idx,
                         const geom::transform_t &transform,
                         const geom::vec_t &translation,
                         bool transform_pivot, bool fixed_pivot);
@@ -148,7 +148,7 @@ struct eye_pos_t
     geom::vec_t sobj_offset{}; // offset from subobject
     geom::vec_t norm{ 0, 0, 1 };
 
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -170,7 +170,7 @@ struct special_t
     geom::vec_t point{}; // location of the special point
     float radius{}; // radius of its sphere of influence
 
-    void Transform(model_t &model, const geom::transform_t &transform,
+    void transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -189,7 +189,7 @@ struct hardpoint_t
 {
     geom::vec_t point{};
     geom::vec_t norm{ 0, 0, 1 };
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 inline bool
@@ -204,7 +204,7 @@ struct slot_t
 {
     int type = GUN; // GUN/MISSILE
     hardpoint_array_t muzzles;
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -226,7 +226,7 @@ struct turret_t
     geom::vec_t norm{}; // rest/aim direction
     geom::vec_array_t fire_points; // barrel muzzle positions
 
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -246,7 +246,7 @@ struct dock_point_t
     std::string properties; // notes below
     std::vector< int > paths; // indices into the model's ai_paths
     hardpoint_array_t dockpoints;
-    void Transform(model_t &model, const geom::transform_t &transform,
+    void transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -266,7 +266,7 @@ struct thrust_glow_t
     geom::vec_t norm{ 0, 0, -1 }; // used to tell if behind glow
     float radius{};
 
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -282,7 +282,7 @@ struct thruster_t
 {
     thrust_glow_array_t glow_points;
     std::string properties;
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -299,7 +299,7 @@ struct shield_triangle_t
 {
     geom::vec_t norm{};
     geom::vec_t corners[3]{};
-    void Transform(model_t &model, const geom::transform_t &transform,
+    void transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -321,7 +321,7 @@ struct insig_face_t
     float u[3]{};
     float v[3]{};
 
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -347,7 +347,7 @@ struct insig_generator_t
     float distance = 0.005f; // offset above the hull surface
     int subdivision = 128; // tessellation subdivisions
     float merge_eps = 0.9999f; // threshold for merging near-coincident verts
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -365,7 +365,7 @@ struct insig_t
     insig_face_array_t faces;
 
     insig_generator_t generator;
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -384,7 +384,7 @@ struct pvert_t
     geom::vec_t pos{};
     float radius{};
 
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -401,7 +401,7 @@ struct path_t
     std::string name;
     std::string parent; // name of the subobject this path is attached to
     pvert_array_t verts;
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
@@ -429,7 +429,7 @@ struct glow_bank_t
     std::string properties;
     thrust_glow_array_t lights; // the individual glow points
 
-    void Transform(const geom::transform_t &transform,
+    void transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
 
