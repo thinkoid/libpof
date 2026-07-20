@@ -1,10 +1,10 @@
 // -*- mode: c++; -*-
-#include "viewer/document.hh"
+#include <viewer/document.hh>
 
-#include "viewer/pof_geometry.hh"
+#include <viewer/pof_geometry.hh>
 
-#include "model/async_progress.hh"
-#include "model/file.hh"
+#include <model/async_progress.hh>
+#include <model/file.hh>
 
 #include <QDir>
 #include <QFileInfo>

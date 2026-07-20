@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
-#include "viewer/texture_loader.hh"
+#include <viewer/texture_loader.hh>
 
-#include "viewer/pcx.hh"
+#include <viewer/pcx.hh>
 
 #include <QDir>
 #include <QFile>

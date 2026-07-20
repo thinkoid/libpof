@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
-#include "viewer/pof_geometry.hh"
+#include <viewer/pof_geometry.hh>
 
-#include "model/file.hh"
+#include <model/file.hh>
 
 #include <QString>
 

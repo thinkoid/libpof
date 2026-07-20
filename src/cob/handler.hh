@@ -4,9 +4,9 @@
 // The COB file handler: reads/edits/writes a Caligari object file and
 // converts it to and from the POF model.
 
-#include "cob/types.hh"
-#include "pof/handler.hh"
-#include "bsp/handler.hh"
+#include <cob/types.hh>
+#include <pof/handler.hh>
+#include <bsp/handler.hh>
 
 #include <fstream>
 #include <string>

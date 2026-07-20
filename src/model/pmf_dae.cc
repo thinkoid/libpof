@@ -1,6 +1,6 @@
 // -*- mode: c++; -*-
-#include "model/file.hh"
-#include "dae/handler.hh"
+#include <model/file.hh>
+#include <dae/handler.hh>
 
 namespace pof::model {
 

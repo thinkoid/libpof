@@ -7,7 +7,7 @@
 // records. The four-character chunk tags (TXTR, HDR2, OBJ2, ...) survive as
 // the on-disk magic read by the handler, not as type names.
 
-#include "geometry/vec3d.hh"
+#include <geometry/vec3d.hh>
 
 #include <string>
 #include <vector>

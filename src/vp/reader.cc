@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
-#include "vp/reader.hh"
+#include <vp/reader.hh>
 
-#include "util/file_list.hh"
+#include <util/file_list.hh>
 
 #include <fstream>
 #include <strings.h>

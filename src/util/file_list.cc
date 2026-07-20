@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
-#include "util/file_list.hh"
+#include <util/file_list.hh>
 
-#include "util/ascii_case.hh"
+#include <util/ascii_case.hh>
 
 #include <algorithm>
 #include <filesystem>

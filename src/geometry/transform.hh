@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
 #pragma once
 
-#include "geometry/vec3d.hh"
+#include <geometry/vec3d.hh>
 
 #include <span>
 

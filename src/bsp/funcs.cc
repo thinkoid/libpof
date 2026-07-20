@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "bsp/funcs.hh"
+#include <bsp/funcs.hh>
 #include <algorithm>
 #include <chrono>
 #include <cmath>

@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "cob/handler.hh"
+#include <cob/handler.hh>
 
 #include <algorithm>
 #include <cstdio> // file_length

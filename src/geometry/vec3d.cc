@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "geometry/vec3d.hh"
+#include <geometry/vec3d.hh>
 
 #include <cmath>
 #include <iostream>

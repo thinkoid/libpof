@@ -2,7 +2,7 @@
 // Version strings. This file must be recompiled every build so the __DATE__/
 // __TIME__ baked into PCS2_VERSION stays accurate (wired into the build step).
 
-#include "model/versions.hh"
+#include <model/versions.hh>
 
 namespace {
 const std::string build_time = std::string(__DATE__) + " " + __TIME__;

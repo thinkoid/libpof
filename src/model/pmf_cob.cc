@@ -1,8 +1,8 @@
 // -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format: COB Save/Load
 
-#include "model/file.hh"
-#include "cob/handler.hh"
+#include <model/file.hh>
+#include <cob/handler.hh>
 #include <algorithm>
 #include <cctype>
 #include <cmath>

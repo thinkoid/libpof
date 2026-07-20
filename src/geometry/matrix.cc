@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "geometry/matrix.hh"
+#include <geometry/matrix.hh>
 
 namespace pof::geometry {
 

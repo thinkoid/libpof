@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
 #pragma once
 
-#include "viewer/texture_loader.hh"
+#include <viewer/texture_loader.hh>
 
 #include <QList>
 #include <QObject>

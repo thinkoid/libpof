@@ -1,11 +1,11 @@
 // -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format: Load/Save function to POF
 
-#include "model/file.hh"
-#include "model/versions.hh"
-#include "pof/handler.hh"
-#include "bsp/handler.hh"
-#include "bsp/funcs.hh"
+#include <model/file.hh>
+#include <model/versions.hh>
+#include <pof/handler.hh>
+#include <bsp/handler.hh>
+#include <bsp/funcs.hh>
 
 #include <algorithm>
 #include <cfloat>

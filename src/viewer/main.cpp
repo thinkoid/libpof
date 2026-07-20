@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "viewer/document.hh"
+#include <viewer/document.hh>
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>

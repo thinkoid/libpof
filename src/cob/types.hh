@@ -4,7 +4,7 @@
 // In-memory representations of the chunks in a Caligari trueSpace object
 // (COB) file, following Frank Krueger's example and the Caligari docs.
 
-#include "geometry/vec3d.hh"
+#include <geometry/vec3d.hh>
 
 #include <string>
 #include <vector>

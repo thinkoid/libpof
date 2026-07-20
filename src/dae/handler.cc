@@ -1,7 +1,7 @@
 // -*- mode: c++; -*-
-#include "dae/handler.hh"
-#include "model/file.hh"
-#include "bsp/handler.hh"
+#include <dae/handler.hh>
+#include <model/file.hh>
+#include <bsp/handler.hh>
 #include <cstdlib>
 #include <ctime>
 #include <sstream>
@@ -10,7 +10,7 @@
 #include <map>
 #include <string_view>
 #include <unordered_map>
-#include "util/ascii_case.hh"
+#include <util/ascii_case.hh>
 
 #undef max
 

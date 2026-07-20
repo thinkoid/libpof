@@ -3,7 +3,7 @@
 
 // The BSP/IDTA data handler: reads and writes the blocks of a POF BSP tree.
 
-#include "bsp/types.hh"
+#include <bsp/types.hh>
 
 #include <ios>
 #include <string>

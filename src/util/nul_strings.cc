@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "util/nul_strings.hh"
+#include <util/nul_strings.hh>
 
 #include <algorithm>
 

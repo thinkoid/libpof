@@ -1,9 +1,9 @@
 // -*- mode: c++; -*-
 //	POF Constructor Suite 2 File Format
 
-#include "model/file.hh"
-#include "bsp/funcs.hh"
-#include "util/ascii_case.hh"
+#include <model/file.hh>
+#include <bsp/funcs.hh>
+#include <util/ascii_case.hh>
 
 #include <algorithm>
 #include <cfloat>

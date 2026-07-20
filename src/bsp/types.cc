@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "bsp/types.hh"
+#include <bsp/types.hh>
 
 #include <cmath>
 #include <cstring>

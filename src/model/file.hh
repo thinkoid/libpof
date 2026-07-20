@@ -12,11 +12,11 @@
 
 #pragma once
 
-#include "geometry/vec3d.hh"
-#include "pof/handler.hh"
+#include <geometry/vec3d.hh>
+#include <pof/handler.hh>
 
-#include "model/async_progress.hh"
-#include "model/types.hh"
+#include <model/async_progress.hh>
+#include <model/types.hh>
 
 #include <cmath>
 #include <string>

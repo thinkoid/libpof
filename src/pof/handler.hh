@@ -4,7 +4,7 @@
 // The POF file handler: the working representation of a Parallax Object File,
 // with per-chunk accessors for editing it.
 
-#include "pof/types.hh"
+#include <pof/types.hh>
 
 #include <fstream>
 #include <string>

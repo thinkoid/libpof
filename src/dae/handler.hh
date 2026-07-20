@@ -1,9 +1,9 @@
 // -*- mode: c++; -*-
 #pragma once
 
-#include "dae/types.hh"
-#include "model/file.hh"
-#include "geometry/vec3d.hh"
+#include <dae/types.hh>
+#include <model/file.hh>
+#include <geometry/vec3d.hh>
 
 #include <pugixml.hpp>
 

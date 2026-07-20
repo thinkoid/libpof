@@ -3,7 +3,7 @@
 
 // In-memory representations of the chunks in a POF BSP tree.
 
-#include "geometry/vec3d.hh"
+#include <geometry/vec3d.hh>
 
 #include <string>
 #include <vector>

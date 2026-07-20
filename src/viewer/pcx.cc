@@ -1,5 +1,5 @@
 // -*- mode: c++; -*-
-#include "viewer/pcx.hh"
+#include <viewer/pcx.hh>
 
 #include <QByteArray>
 
