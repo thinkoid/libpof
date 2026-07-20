@@ -4,7 +4,6 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include <QQuickStyle>
 #include <QUrl>
 
 int
@@ -13,8 +12,10 @@ main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("pofview"));
 
-    // Material controls; theme/accent/sizing are set in Main.qml.
-    QQuickStyle::setStyle(QStringLiteral("Material"));
+    // The chrome is a custom translucent HUD drawn from primitives (see
+    // Main.qml), so the Controls style only paints the window backdrop the
+    // View3D covers anyway. The neutral Basic style is pinned in
+    // qtquickcontrols2.conf.
 
     pof::viewer::document_t doc;
 
