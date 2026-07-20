@@ -1,7 +1,6 @@
 // -*- mode: c++; -*-
 #include <bsp/types.hh>
 
-#include <cmath>
 #include <cstring>
 
 namespace pof::bsp {
@@ -16,18 +15,6 @@ block_header_t::Read(char *buffer) // Binary mode!
     buffer += sizeof(int);
 
     return MySize();
-}
-
-int
-block_header_t::Write(char *buffer)
-{
-    memcpy(buffer, &id, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &size, sizeof(int));
-    buffer += sizeof(int);
-
-    return 8;
 }
 
 
@@ -81,45 +68,6 @@ defpoints_t::Read(char *buffer, block_header_t hdr)
 }
 
 int
-defpoints_t::Write(char *buffer)
-{
-    int Collector = 0;
-    char *tbuff = buffer;
-
-    head.size = MySize();
-    tbuff += head.Write(tbuff); //size of the header;
-
-    memcpy(tbuff, &n_verts, sizeof(int));
-    tbuff += sizeof(int);
-
-    memcpy(tbuff, &n_norms, sizeof(int));
-    tbuff += sizeof(int);
-
-    memcpy(tbuff, &offset, sizeof(int));
-    tbuff += sizeof(int);
-
-    memcpy(tbuff, &norm_counts.front(), n_verts);
-    tbuff += n_verts;
-
-    // ok this is based off my GUESS .. i hope i guessed correctly
-    for (int i = 0; i < n_verts; i++) {
-        memcpy(tbuff, &vertex_data[i].vertex, sizeof(geom::vec3_t< float >));
-        tbuff += sizeof(geom::vec3_t< float >);
-
-        if (norm_counts[i]) {
-            memcpy(tbuff, &vertex_data[i].norms.front(),
-                   sizeof(geom::vec3_t< float >) *
-                       ((int)(unsigned char)norm_counts[i]));
-            tbuff += (sizeof(geom::vec3_t< float >) * norm_counts[i]);
-            Collector += int(norm_counts[i]);
-        }
-    }
-    //vertex_data
-
-    return (unsigned int)(tbuff - buffer);
-}
-
-int
 defpoints_t::MySize()
 {
     /*
@@ -154,18 +102,6 @@ flat_vertex_t::Read(char *buffer)
     buffer += sizeof(short);
 
     return MySize();
-}
-
-int
-flat_vertex_t::Write(char *buffer)
-{
-    memcpy(buffer, &vertnum, sizeof(short));
-    buffer += sizeof(short);
-
-    memcpy(buffer, &normnum, sizeof(short));
-    buffer += sizeof(short);
-
-    return 4;
 }
 
 
@@ -208,98 +144,6 @@ flat_poly_t::Read(char *buffer, block_header_t hdr)
     return MySize();
 }
 
-geom::vec3_t< float >
-flat_poly_t::MyCenter(std::vector< geom::vec3_t< float > > Verts)
-{
-    float TotalArea = 0, triarea;
-    geom::vec3_t< float > Centroid{}, midpoint{};
-
-    for (size_t i = 0; i < Verts.size(); i++) {
-        midpoint = Verts[i] + Verts[i + 1] + Verts[i + 2];
-        midpoint = midpoint / 3;
-
-        // Area of Triangle defined by P1, P2, P3 = geom::vec3_t<float>{crossProduct(p2-p1, p3-p1)}.magnitude()/2
-
-        triarea = geom::mag(
-            geom::cross(Verts[i + 1] - Verts[i],
-                        Verts[i + 2] - Verts[i])); // this needs to be area * 2
-        midpoint = triarea * midpoint;
-        TotalArea += triarea;
-        Centroid += midpoint;
-    }
-
-    Centroid = float(1.0 / TotalArea) * Centroid;
-    return Centroid;
-}
-
-float
-flat_poly_t::MyRadius(geom::vec3_t< float > c,
-                       std::vector< geom::vec3_t< float > > Verts)
-{
-    float RetVal = 0;
-
-    geom::vec3_t< float > max{};
-    max[0] = std::fabs(Verts[0][0]);
-    max[1] = std::fabs(Verts[0][1]);
-    max[2] = std::fabs(Verts[0][2]);
-
-    for (int i = 0; i < nverts; i++) {
-        if (std::fabs(Verts[i][0]) > max[0])
-            max[0] = std::fabs(Verts[i][0]);
-
-        if (std::fabs(Verts[i][1]) > max[1])
-            max[1] = std::fabs(Verts[i][1]);
-
-        if (std::fabs(Verts[i][2]) > max[2])
-            max[2] = std::fabs(Verts[i][2]);
-    }
-
-    RetVal = ((max[0] - std::fabs(c[0])) * (max[0] - std::fabs(c[0]))) +
-             ((max[1] - std::fabs(c[1])) * (max[1] - std::fabs(c[1]))) +
-             ((max[2] - std::fabs(c[2])) * (max[2] - std::fabs(c[2])));
-    RetVal = float(sqrt(RetVal));
-
-    return RetVal;
-}
-
-int
-flat_poly_t::Write(char *buffer)
-{
-    buffer += head.Write(buffer);
-
-    memcpy(buffer, &normal, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(buffer, &center, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(buffer, &radius, sizeof(float));
-    buffer += sizeof(float);
-
-    memcpy(buffer, &nverts, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &red, sizeof(byte));
-    buffer += sizeof(byte);
-
-    memcpy(buffer, &green, sizeof(byte));
-    buffer += sizeof(byte);
-
-    memcpy(buffer, &blue, sizeof(byte));
-    buffer += sizeof(byte);
-
-    memcpy(buffer, &pad, sizeof(byte));
-    buffer += sizeof(byte);
-
-    for (int i = 0; i < nverts; i++) {
-        buffer += verts[i].Write(buffer);
-    }
-
-    return (head.MySize() + (4 /*sizeof flat_vertex_t*/ * nverts) +
-            (sizeof(byte) * 4) + sizeof(int) + sizeof(float) +
-            (sizeof(geom::vec3_t< float >) * 2));
-}
-
 
 int
 tmap_vertex_t::Read(char *buffer)
@@ -317,24 +161,6 @@ tmap_vertex_t::Read(char *buffer)
     buffer += sizeof(float);
 
     return MySize();
-}
-
-int
-tmap_vertex_t::Write(char *buffer)
-{
-    memcpy(buffer, &vertnum, sizeof(short));
-    buffer += sizeof(short);
-
-    memcpy(buffer, &normnum, sizeof(short));
-    buffer += sizeof(short);
-
-    memcpy(buffer, &u, sizeof(float));
-    buffer += sizeof(float);
-
-    memcpy(buffer, &v, sizeof(float));
-    buffer += sizeof(float);
-
-    return ((sizeof(short) * 2) + (sizeof(float) * 2));
 }
 
 
@@ -366,88 +192,6 @@ tmap_poly_t::Read(char *buffer, block_header_t hdr)
     }
 
     return MySize();
-}
-
-geom::vec3_t< float >
-tmap_poly_t::MyCenter(std::vector< geom::vec3_t< float > > Verts)
-{
-    float TotalArea = 0, triarea;
-    geom::vec3_t< float > Centroid{}, midpoint{};
-
-    for (int i = 0; i < nverts - 2; i++) {
-        midpoint = Verts[i] + Verts[i + 1] + Verts[i + 2];
-        midpoint = midpoint / 3;
-
-        // Area of Triangle defined by P1, P2, P3 = geom::vec3_t<float>{crossProduct(p2-p1, p3-p1)}.magnitude()/2
-
-        triarea = geom::mag(
-            geom::cross(Verts[i + 1] - Verts[i],
-                        Verts[i + 2] - Verts[i])); // this needs to be area * 2
-        midpoint = triarea * midpoint;
-        TotalArea += triarea;
-        Centroid += midpoint;
-    }
-
-    Centroid = float(1.0 / TotalArea) * Centroid;
-    return Centroid;
-}
-
-float
-tmap_poly_t::MyRadius(geom::vec3_t< float > c,
-                       std::vector< geom::vec3_t< float > > Verts)
-{
-    float RetVal = 0;
-
-    geom::vec3_t< float > max{};
-    max[0] = std::fabs(Verts[0][0]);
-    max[1] = std::fabs(Verts[0][1]);
-    max[2] = std::fabs(Verts[0][2]);
-
-    for (int i = 0; i < nverts; i++) {
-        if (std::fabs(Verts[i][0]) > max[0])
-            max[0] = std::fabs(Verts[i][0]);
-
-        if (std::fabs(Verts[i][1]) > max[1])
-            max[1] = std::fabs(Verts[i][1]);
-
-        if (std::fabs(Verts[i][2]) > max[2])
-            max[2] = std::fabs(Verts[i][2]);
-    }
-
-    RetVal = ((max[0] - std::fabs(c[0])) * (max[0] - std::fabs(c[0]))) +
-             ((max[1] - std::fabs(c[1])) * (max[1] - std::fabs(c[1]))) +
-             ((max[2] - std::fabs(c[2])) * (max[2] - std::fabs(c[2])));
-    RetVal = float(sqrt(RetVal));
-
-    return RetVal;
-}
-
-int
-tmap_poly_t::Write(char *buffer)
-{
-    buffer += head.Write(buffer);
-
-    memcpy(buffer, &normal, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(buffer, &center, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(buffer, &radius, sizeof(float));
-    buffer += sizeof(float);
-
-    memcpy(buffer, &nverts, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &tmap_num, sizeof(int));
-    buffer += sizeof(int);
-
-    for (int i = 0; i < nverts; i++) {
-        buffer += verts[i].Write(buffer); //12 = sizeof(tmap_vertex_t)
-    }
-
-    return ((12 * nverts) + (sizeof(int) * 2) + sizeof(float) +
-            (sizeof(geom::vec3_t< float >) * 2));
 }
 
 
@@ -487,111 +231,6 @@ sort_norm_t::Read(char *buffer, block_header_t hdr)
     buffer += sizeof(geom::vec3_t< float >);
 
     return MySize();
-}
-
-int
-sort_norm_t::Write(char *buffer)
-{
-    buffer += head.Write(
-        buffer); // i was getting a all kinds of problems because i forgot to write this
-
-    memcpy(buffer, &plane_normal, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(buffer, &plane_point, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(buffer, &reserved, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &front_offset, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &back_offset, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &prelist_offset, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &postlist_offset, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &online_offset, sizeof(int));
-    buffer += sizeof(int);
-
-    memcpy(buffer, &min_bounding_box_point, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(buffer, &max_bounding_box_point, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    return 72;
-}
-
-
-int
-bound_box_t::Read(char *buffer, block_header_t hdr)
-{
-    head = hdr;
-    memcpy(&min_point, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(&max_point, buffer, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    return MySize();
-}
-
-int
-bound_box_t::Write(char *buffer)
-{
-    buffer += head.Write(buffer);
-
-    memcpy(buffer, &min_point, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    memcpy(buffer, &max_point, sizeof(geom::vec3_t< float >));
-    buffer += sizeof(geom::vec3_t< float >);
-
-    return 30;
-}
-
-
-bool
-operator==(tmap_poly_t &a, tmap_poly_t &b)
-{
-    bool Ret = ((a.center == b.center) && (a.radius == b.radius) &&
-                (a.normal == b.normal) && (a.nverts == b.nverts));
-
-    if (Ret) {
-        for (int i = 0; i < a.nverts; i++) {
-            if (!(a.verts[i].normnum == b.verts[i].normnum &&
-                  a.verts[i].vertnum == b.verts[i].vertnum &&
-                  a.verts[i].u == b.verts[i].u && a.verts[i].v == b.verts[i].v))
-                return false;
-        }
-    }
-    else
-        return false;
-    return true;
-}
-
-bool
-operator==(flat_poly_t &a, flat_poly_t &b)
-{
-    bool Ret = ((a.center == b.center) && (a.radius == b.radius) &&
-                (a.normal == b.normal) && (a.nverts == b.nverts));
-
-    if (Ret) {
-        for (int i = 0; i < a.nverts; i++) {
-            if (!(a.verts[i].normnum == b.verts[i].normnum &&
-                  a.verts[i].vertnum == b.verts[i].vertnum))
-                return false;
-        }
-    }
-    else
-        return false;
-    return true;
 }
 
 } // namespace pof::bsp

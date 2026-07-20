@@ -8,65 +8,7 @@
 #include <geometry/transform.hh>
 
 #include <algorithm>
-#include <iostream>
 #include <string>
-
-//shortcuts
-
-#define BFWrite(obj, type) out.write((char *)&(obj), sizeof(type));
-#define BFRead(obj, type) in.read((char *)&(obj), sizeof(type));
-#define BFWriteString(string) BF_WriteString(out, string);
-#define BFReadString(string) BF_ReadString(in, string);
-#define BFWriteVector(vector) BF_WriteVector(out, vector);
-#define BFReadVector(vector) BF_ReadVector(in, vector);
-#define BFWriteAdvVector(vec) BF_WriteAdvVector(out, vec);
-#define BFReadAdvVector(vec) BF_ReadAdvVector(in, vec, ver);
-
-void BF_ReadString(std::istream &in, std::string &retval);
-void BF_WriteString(std::ostream &out, std::string &str);
-
-// templates
-
-// these will be useful in many places
-template< class L2TYPE >
-void
-BF_WriteVector(std::ostream &out, std::vector< L2TYPE > &arr)
-{
-    int cnt = arr.size();
-    BFWrite(cnt, int)
-        out.write(reinterpret_cast< char * >(&arr.front()), sizeof(L2TYPE) * cnt);
-}
-
-template< class L3TYPE >
-void
-BF_ReadVector(std::istream &in, std::vector< L3TYPE > &arr)
-{
-    int cnt;
-    BFRead(cnt, int) arr.resize(cnt);
-    in.read(reinterpret_cast< char * >(&arr.front()), sizeof(L3TYPE) * cnt);
-}
-
-template< class L4TYPE >
-void
-BF_WriteAdvVector(std::ostream &out, std::vector< L4TYPE > &arr)
-{
-    int cnt = arr.size();
-    BFWrite(cnt, int)
-
-        for (int i = 0; i < cnt; i++) arr[i]
-            .Write(out);
-}
-
-template< class L5TYPE >
-void
-BF_ReadAdvVector(std::istream &in, std::vector< L5TYPE > &arr, int ver)
-{
-    int cnt;
-    BFRead(cnt, int) arr.resize(cnt);
-
-    for (int i = 0; i < cnt; i++)
-        arr[i].Read(in, ver);
-}
 
 // data structures
 
@@ -84,9 +26,6 @@ struct vertex_t
     float u;
     float v;
     float facet_angle;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     vertex_t()
         : u(0.0)
         , v(0.0)
@@ -112,9 +51,6 @@ struct polygon_t
 
     // This derived value is not saved to disk.
     geom::vec3_t< float > centeroid{};
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     polygon_t()
         : texture_id(-1)
     { }
@@ -157,9 +93,6 @@ struct sobj_t
     int movement_axis;
 
     std::vector< polygon_t > polygons;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     sobj_t()
         : parent_sobj(-1)
         , radius(0.0)
@@ -170,22 +103,6 @@ struct sobj_t
         , movement_type(MNONE)
         , movement_axis(ANONE)
     { }
-    void GenerateBBoxes()
-    {
-        for (unsigned int i = 0; i < polygons.size(); i++) {
-            for (unsigned int j = 0; j < polygons[i].verts.size(); j++) {
-                geom::expand_bounds(bounding_box_min_point,
-                                    bounding_box_max_point,
-                                    polygons[i].verts[j].point);
-            }
-        }
-    }
-    void GenerateRadius()
-    {
-        radius = geom::bounding_radius(bounding_box_min_point,
-                                       bounding_box_max_point, geometric_center);
-    }
-
     void Transform(model_t &model, int idx, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation, bool transform_pivot,
                    bool fixed_pivot);
@@ -266,9 +183,6 @@ struct special_t
     std::string properties;
     geom::vec3_t< float > point{};
     float radius;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     special_t()
         : properties("$special=subsystem")
         , radius(0.0)
@@ -306,9 +220,6 @@ struct slot_t
 {
     int type; // GUN/MISSILE
     std::vector< hardpoint_t > muzzles;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     slot_t()
         : type(GUN)
     { }
@@ -331,9 +242,6 @@ struct turret_t
 
     geom::vec3_t< float > turret_normal{};
     std::vector< geom::vec3_t< float > > fire_points;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     turret_t()
         : type(GUN)
         , sobj_parent(-1)
@@ -357,9 +265,6 @@ struct dock_point_t
     std::string properties; // notes below
     std::vector< int > paths;
     std::vector< hardpoint_t > dockpoints;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     void Transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -404,9 +309,6 @@ struct thruster_t
     std::string properties;
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
 };
 
 inline bool
@@ -486,18 +388,6 @@ struct insig_t
     std::vector< insig_face_t > faces;
 
     insig_generator_t generator;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
-    bool Generate(const std::vector< polygon_t > &polys, const float epsilon);
-    static bool
-    outside_viewport(const std::vector< geom::vec3_t< float > > &verts);
-    static bool inside_polygon(const geom::vec3_t< float > &v,
-                               const std::vector< geom::vec3_t< float > > &verts);
-    static float interpolate_z(const geom::vec3_t< float > &v,
-                               const std::vector< geom::vec3_t< float > > &verts);
-    static std::vector< geom::vec3_t< float > >
-    clip(const std::vector< geom::vec3_t< float > > &verts);
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 
@@ -537,9 +427,6 @@ struct path_t
     std::string name;
     std::string parent;
     std::vector< pvert_t > verts;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     void Transform(const geom::transform_t &transform,
                    const geom::vec3_t< float > &translation);
 };
@@ -561,9 +448,6 @@ struct glow_array_t
     int type;
     std::string properties;
     std::vector< thrust_glow_t > lights;
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
     glow_array_t()
         : disp_time(0)
         , on_time(0)
@@ -653,9 +537,6 @@ struct bsp_cache_t
         bsp_data.clear();
         changed = true;
     }
-
-    void Read(std::istream &in, int ver);
-    void Write(std::ostream &out);
 
     ~bsp_cache_t() { }
 };

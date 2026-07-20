@@ -35,9 +35,6 @@ cpp_args = cpp.get_supported_arguments(
 pof_sources = files(
     'src/bsp/funcs.cc',
     'src/bsp/types.cc',
-    'src/geometry/matrix.cc',
-    'src/geometry/transform.cc',
-    'src/geometry/vec3d.cc',
     'src/model/file.cc',
     'src/model/pmf_pof.cc',
     'src/model/types.cc',
@@ -95,34 +92,10 @@ executable(
 
 # ---- tests ----
 
-file_list_test = executable(
-    'file-list-test',
-    files(
-        'tests/file_list_test.cpp',
-        'src/util/file_list.cc',
-    ),
-    include_directories: include_directories('src'),
-)
-
-test('file-list', file_list_test)
-
-matrix_test = executable(
-    'matrix-test',
-    files(
-        'tests/matrix_test.cpp',
-        'src/geometry/matrix.cc',
-    ),
-    include_directories: include_directories('src'),
-)
-
-test('matrix', matrix_test)
-
 vec3d_test = executable(
     'vec3d-test',
     files(
         'tests/vec3d_test.cpp',
-        'src/geometry/transform.cc',
-        'src/geometry/vec3d.cc',
     ),
     include_directories: include_directories('src'),
     dependencies: boost_dep,

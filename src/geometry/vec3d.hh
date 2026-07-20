@@ -4,13 +4,9 @@
 
 #include <algorithm>
 #include <array>
-#include <cassert>
 #include <cmath>
-#include <concepts>
 #include <cstddef>
 #include <functional>
-#include <iosfwd>
-#include <span>
 #include <type_traits>
 
 #include <boost/qvm/mat.hpp>
@@ -32,13 +28,6 @@ hash_of(const vec3_t< T > &value)
     const std::size_t h1 = std::hash< T >{}(value[1]);
     const std::size_t h2 = std::hash< T >{}(value[2]);
     return h0 ^ (h1 << 7) ^ (h2 << 13);
-}
-
-template< std::floating_point T >
-bool
-is_nan(const vec3_t< T > &value)
-{
-    return std::isnan(value[0]) || std::isnan(value[1]) || std::isnan(value[2]);
 }
 
 template< typename T >
@@ -116,9 +105,6 @@ operator/(vec3_t< T > value, std::type_identity_t< T > scalar)
     return value /= scalar;
 }
 
-std::ostream &operator<<(std::ostream &os, const vec3_t< float > &vec);
-std::istream &operator>>(std::istream &in, vec3_t< float > &vec);
-
 inline float
 dot(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
 {
@@ -143,83 +129,21 @@ cross(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
 }
 
 inline vec3_t< float >
-normal_to(const vec3_t< float > &one, const vec3_t< float > &two,
-          const vec3_t< float > &three)
-{
-    return cross(one - two, three - two);
-}
-
-inline float
-angle(const vec3_t< float > &lhs, const vec3_t< float > &rhs)
-{
-    const float magnitude_product = mag(lhs) * mag(rhs);
-    return std::acos(std::clamp(dot(lhs, rhs) / magnitude_product, -1.0f, 1.0f));
-}
-
-inline vec3_t< float >
-unit_from(const vec3_t< float > &value)
-{
-    return value / mag(value);
-}
-
-inline vec3_t< float >
 safe_unit_from(const vec3_t< float > &value)
 {
     const float magnitude = mag(value);
     return magnitude < 1e-5f ? vec3_t< float >{} : value / magnitude;
 }
 
-inline vec3_t< float >
-avg(std::span< const vec3_t< float > > vectors)
+inline void
+expand_bounds(vec3_t< float > &min, vec3_t< float > &max,
+              const vec3_t< float > &point)
 {
-    assert(!vectors.empty());
-    vec3_t< float > result{};
-    for (const auto &vector : vectors)
-        result += vector;
-    return result / static_cast< float >(vectors.size());
+    for (std::size_t i = 0; i < point.size(); ++i) {
+        min[i] = std::min(min[i], point[i]);
+        max[i] = std::max(max[i], point[i]);
+    }
 }
-
-inline float
-dist(const vec3_t< float > &one, const vec3_t< float > &two)
-{
-    return mag(one - two);
-}
-
-float bounding_radius(const vec3_t< float > &min, const vec3_t< float > &max,
-                      const vec3_t< float > &center);
-void expand_bounds(vec3_t< float > &min, vec3_t< float > &max,
-                   const vec3_t< float > &point);
-
-// Perpendicular distance to the ray's supporting line, negated when the
-// point's projection lies behind the ray origin.
-float signed_dist_to_ray(const vec3_t< float > &point,
-                         const vec3_t< float > &ray_origin,
-                         const vec3_t< float > &ray_direction);
-
-// Returns zero and clears success when the line is parallel to the plane.
-vec3_t< float > intersect(vec3_t< float > plane_point,
-                          vec3_t< float > plane_normal,
-                          vec3_t< float > line_point,
-                          vec3_t< float > line_direction,
-                          bool *success = nullptr);
-
-// Returns the point on the first infinite line nearest the second. Parallel
-// lines produce zero; callers cannot distinguish that failure from the origin.
-vec3_t< float > closest_on_first_line(vec3_t< float > first_point,
-                                      vec3_t< float > first_direction,
-                                      vec3_t< float > second_point,
-                                      vec3_t< float > second_direction);
-
-// Orthogonally projects point onto the infinite line.
-vec3_t< float > project_onto_line(vec3_t< float > point,
-                                  vec3_t< float > line_point,
-                                  vec3_t< float > line_direction);
-
-// Tests whether a coplanar point lies inside a polygon. Based on Graphics
-// Gems I, "An Efficient Ray-Polygon Intersection", p. 390.
-bool point_face(const vec3_t< float > &point,
-                std::span< const vec3_t< float > > vertices,
-                const vec3_t< float > &normal);
 
 template< typename T >
 using mat3_t = boost::qvm::mat< T, 3, 3 >;
@@ -235,16 +159,6 @@ operator*(const mat3_t< T > &transform, const vec3_t< T > &vector)
         }
     }
     return result;
-}
-
-template< typename T >
-constexpr mat3_t< T >
-mat3_from_rows(const vec3_t< T > &first, const vec3_t< T > &second,
-               const vec3_t< T > &third)
-{
-    return { { { first[0], first[1], first[2] },
-               { second[0], second[1], second[2] },
-               { third[0], third[1], third[2] } } };
 }
 
 template< typename T >
@@ -271,5 +185,3 @@ using geom::operator-;
 using geom::operator-=;
 using geom::operator/;
 using geom::operator/=;
-using geom::operator<<;
-using geom::operator>>;

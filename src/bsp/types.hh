@@ -21,7 +21,6 @@ struct block_header_t
     int size; //number of bytes in this structure instance - dynamic
 
     int Read(char *buffer);
-    int Write(char *buffer);
     int MySize() { return 8; }
 };
 
@@ -56,7 +55,6 @@ struct defpoints_t // 1 - Defines Verticies
         offset = 0;
     }
     int Read(char *buffer, block_header_t hdr);
-    int Write(char *buffer);
     int MySize();
 };
 
@@ -67,7 +65,6 @@ struct flat_vertex_t
     unsigned short normnum;
 
     int Read(char *buffer);
-    int Write(char *buffer);
     int MySize() { return 4; }
 };
 
@@ -85,11 +82,7 @@ struct flat_poly_t //2 - FLATPOLY - Flat (non-textured) polygon
     std::vector< flat_vertex_t > verts;
 
     int Read(char *buffer, block_header_t hdr);
-    int Write(char *buffer);
     int MySize() { return 44 + (4 * nverts); }
-    float MyRadius(geom::vec3_t< float > center,
-                   std::vector< geom::vec3_t< float > > Verts);
-    geom::vec3_t< float > MyCenter(std::vector< geom::vec3_t< float > > Verts);
 };
 
 struct tmap_vertex_t
@@ -100,7 +93,6 @@ struct tmap_vertex_t
     float v;
 
     int Read(char *buffer);
-    int Write(char *buffer);
     int MySize() { return 12; }
 };
 
@@ -115,11 +107,7 @@ struct tmap_poly_t //3 - TMAPPOLY - Textured polygons
     std::vector< tmap_vertex_t > verts; //12 * nverts
 
     int Read(char *buffer, block_header_t hdr);
-    int Write(char *buffer);
     int MySize() { return ((12 * nverts) + 44); }
-    float MyRadius(geom::vec3_t< float > center,
-                   std::vector< geom::vec3_t< float > > Verts);
-    geom::vec3_t< float > MyCenter(std::vector< geom::vec3_t< float > > Verts);
 };
 
 
@@ -148,19 +136,7 @@ struct sort_norm_t //4 - SORTNORM - Sortnorms are planes that split the model re
         , online_offset(0)
     { }
     int Read(char *buffer, block_header_t hdr);
-    int Write(char *buffer);
     int MySize() { return 80; }
-};
-
-struct bound_box_t //5 - BOUNDBOX - Bounding boxes are used to speed up lighting and collision calculations.
-{
-    block_header_t head; //8	|8
-    geom::vec3_t< float > min_point{}; //12	|20
-    geom::vec3_t< float > max_point{}; //12	|32
-
-    int Read(char *buffer, block_header_t hdr);
-    int Write(char *buffer);
-    int MySize() { return 32; }
 };
 
 
