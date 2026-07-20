@@ -65,7 +65,7 @@ sobj_t::TransformBefore(model_t &model, int idx)
     }
     // Glowpoints:
     for (int i = 0; i < model.GetLightCount(); i++) {
-        glow_array_t &lights = model.Light(i);
+        glow_bank_t &lights = model.Light(i);
         if (lights.obj_parent == idx) {
             lights.Transform(transform, global_offset);
         }
@@ -163,7 +163,7 @@ sobj_t::TransformAfter(model_t &model, int idx,
     }
     // Glowpoints:
     for (int i = 0; i < model.GetLightCount(); i++) {
-        glow_array_t &lights = model.Light(i);
+        glow_bank_t &lights = model.Light(i);
         if (lights.obj_parent == idx) {
             lights.Transform(transform, subtranslation + global_offset);
         }
@@ -191,7 +191,7 @@ eye_pos_t::Transform(const geom::transform_t &transform,
 }
 
 void
-glow_array_t::Transform(const geom::transform_t &transform,
+glow_bank_t::Transform(const geom::transform_t &transform,
                           const geom::vec_t &translation)
 {
     for (thrust_glow_array_t::iterator it = lights.begin();

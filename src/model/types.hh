@@ -403,7 +403,7 @@ operator==(const path_t &t, const path_t &o)
 using path_array_t = std::vector< path_t >;
 
 
-struct glow_array_t
+struct glow_bank_t
 {
     int disp_time{};
     int on_time{};
@@ -418,13 +418,15 @@ struct glow_array_t
 };
 
 inline bool
-operator==(const glow_array_t &t, const glow_array_t &o)
+operator==(const glow_bank_t &t, const glow_bank_t &o)
 {
     return t.disp_time == o.disp_time && t.on_time == o.on_time &&
            t.off_time == o.off_time && t.obj_parent == o.obj_parent &&
            t.LOD == o.LOD && t.type == o.type && t.properties == o.properties &&
            t.lights == o.lights;
 }
+
+using glow_bank_array_t = std::vector< glow_bank_t >;
 
 
 struct header_data

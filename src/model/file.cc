@@ -140,7 +140,7 @@ model_t::Path(unsigned int idx)
 }
 
 
-glow_array_t &
+glow_bank_t &
 model_t::Light(unsigned int idx)
 {
     return light_arrays[idx];

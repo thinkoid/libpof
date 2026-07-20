@@ -40,7 +40,7 @@ private:
     shield_triangle_array_t shield_mesh; // SHLD
     insig_array_t insignia; // INSG
     path_array_t ai_paths; // PATH
-    std::vector< glow_array_t > light_arrays; // GLOW
+    glow_bank_array_t light_arrays; // GLOW
     // BSP Cache
     bsp_cache_array_t bsp_cache;
     bool can_bsp_cache;
@@ -88,7 +88,7 @@ public:
     eye_pos_t &Eye(unsigned int idx);
     turret_t &Turret(unsigned int idx);
     path_t &Path(unsigned int idx);
-    glow_array_t &Light(unsigned int idx);
+    glow_bank_t &Light(unsigned int idx);
 
     void SetObjectChanged(unsigned int idx);
 

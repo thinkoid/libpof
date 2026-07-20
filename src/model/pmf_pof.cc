@@ -262,7 +262,7 @@ model_t::LoadFromPOF(std::string filename)
 
     // light arrays
     light_arrays.resize(poffile.GLOW_Count_LightGroups());
-    glow_array_t *gla;
+    glow_bank_t *gla;
 
     for (i = 0; i < poffile.GLOW_Count_LightGroups(); i++) {
         gla = &light_arrays[i];
