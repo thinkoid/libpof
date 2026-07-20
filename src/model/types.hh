@@ -23,9 +23,11 @@ struct vertex_t
 {
     geom::vec_t point{};
     geom::vec_t norm{};
-    float u{};
+
+    float u{}; // texture coordinates
     float v{};
-    float facet_angle = -1;
+
+    float facet_angle = -1; // smoothing/crease angle; -1 = unset
 };
 
 inline bool
@@ -42,10 +44,10 @@ using vert_array_t = std::vector< vertex_t >;
 struct poly_t
 {
     vert_array_t verts;
-    int texture_id = -1;
+    int texture_id = -1; // index into the model texture list; -1 = untextured
     geom::vec_t norm{};
 
-    // This derived value is not saved to disk.
+    // derived, not saved to disk
     geom::vec_t centeroid{};
 };
 
@@ -62,16 +64,18 @@ class model_t;
 
 struct sobj_t
 {
-    //int sobj_num is determined by it's place in the vector
-    int parent_sobj = -1;
+    // sobj_num is this subobject's position in the vector
+    int parent_sobj = -1; // parent subobject index; -1 for the root
 
-    // some physics useful stuff
+    // hull radius, with editor override alongside
     float radius{};
     float radius_override{};
     bool radius_overridden{};
-    geom::vec_t offset{};
 
+    geom::vec_t offset{}; // position relative to the parent subobject
     geom::vec_t geometric_center{};
+
+    // axis-aligned bounding box, with editor overrides alongside
     geom::vec_t bounding_box_min_point{};
     geom::vec_t bounding_box_max_point{};
     geom::vec_t bounding_box_min_point_override{};
@@ -79,12 +83,11 @@ struct sobj_t
     bool bounding_box_min_point_overridden{};
     bool bounding_box_max_point_overridden{};
 
-    // other stuff
     std::string name;
     std::string properties;
 
-    int movement_type = MNONE;
-    int movement_axis = ANONE;
+    int movement_type = MNONE; // MNONE | ROTATE
+    int movement_axis = ANONE; // ANONE | MV_X | MV_Y | MV_Z
 
     poly_array_t polygons;
     void Transform(model_t &model, int idx, const geom::transform_t &transform,
@@ -126,7 +129,8 @@ using sobj_array_t = std::vector< sobj_t >;
 
 struct xsection_t
 {
-    float depth{}, radius{};
+    float depth{}; // position along the ship's length
+    float radius{}; // cross-section radius at that depth
 };
 
 inline bool
@@ -162,8 +166,10 @@ struct special_t
 {
     std::string name;
     std::string properties = "$special=subsystem";
-    geom::vec_t point{};
-    float radius{};
+
+    geom::vec_t point{}; // location of the special point
+    float radius{}; // radius of its sphere of influence
+
     void Transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
@@ -217,8 +223,9 @@ struct turret_t
     int sobj_parent = -1; // parent subobject (the subobject with which this turret is associated) (*)
     int sobj_par_phys = -1; // physical parent subobject (the subobject to which the turret rotates) (*)
 
-    geom::vec_t turret_normal{};
-    geom::vec_array_t fire_points;
+    geom::vec_t turret_normal{}; // rest/aim direction
+    geom::vec_array_t fire_points; // barrel muzzle positions
+
     void Transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
@@ -237,7 +244,7 @@ using turret_array_t = std::vector< turret_t >;
 struct dock_point_t
 {
     std::string properties; // notes below
-    std::vector< int > paths;
+    std::vector< int > paths; // indices into the model's ai_paths
     hardpoint_array_t dockpoints;
     void Transform(model_t &model, const geom::transform_t &transform,
                    const geom::vec_t &translation);
@@ -309,6 +316,8 @@ using shield_triangle_array_t = std::vector< shield_triangle_t >;
 struct insig_face_t
 {
     geom::vec_t verts[3]{};
+
+    // texture coordinates per vertex
     float u[3]{};
     float v[3]{};
 
@@ -329,13 +338,15 @@ using insig_face_array_t = std::vector< insig_face_t >;
 
 struct insig_generator_t
 {
+    // projection frame
     geom::vec_t pos{};
     geom::vec_t forward{ -1, 0, 0 };
     geom::vec_t up{ 0, 1, 0 };
-    float radius = 3.0f;
-    float distance = 0.005f;
-    int subdivision = 128;
-    float merge_eps = 0.9999f;
+
+    float radius = 3.0f; // projection radius
+    float distance = 0.005f; // offset above the hull surface
+    int subdivision = 128; // tessellation subdivisions
+    float merge_eps = 0.9999f; // threshold for merging near-coincident verts
     void Transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
@@ -349,7 +360,7 @@ operator==(const insig_generator_t &t, const insig_generator_t &o)
 
 struct insig_t
 {
-    int lod{};
+    int lod{}; // detail level
     geom::vec_t offset{}; // offset from center of ship
     insig_face_array_t faces;
 
@@ -388,7 +399,7 @@ using pvert_array_t = std::vector< pvert_t >;
 struct path_t
 {
     std::string name;
-    std::string parent;
+    std::string parent; // name of the subobject this path is attached to
     pvert_array_t verts;
     void Transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
@@ -405,14 +416,19 @@ using path_array_t = std::vector< path_t >;
 
 struct glow_bank_t
 {
-    int disp_time{};
+    int disp_time{}; // time displacement that offsets this bank's blink phase
+
+    // blink duty cycle, milliseconds
     int on_time{};
     int off_time{};
-    int obj_parent{};
-    int LOD{};
-    int type{};
+
+    int obj_parent{}; // subobject the bank is mounted on
+    int LOD{}; // detail level at which the bank is drawn
+    int type{}; // glow-type selector
+
     std::string properties;
-    thrust_glow_array_t lights;
+    thrust_glow_array_t lights; // the individual glow points
+
     void Transform(const geom::transform_t &transform,
                    const geom::vec_t &translation);
 };
