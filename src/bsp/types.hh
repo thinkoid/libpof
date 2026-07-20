@@ -2,125 +2,103 @@
 
 #pragma once
 
-// In-memory representations of the chunks in a POF BSP tree.
+// In-memory representations of the chunks in a POF BSP tree. Each chunk knows
+// how to read its own body from a reader positioned just past the block header.
 
 #include <geometry/vec3d.hh>
 
-#include <string>
+#include <cstddef>
+#include <cstdint>
 #include <vector>
 
-// Shared with the UI colour code; kept at global scope by design.
-typedef unsigned char byte;
-
 namespace pof::bsp {
+
+class reader;
 
 struct block_header_t
 {
     int id{};
-    //0 - EOF, 1 - DEFPOINTS, 2 - FLATPOLY, 3 - IMAPPOLY, 4- SORTNORM, 5- BOUNDBOX
-    int size{}; //number of bytes in this structure instance - dynamic
+    //0 - EOF, 1 - DEFPOINTS, 2 - FLATPOLY, 3 - TMAPPOLY, 4 - SORTNORM, 5 - BOUNDBOX
+    int size{}; // whole chunk, in bytes
 
-    int Read(char *buffer);
-    int MySize() { return 8; }
+    void read(reader &r);
 };
 
 
-struct vertex_data_t
+struct defpoints_t // 1 - defines the vertices and their normals
 {
-    geom::vec_t vertex{};
-    geom::vec_array_t norms;
-};
+    int n_verts{};
+    int n_norms{};
+    int offset{}; // from chunk start to the vertex data
+    std::vector< std::uint8_t > norm_counts; // normals per vertex; n_verts long
 
-struct defpoints_t // 1 - Defines Verticies
-{
-    block_header_t head; //8			|8
-    int n_verts{}; //4			|12
-    int n_norms{}; //4			|16
-    int offset{}; //4			|20			|from start of chunk to vertex data
-    std::vector< unsigned char >
-        norm_counts; //n_norms	|20+n_norms	|n_verts in size;
-    // DM: I don't know WTF data size/format the vertex data is in.. so im GUESSING it's vertex point followed by vertex norms
-    // DM: Ok after staring at that insanely bad code written by Knudson i finally made sense of it.. and YES im correct :)
-    std::vector< vertex_data_t > vertex_data; //Equasion	|20+n_norms+Equasion
-    //char *vertex_data // at startofmemory+BSP::DefPoints.offset; Each vertex n is a point followed by norm_counts[n] normals.
+    geom::vec_array_t vertex_data; // one point per vertex
+    geom::vec_array_t normals; // every vertex normal, flattened in vertex order
 
-    geom::vec_array_t normals;
-
-    int Read(char *buffer, block_header_t hdr);
-    int MySize();
+    void read(reader &r, std::size_t chunk_start);
 };
 
 
 struct flat_vertex_t
 {
-    unsigned short vertnum{}; //these are indecies into the vertex arrays
+    unsigned short vertnum{}; // indices into defpoints' vertex / normal arrays
     unsigned short normnum{};
 
-    int Read(char *buffer);
-    int MySize() { return 4; }
+    void read(reader &r);
 };
 
-struct flat_poly_t //2 - FLATPOLY - Flat (non-textured) polygon
+struct flat_poly_t // 2 - FLATPOLY - flat (non-textured) polygon
 {
-    block_header_t head; //8		|8
-    geom::vec_t normal{}; //12	|20
-    geom::vec_t center{}; //12	|32
-    float radius{}; //4		|36
-    int nverts{}; //4		|40
-    byte red{}; //1		|41
-    byte green{}; //1		|42
-    byte blue{}; //1		|43
-    byte pad{}; //1		|44
+    geom::vec_t normal{};
+    geom::vec_t center{};
+    float radius{};
+    int nverts{};
+    std::uint8_t red{};
+    std::uint8_t green{};
+    std::uint8_t blue{};
+    std::uint8_t pad{};
     std::vector< flat_vertex_t > verts;
 
-    int Read(char *buffer, block_header_t hdr);
-    int MySize() { return 44 + (4 * nverts); }
+    void read(reader &r);
 };
 
 struct tmap_vertex_t
 {
-    unsigned short vertnum{}; //these are indecies into the vertex arrays
+    unsigned short vertnum{}; // indices into defpoints' vertex / normal arrays
     unsigned short normnum{};
     float u{};
     float v{};
 
-    int Read(char *buffer);
-    int MySize() { return 12; }
+    void read(reader &r);
 };
 
-struct tmap_poly_t //3 - TMAPPOLY - Textured polygons
+struct tmap_poly_t // 3 - TMAPPOLY - textured polygon
 {
-    block_header_t head; //8		|8		|0
-    geom::vec_t normal{}; //12	|20		|8
-    geom::vec_t center{}; //12	|32		|20
-    float radius{}; //4		|36		|32
-    int nverts{}; //4		|40		|36
-    int tmap_num{}; //4		|44		|40
-    std::vector< tmap_vertex_t > verts; //12 * nverts
+    geom::vec_t normal{};
+    geom::vec_t center{};
+    float radius{};
+    int nverts{};
+    int tmap_num{};
+    std::vector< tmap_vertex_t > verts;
 
-    int Read(char *buffer, block_header_t hdr);
-    int MySize() { return ((12 * nverts) + 44); }
+    void read(reader &r);
 };
 
 
-struct sort_norm_t //4 - SORTNORM - Sortnorms are planes that split the model recursively
+struct sort_norm_t // 4 - SORTNORM - a plane that splits the model recursively
 {
-    block_header_t head; //8		|8
-    geom::vec_t plane_normal{}; //12	|20
-    geom::vec_t plane_point{}; //12	|32
-    int reserved{}; //4		|36 set to 0
-    int front_offset{}; //4		|40 Only recurse into this if non-zero.
-    int back_offset{}; //4		|44 Only recurse into this if non-zero.
-    int prelist_offset{}; //4		|48 Only recurse into this if non-zero.
-    int postlist_offset{}; //4		|52 Only recurse into this if non-zero.
-    int online_offset{}; //4		|56 Only recurse into this if non-zero.
-    geom::vec_t
-        min_bounding_box_point{}; //12	|68 of all polys under here
-    geom::vec_t
-        max_bounding_box_point{}; //12	|80 of all polys under here
+    geom::vec_t plane_normal{};
+    geom::vec_t plane_point{};
+    int reserved{}; // set to 0
+    int front_offset{}; // recurse into each of these if non-zero
+    int back_offset{};
+    int prelist_offset{};
+    int postlist_offset{};
+    int online_offset{};
+    geom::vec_t min_bounding_box_point{}; // of all polys under here
+    geom::vec_t max_bounding_box_point{};
 
-    int Read(char *buffer, block_header_t hdr);
-    int MySize() { return 80; }
+    void read(reader &r);
 };
 
 

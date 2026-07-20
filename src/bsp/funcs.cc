@@ -1,12 +1,6 @@
 // -*- mode: c++; -*-
 #include <bsp/funcs.hh>
-#include <algorithm>
-#include <chrono>
-#include <cmath>
-#include <cstring>
-#include <limits>
-
-#undef max
+#include <bsp/reader.hh>
 
 namespace pof::bsp {
 
@@ -17,169 +11,139 @@ POFTranslate(geom::vec_t v)
     return v;
 }
 
-// DIRTY BSP FUNCTIONS - DON'T READ OR YOU'LL HURT YOUR EYE! AAAARGGGGGHHHHHH
-// PARSING
+namespace {
+
+// Sortnorm branches nest with the tree's depth (sequential chunks are a loop,
+// not recursion), so this bounds real trees generously while stopping a
+// malformed cyclic offset from recursing forever.
+constexpr int max_bsp_depth = 4096;
 
 void
-BSPTransPMF(unsigned int offset, unsigned char *data, defpoints_t &points,
-            pof::model::poly_array_t &polygons, unsigned int &upolys)
+append_poly(pof::model::poly_array_t &polygons, unsigned int &upolys,
+            const pof::model::poly_t &poly)
 {
-    block_header_t blkhdr;
-    unsigned char *curpos = data + offset;
-    //bound_box_t *bbox;
-
-    blkhdr.Read((char *)curpos);
-
-    switch (blkhdr.id) {
-    case 0: // End of Tree
-        break;
-
-    case 1: // DEFPOINTS
-        points.Read((char *)curpos + blkhdr.MySize(), blkhdr); // interpret block
-        BSPTransPMF(offset + blkhdr.size, data, points, polygons,
-                    upolys); // continue traversal
-        break;
-
-    case 2: // Untextured Poly
-        TranslateFPoly(offset, data, points, polygons,
-                       upolys); // interpret and continue
-        break;
-
-    case 3: // Textured Poly
-        TranslateTPoly(offset, data, points, polygons,
-                       upolys); // interpret and continue
-        break;
-
-    case 4: // Sortnorm
-        InterpretSortNorm(offset, data, points, polygons,
-                          upolys); // interpret and continue
-        break;
-
-    case 5: //boundbox
-        BSPTransPMF(offset + blkhdr.size, data, points, polygons,
-                    upolys); // continue traversal
-        break;
-    default:
-        break;
-    }
+    if (upolys >= polygons.size())
+        polygons.resize(polygons.size() * 2);
+    polygons[upolys] = poly;
+    upolys++;
 }
 
-// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-
+// `r` is positioned just past the block header, at the polygon body.
 void
-TranslateFPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
+read_flat_poly(reader &r, const defpoints_t &points,
                pof::model::poly_array_t &polygons, unsigned int &upolys)
 {
-    block_header_t blkhdr;
-    unsigned char *curpos = data + offset;
-    blkhdr.Read((char *)curpos);
-
-    pof::model::poly_t temp_poly;
-
     flat_poly_t fpoly;
-    fpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
+    fpoly.read(r);
 
-    temp_poly.norm = POFTranslate(fpoly.normal);
-    temp_poly.texture_id = -1;
-    temp_poly.verts.resize(fpoly.nverts);
+    pof::model::poly_t poly;
+    poly.norm = POFTranslate(fpoly.normal);
+    poly.texture_id = -1;
+    poly.verts.resize(fpoly.nverts);
 
     for (int i = 0; i < fpoly.nverts; i++) {
-        temp_poly.verts[i].point = POFTranslate(
-            points.vertex_data[fpoly.verts[i].vertnum].vertex);
-        temp_poly.verts[i].norm = POFTranslate(
-            points.normals[fpoly.verts[i].normnum]);
-
-        temp_poly.verts[i].u = 0;
-        temp_poly.verts[i].v = 0;
+        poly.verts[i].point =
+            POFTranslate(points.vertex_data[fpoly.verts[i].vertnum]);
+        poly.verts[i].norm =
+            POFTranslate(points.normals[fpoly.verts[i].normnum]);
+        poly.verts[i].u = 0;
+        poly.verts[i].v = 0;
     }
 
-    if (upolys >= polygons.size()) {
-        polygons.resize(polygons.size() * 2);
-    }
-    polygons[upolys] = temp_poly;
-    upolys++;
-
-    BSPTransPMF(offset + blkhdr.size, data, points, polygons,
-                upolys); // continue traversal
+    append_poly(polygons, upolys, poly);
 }
 
-// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-
 void
-TranslateTPoly(unsigned int offset, unsigned char *data, defpoints_t &points,
+read_tmap_poly(reader &r, const defpoints_t &points,
                pof::model::poly_array_t &polygons, unsigned int &upolys)
 {
-    block_header_t blkhdr;
-    unsigned char *curpos = data + offset;
-    blkhdr.Read((char *)curpos);
-
     tmap_poly_t tpoly;
-    pof::model::poly_t temp_poly;
+    tpoly.read(r);
 
-    tpoly.Read((char *)curpos + blkhdr.MySize(), blkhdr);
-    // 2^32-1 = 4294967295
-    // 2^8-1 = 255
-
-    temp_poly.norm = POFTranslate(tpoly.normal);
-    temp_poly.texture_id = tpoly.tmap_num;
-    temp_poly.verts.resize(tpoly.nverts);
-    //norm = tpoly.normal
+    pof::model::poly_t poly;
+    poly.norm = POFTranslate(tpoly.normal);
+    poly.texture_id = tpoly.tmap_num;
+    poly.verts.resize(tpoly.nverts);
 
     for (int i = 0; i < tpoly.nverts; i++) {
-        temp_poly.verts[i].point = POFTranslate(
-            points.vertex_data[tpoly.verts[i].vertnum].vertex);
-        temp_poly.verts[i].norm = POFTranslate(
-            points.normals[tpoly.verts[i].normnum]);
-
-        temp_poly.verts[i].u = tpoly.verts[i].u;
-        temp_poly.verts[i].v = tpoly.verts[i].v;
+        poly.verts[i].point =
+            POFTranslate(points.vertex_data[tpoly.verts[i].vertnum]);
+        poly.verts[i].norm =
+            POFTranslate(points.normals[tpoly.verts[i].normnum]);
+        poly.verts[i].u = tpoly.verts[i].u;
+        poly.verts[i].v = tpoly.verts[i].v;
     }
 
-    if (upolys >= polygons.size()) {
-        polygons.resize(polygons.size() * 2);
-    }
-    polygons[upolys] = temp_poly;
-    upolys++;
-
-    BSPTransPMF(offset + blkhdr.size, data, points, polygons,
-                upolys); // continue traversal
+    append_poly(polygons, upolys, poly);
 }
 
-// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+void
+walk(std::span< const std::byte > data, std::uint32_t offset,
+     defpoints_t &points, pof::model::poly_array_t &polygons,
+     unsigned int &upolys, int depth)
+{
+    if (depth > max_bsp_depth)
+        throw parse_error("bsp: tree too deep");
+
+    // Sequential chunks (defpoints, polys, boundbox) advance this loop; only
+    // sortnorm branches recurse.
+    for (;;) {
+        reader r{ data, offset };
+        block_header_t hdr;
+        hdr.read(r); // r is now at the chunk body
+
+        switch (hdr.id) {
+        case 0: // end of tree
+            return;
+
+        case 1: // DEFPOINTS
+            points.read(r, offset);
+            break;
+
+        case 2: // FLATPOLY
+            read_flat_poly(r, points, polygons, upolys);
+            break;
+
+        case 3: // TMAPPOLY
+            read_tmap_poly(r, points, polygons, upolys);
+            break;
+
+        case 4: { // SORTNORM
+            sort_norm_t snorm;
+            snorm.read(r);
+
+            const int branches[] = {
+                snorm.front_offset, snorm.back_offset, snorm.prelist_offset,
+                snorm.postlist_offset, snorm.online_offset,
+            };
+            for (int branch : branches)
+                if (branch)
+                    walk(data, offset + static_cast< std::uint32_t >(branch),
+                         points, polygons, upolys, depth + 1);
+            return; // sortnorm has no sequential successor
+        }
+
+        case 5: // BOUNDBOX
+            break;
+
+        default:
+            return;
+        }
+
+        if (hdr.size <= 0)
+            throw parse_error("bsp: non-positive chunk size");
+        offset += static_cast< std::uint32_t >(hdr.size);
+    }
+}
+
+} // namespace
 
 void
-InterpretSortNorm(unsigned int offset, unsigned char *data, defpoints_t &points,
-                  pof::model::poly_array_t &polygons, unsigned int &upolys)
+BSPTransPMF(std::span< const std::byte > data, std::uint32_t offset,
+            defpoints_t &points, pof::model::poly_array_t &polygons,
+            unsigned int &upolys)
 {
-    block_header_t blkhdr;
-    sort_norm_t snorm;
-    unsigned char *curpos = data + offset;
-
-    blkhdr.Read((char *)curpos);
-
-    snorm.Read((char *)curpos + blkhdr.MySize(), blkhdr);
-
-    if (snorm.front_offset)
-        BSPTransPMF(offset + snorm.front_offset, data, points, polygons,
-                    upolys); // continue traversal
-
-    if (snorm.back_offset)
-        BSPTransPMF(offset + snorm.back_offset, data, points, polygons,
-                    upolys); // continue traversal
-
-    if (snorm.prelist_offset)
-        BSPTransPMF(offset + snorm.prelist_offset, data, points, polygons,
-                    upolys); // continue traversal
-
-    if (snorm.postlist_offset)
-        BSPTransPMF(offset + snorm.postlist_offset, data, points, polygons,
-                    upolys); // continue traversal
-
-    if (snorm.online_offset)
-        BSPTransPMF(offset + snorm.online_offset, data, points, polygons,
-                    upolys); // continue traversal
-
-    // No tail recursion on sortnorms
+    walk(data, offset, points, polygons, upolys, 0);
 }
 
 } // namespace pof::bsp

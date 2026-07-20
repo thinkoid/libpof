@@ -113,3 +113,17 @@ nul_strings_test = executable(
 )
 
 test('nul-strings', nul_strings_test)
+
+bsp_reader_test = executable(
+    'bsp-reader-test',
+    files(
+        'tests/bsp_reader_test.cpp',
+        'src/bsp/funcs.cc',
+        'src/bsp/types.cc',
+    ),
+    include_directories: include_directories('src'),
+    dependencies: boost_dep,
+    cpp_args: cpp_args,
+)
+
+test('bsp-reader', bsp_reader_test)

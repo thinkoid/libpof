@@ -6,9 +6,11 @@
 #include <pof/handler.hh>
 #include <bsp/funcs.hh>
 
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <span>
 
 namespace pof::model {
 
@@ -343,8 +345,19 @@ model_t::LoadFromPOF(std::string filename)
 
         unsigned int used_polygons = 0;
         pof::bsp::defpoints_t points;
-        pof::bsp::BSPTransPMF(0, (unsigned char *)bspdata, points, obj->polygons,
-                    used_polygons);
+        if (bspdata && bspsz > 0) {
+            const auto bsp = std::as_bytes(
+                std::span{ bspdata, static_cast< std::size_t >(bspsz) });
+            try {
+                pof::bsp::BSPTransPMF(bsp, 0, points, obj->polygons,
+                                      used_polygons);
+            }
+            catch (const pof::bsp::parse_error &) {
+                // A malformed BSP tree yields no geometry for this subobject
+                // rather than corrupting the load.
+                used_polygons = 0;
+            }
+        }
         obj->polygons.resize(used_polygons); // resize to exact size
 
         if (can_bsp_cache)
