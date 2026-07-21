@@ -28,6 +28,9 @@ private:
 
     geom::vec_t autocentering{}; //ACEN
 
+    // the POF version the file declared (2116 or 2117); 0 before a load
+    int pof_version = 0;
+
     std::vector< std::string > textures; //TXTR
     sobj_array_t subobjects; // OBJ2
     std::vector< std::string > model_info; // PINF
@@ -72,6 +75,7 @@ public:
     // Accessors
     const header_data &get_header() { return header; }
     void set_header(const header_data &h) { header = h; }
+    int GetVersion() const { return pof_version; }
     float GetMaxRadius();
     geom::vec_t GetAutoCenter();
 

@@ -27,6 +27,8 @@ model_t::LoadFromPOF(std::string filename)
 
     pof::handler_t poffile(infile);
 
+    pof_version = poffile.version;
+
 
     header.max_radius = poffile.HDR2_Get_MaxRadius();
     header.max_radius_override = header.max_radius;

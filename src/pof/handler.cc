@@ -658,8 +658,10 @@ handler_t::LoadPOF(std::ifstream &infile)
         // if it's not recognized it's simply skipped
     }
 
-    // new version
-    version = 2117;
+    // NOTE: PCS2 overwrote `version` with 2117 here -- it was an editor, and
+    // whatever it loaded it would save back as the newest format. The writers
+    // are gone; keeping that assignment only destroyed what the file declared,
+    // which the parse loop above has already finished using.
 
     return 0;
 } // must be binary mode

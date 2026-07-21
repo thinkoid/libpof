@@ -15,6 +15,7 @@ void
 model_t::Reset()
 {
     can_bsp_cache = false;
+    pof_version = 0;
 
     header.max_radius = 0;
 

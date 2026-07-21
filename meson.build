@@ -108,3 +108,14 @@ bsp_reader_test = executable(
 )
 
 test('bsp-reader', bsp_reader_test)
+
+# The oracle side: emits the canonical geometry projection that the FS2 port's
+# pof_dump --geom produces from retail's own loader.
+pof_dump = executable(
+    'pof-dump',
+    files('tests/pof_dump.cc'),
+    include_directories: pof_inc,
+    dependencies: boost_dep,
+    cpp_args: cpp_args,
+    link_with: pof_lib,
+)
