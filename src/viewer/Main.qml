@@ -19,7 +19,11 @@ ApplicationWindow {
 
     // Targeting-computer palette + type. Everything is Iosevka, uppercase,
     // teal on near-black, with two greys for primary and secondary text.
-    readonly property string mono: "Iosevka"
+    //
+    // The family is resolved in main.cpp rather than named here: QML's font
+    // type takes a single family and no style hint, so an absent Iosevka would
+    // silently fall back to a proportional face.
+    readonly property string mono: monoFamily
     readonly property color colPrimary: "#e7ebeb"
     readonly property color colDim: "#6f7678"
     readonly property color colAccent: "#3fd6c9"
