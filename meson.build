@@ -1,6 +1,7 @@
 # -*- mode: meson; -*-
+
 project(
-    'pofview',
+    'libpof',
     ['c', 'cpp'],
     version: '0.1.0',
     meson_version: '>=1.1.0',
@@ -13,10 +14,6 @@ project(
 cpp = meson.get_compiler('cpp')
 boost_dep = dependency('boost')
 
-if host_machine.system() != 'linux'
-    error('pofview supports Linux only')
-endif
-
 cpp_args = cpp.get_supported_arguments(
     '-fsigned-char',
     '-Wno-unknown-pragmas',
@@ -28,10 +25,10 @@ cpp_args = cpp.get_supported_arguments(
     '-fext-numeric-literals',
 )
 
-# The POF model library: reads Parallax Object Files into pure geometry data,
-# free of any GUI or renderer. The Qt viewer links against this. This is a
-# read-only viewer path -- the POF/PMF writers, the COB/DAE/VP converters, and
-# the BSP-compiler have all been removed (see git history).
+# Reads Parallax Object Files into pure geometry data, free of any GUI or
+# renderer. Derived from PCS2 (see README.PCS2.md and the git history): this is
+# the read-only path -- the POF/PMF writers, the COB/DAE/VP converters and the
+# BSP-compiler have all been removed.
 pof_sources = files(
     'src/bsp/funcs.cc',
     'src/bsp/types.cc',
@@ -43,61 +40,41 @@ pof_sources = files(
     'src/util/nul_strings.cc',
 )
 
+pof_inc = include_directories('src')
+
 pof_lib = static_library(
     'pof',
     pof_sources,
-    include_directories: include_directories('src'),
+    include_directories: pof_inc,
     dependencies: boost_dep,
     cpp_args: cpp_args,
 )
 
-# ---- Qt Quick 3D viewer (pofview) ----
-# A barebone declarative viewer: loads a .pof/.pmf and shows it as a shaded
-# surface with orbit navigation. Feeds POF geometry to Quick3D through a
-# QQuick3DGeometry subclass; no OpenGL is authored here.
-qt6 = import('qt6')
-qt6_dep = dependency(
-    'qt6',
-    modules: ['Core', 'Gui', 'Qml', 'Quick', 'QuickControls2', 'Quick3D'],
-)
-
-viewer_gen = qt6.preprocess(
-    moc_headers: files(
-        'src/viewer/document.hh',
-        'src/viewer/pof_geometry.hh',
-    ),
-    qresources: files('src/viewer/qml.qrc'),
-    include_directories: include_directories('src'),
-    dependencies: qt6_dep,
-)
-
-executable(
-    'pofview',
-    files(
-        'src/viewer/main.cpp',
-        'src/viewer/document.cc',
-        'src/viewer/pof_geometry.cc',
-        'src/viewer/pcx.cc',
-        'src/viewer/texture_loader.cc',
-    ),
-    viewer_gen,
-    include_directories: include_directories('src'),
-    dependencies: qt6_dep,
+# What consumers link against. `override_dependency` lets a parent project write
+# dependency('libpof') and get this whether libpof is installed or vendored as a
+# subproject.
+libpof_dep = declare_dependency(
     link_with: pof_lib,
-    # POF chunk types use `slots` as a field name; keep Qt's signals/slots/emit
-    # macros out of the way (the viewer uses Q_SIGNALS/Q_EMIT instead).
-    cpp_args: '-DQT_NO_KEYWORDS',
-    install: true,
+    include_directories: pof_inc,
+    dependencies: boost_dep,
 )
+
+meson.override_dependency('libpof', libpof_dep)
 
 # ---- tests ----
+# Only built when libpof is the top-level project; as a subproject the parent
+# runs its own suite.
+
+if meson.is_subproject()
+    subdir_done()
+endif
 
 vec3d_test = executable(
     'vec3d-test',
     files(
         'tests/vec3d_test.cpp',
     ),
-    include_directories: include_directories('src'),
+    include_directories: pof_inc,
     dependencies: boost_dep,
 )
 
@@ -109,7 +86,7 @@ nul_strings_test = executable(
         'tests/nul_strings_test.cpp',
         'src/util/nul_strings.cc',
     ),
-    include_directories: include_directories('src'),
+    include_directories: pof_inc,
 )
 
 test('nul-strings', nul_strings_test)
@@ -121,7 +98,7 @@ bsp_reader_test = executable(
         'src/bsp/funcs.cc',
         'src/bsp/types.cc',
     ),
-    include_directories: include_directories('src'),
+    include_directories: pof_inc,
     dependencies: boost_dep,
     cpp_args: cpp_args,
 )

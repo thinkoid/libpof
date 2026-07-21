@@ -1,7 +1,0 @@
-<!-- POF viewer QML resources -->
-<RCC>
-    <qresource prefix="/">
-        <file>qtquickcontrols2.conf</file>
-        <file>Main.qml</file>
-    </qresource>
-</RCC>
