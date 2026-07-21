@@ -7,13 +7,15 @@
 #include <geometry/vec3d.hh>
 
 #include <algorithm>
+#include <cstdint>
 #include <string>
 
 // data structures
 
-// movement-type / axis / weapon-slot enums (kept unnamespaced by design)
-enum { MNONE = 0, ROTATE };
-enum { ANONE = 0, MV_X, MV_Y, MV_Z };
+// weapon-slot enum (kept unnamespaced by design). Movement type and axis are
+// carried as the file's own integers (retail encoding: -1 none, 1 rotate;
+// axis -1 none, 0 X, 1 Z, 2 Y) -- the old MNONE/ROTATE enums folded the
+// distinct file values -1 and 0 together, which is data loss in a reader.
 enum { GUN, MISSILE };
 
 namespace pof::model {
@@ -46,15 +48,20 @@ struct poly_t
     int texture_id = -1; // index into the model texture list; -1 = untextured
     geom::vec_t norm{};
 
-    // derived, not saved to disk
-    geom::vec_t centeroid{};
+    // the file's own face center and radius, as stored in the poly chunk
+    geom::vec_t center{};
+    float radius{};
+
+    // flat (untextured) polygons carry a colour instead of a texture
+    std::uint8_t red{}, green{}, blue{};
 };
 
 inline bool
 operator==(const poly_t &t, const poly_t &o)
 {
     return t.verts == o.verts && t.texture_id == o.texture_id &&
-           t.norm == o.norm && t.centeroid == o.centeroid;
+           t.norm == o.norm && t.center == o.center && t.radius == o.radius &&
+           t.red == o.red && t.green == o.green && t.blue == o.blue;
 }
 
 using poly_array_t = std::vector< poly_t >;
@@ -79,8 +86,8 @@ struct sobj_t
     std::string name;
     std::string properties;
 
-    int movement_type = MNONE; // MNONE | ROTATE
-    int movement_axis = ANONE; // ANONE | MV_X | MV_Y | MV_Z
+    int movement_type = -1; // file value: -1 none, 1 rotate
+    int movement_axis = -1; // file value: -1 none, 0 X, 1 Z, 2 Y
 
     poly_array_t polygons;
 
@@ -254,20 +261,36 @@ operator==(const thruster_t &t, const thruster_t &o)
 using thruster_array_t = std::vector< thruster_t >;
 
 
+// A shield triangle references the shield's own vertex table by index, and
+// its neighbors by triangle index -- both are file data (SHLD is a flat
+// array, no BSP walk), so they are kept as stored rather than resolved.
 struct shield_triangle_t
 {
     geom::vec_t norm{};
-    geom::vec_t corners[3]{};
+    int verts[3]{};
+    int neighbors[3]{};
 };
 
 inline bool
 operator==(const shield_triangle_t &t, const shield_triangle_t &o)
 {
-    return t.norm == o.norm && t.corners[0] == o.corners[0] &&
-           t.corners[1] == o.corners[1] && t.corners[2] == o.corners[2];
+    return t.norm == o.norm && std::ranges::equal(t.verts, o.verts) &&
+           std::ranges::equal(t.neighbors, o.neighbors);
 }
 
 using shield_triangle_array_t = std::vector< shield_triangle_t >;
+
+struct shield_t
+{
+    geom::vec_array_t verts;
+    shield_triangle_array_t tris;
+};
+
+inline bool
+operator==(const shield_t &t, const shield_t &o)
+{
+    return t.verts == o.verts && t.tris == o.tris;
+}
 
 
 struct insig_face_t
@@ -334,13 +357,14 @@ struct pvert_t
 {
     geom::vec_t pos{};
     float radius{};
+    std::vector< int > turrets; // turret sobj numbers guarding this vert
 
 };
 
 inline bool
 operator==(const pvert_t &t, const pvert_t &o)
 {
-    return t.pos == o.pos && t.radius == o.radius;
+    return t.pos == o.pos && t.radius == o.radius && t.turrets == o.turrets;
 }
 
 using pvert_array_t = std::vector< pvert_t >;
@@ -390,10 +414,28 @@ operator==(const glow_bank_t &t, const glow_bank_t &o)
 using glow_bank_array_t = std::vector< glow_bank_t >;
 
 
+// HDR2 muzzle lights: a point and a type (1 or 2), retained by retail and
+// therefore part of the model.
+struct light_t
+{
+    geom::vec_t point{};
+    int type{};
+};
+
+inline bool
+operator==(const light_t &t, const light_t &o)
+{
+    return t.point == o.point && t.type == o.type;
+}
+
+using light_array_t = std::vector< light_t >;
+
 struct header_data
 {
     // ++++ "header" information ++++ //HDR2
     float max_radius{}; // maximum radius of entire ship // custom maximum radius of entire ship
+
+    int obj_flags{}; // bit 0 = textures allow tiling
 
     geom::vec_t min_bounding{}; // min bounding box point
     geom::vec_t max_bounding{}; // max bounding box point // user-specified override for min bounding box point // user-specified override for max bounding box point
@@ -410,12 +452,12 @@ struct header_data
                      { 0.0f, 0.0f, 1.0f } };
     xsection_array_t
         cross_sections; // FS2 uses this to split exploding ships
-    // i'd do muzzle_light for FS2 - but it's useless
+    light_array_t lights; // muzzle lights
 };
 inline bool
 operator==(const header_data &t, const header_data &h)
 {
-    return t.max_radius == h.max_radius &&
+    return t.max_radius == h.max_radius && t.obj_flags == h.obj_flags &&
            t.min_bounding == h.min_bounding && t.max_bounding == h.max_bounding &&
            t.detail_levels == h.detail_levels &&
            t.debris_pieces == h.debris_pieces && t.mass == h.mass &&
@@ -423,7 +465,7 @@ operator==(const header_data &t, const header_data &h)
            std::ranges::equal(t.MOI[0], h.MOI[0]) &&
            std::ranges::equal(t.MOI[1], h.MOI[1]) &&
            std::ranges::equal(t.MOI[2], h.MOI[2]) &&
-           t.cross_sections == h.cross_sections;
+           t.cross_sections == h.cross_sections && t.lights == h.lights;
 }
 
 // bsp caching for pof editing

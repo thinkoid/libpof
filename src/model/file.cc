@@ -18,6 +18,8 @@ model_t::Reset()
     pof_version = 0;
 
     header.max_radius = 0;
+    header.obj_flags = 0;
+    has_autocenter = false;
 
     autocentering = header.mass_center = header.min_bounding =
         header.max_bounding = geom::vec_t{ 0, 0, 0 };
@@ -30,6 +32,7 @@ model_t::Reset()
         std::ranges::fill(row, 0.0f);
 
     header.cross_sections.clear();
+    header.lights.clear();
     textures.clear();
     subobjects.clear();
     model_info.clear();
@@ -39,7 +42,8 @@ model_t::Reset()
     turrets.clear();
     docking.clear();
     thrusters.clear();
-    shield_mesh.clear();
+    shield_mesh.verts.clear();
+    shield_mesh.tris.clear();
     insignia.clear();
     ai_paths.clear();
     light_arrays.clear();

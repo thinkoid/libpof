@@ -126,6 +126,11 @@ public:
     // Header Functions
     float HDR2_Get_MaxRadius() { return header.max_radius; }
 
+    int HDR2_Get_ObjFlags() { return header.obj_flags; }
+
+    unsigned int HDR2_Count_Lights() { return header.lights.size(); }
+    bool HDR2_Get_Light(int light, geom::vec_t &point, int &type);
+
     geom::vec_t HDR2_Get_MinBound() { return header.min_bounding; }
 
     geom::vec_t HDR2_Get_MaxBound() { return header.max_bounding; }
@@ -264,6 +269,7 @@ public:
 
     // ACEN Functions
     geom::vec_t ACEN_Get_acen();
+    bool ACEN_Present() const { return autocentering.present; }
 
     // INSG Functions
     unsigned int INSG_Count_Insignia();
@@ -284,6 +290,7 @@ public:
     bool PATH_Get_Path(int path, std::string &name, std::string &parents);
     bool PATH_Get_Vert(int path, int vert, geom::vec_t &point,
                        float &rad);
+    bool PATH_Get_Turrets(int path, int vert, std::vector< int > &turrets);
 
     // PINF Functions
     std::vector< std::string > PINF_Get() const;

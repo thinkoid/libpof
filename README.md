@@ -40,7 +40,17 @@ is built this way.
 | `src/model/`    | the assembled model: subobjects, textures, LODs        |
 | `src/geometry/` | vectors and transforms (header-only)                   |
 | `src/util/`     | small shared helpers                                   |
-| `tests/`        | unit tests, run by `meson test`                        |
+| `tests/`        | unit tests and the differential oracle, `meson test`   |
+
+## The oracle
+
+`pof-dump` (built with the tests) emits the model dump — the cross-reader
+comparison and interchange format specified in pofer's
+`doc/model-dump-spec.md`. Three independent readers of POF produce it: the FS2
+port's retail loader (the authority), [pofer](https://codeberg.org/thinkoid/pofer),
+and this library. The `pof-oracle` test pins libpof's output byte-identical to
+theirs over the 176 retail models; it skips without an unpacked install
+(`POF_MODELS_DIR`, or a `../rundir` beside the repository).
 
 ## Licence
 

@@ -335,6 +335,7 @@ void
 handler_t::Parse_Memory_ACEN(char *buffer)
 { // really hard.. mwahahah
     memcpy(&autocentering.point, buffer, sizeof(geom::vec_t));
+    autocentering.present = true;
 }
 
 void
@@ -827,6 +828,18 @@ handler_t::HDR2_Get_Debris(int &num, std::vector< int > &SOBJ_nums)
 }
 
 
+bool
+handler_t::HDR2_Get_Light(int light, geom::vec_t &point, int &type)
+{
+    if ((unsigned)light >= header.lights.size())
+        return false;
+
+    point = header.lights[light].location;
+    type = header.lights[light].type;
+
+    return true;
+}
+
 void
 handler_t::HDR2_Get_MomentInertia(float inertia[3][3])
 {
@@ -1314,6 +1327,18 @@ handler_t::PATH_Get_Vert(int path, int vert, geom::vec_t &point, float &rad)
 
     point = paths.paths[path].verts[vert].pos;
     rad = paths.paths[path].verts[vert].radius;
+
+    return true;
+}
+
+bool
+handler_t::PATH_Get_Turrets(int path, int vert, std::vector< int > &turrets)
+{
+    if ((unsigned)path > PATH_Count_Paths() ||
+        (unsigned)vert > PATH_Count_Verts(path))
+        return false;
+
+    turrets = paths.paths[path].verts[vert].sobj_number;
 
     return true;
 }

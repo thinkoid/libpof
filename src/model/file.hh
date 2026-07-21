@@ -17,6 +17,7 @@
 #include <model/types.hh>
 
 #include <cmath>
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -28,6 +29,7 @@ private:
     header_data header;
 
     geom::vec_t autocentering{}; //ACEN
+    bool has_autocenter = false; // an ACEN chunk was present
 
     // the POF version the file declared (2116 or 2117); 0 before a load
     int pof_version = 0;
@@ -41,7 +43,7 @@ private:
     turret_array_t turrets; // TGUN and TMIS
     dock_point_array_t docking; // DOCK
     thruster_array_t thrusters; // FUEL
-    shield_triangle_array_t shield_mesh; // SHLD
+    shield_t shield_mesh; // SHLD
     insig_array_t insignia; // INSG
     path_array_t ai_paths; // PATH
     glow_bank_array_t light_arrays; // GLOW
@@ -70,6 +72,12 @@ public:
 
     // Loader
     int LoadFromPOF(std::string filename);
+
+    // The model dump: the cross-reader comparison and interchange format
+    // (pofer doc/model-dump-spec.md), written to `out`. `path` supplies the
+    // model's name, lowercased. Byte-identical to retail's pof_dump --model
+    // and pofer's pof --model when the three readings agree.
+    void dump(std::FILE *out, const std::string &path);
 
     // Accessors
     const header_data &get_header() { return header; }

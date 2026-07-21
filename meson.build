@@ -32,6 +32,7 @@ cpp_args = cpp.get_supported_arguments(
 pof_sources = files(
     'src/bsp/funcs.cc',
     'src/bsp/types.cc',
+    'src/model/dump.cc',
     'src/model/file.cc',
     'src/model/pmf_pof.cc',
     'src/model/versions.cc',
@@ -108,8 +109,10 @@ bsp_reader_test = executable(
 
 test('bsp-reader', bsp_reader_test)
 
-# The oracle side: emits the canonical geometry projection that the FS2 port's
-# pof_dump --geom produces from retail's own loader.
+# The differential oracle: emits the model dump (pofer doc/model-dump-spec.md)
+# that the FS2 port's pof_dump --model produces from retail's own loader.
+# pof_oracle.sh pins the agreement over the whole retail corpus, and skips
+# when no unpacked install is around.
 pof_dump = executable(
     'pof-dump',
     files('tests/pof_dump.cc'),
@@ -118,3 +121,8 @@ pof_dump = executable(
     cpp_args: cpp_args,
     link_with: pof_lib,
 )
+
+test('pof-oracle', find_program('tests/pof_oracle.sh'),
+    args: [pof_dump.full_path(), meson.current_source_dir() / 'tests'],
+    depends: pof_dump,
+    timeout: 300)

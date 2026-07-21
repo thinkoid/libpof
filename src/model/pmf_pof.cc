@@ -40,9 +40,17 @@ model_t::LoadFromPOF(std::string filename)
     poffile.HDR2_Get_Details(scratch, header.detail_levels);
     poffile.HDR2_Get_Debris(scratch, header.debris_pieces);
 
+    header.obj_flags = poffile.HDR2_Get_ObjFlags();
     header.mass = poffile.HDR2_Get_Mass();
     header.mass_center = pof::bsp::POFTranslate(poffile.HDR2_Get_MassCenter());
     poffile.HDR2_Get_MomentInertia(header.MOI);
+
+    header.lights.resize(poffile.HDR2_Count_Lights());
+    for (i = 0; i < header.lights.size(); i++) {
+        poffile.HDR2_Get_Light(i, header.lights[i].point,
+                               header.lights[i].type);
+        header.lights[i].point = pof::bsp::POFTranslate(header.lights[i].point);
+    }
 
     // convert cross sections
     std::vector< pof::cross_section_t > sections;
@@ -58,6 +66,7 @@ model_t::LoadFromPOF(std::string filename)
     }
     // ACEN
     autocentering = pof::bsp::POFTranslate(poffile.ACEN_Get_acen());
+    has_autocenter = poffile.ACEN_Present();
 
     // TXTR
     textures.resize(poffile.TXTR_Count_Textures());
@@ -205,18 +214,23 @@ model_t::LoadFromPOF(std::string filename)
         }
     }
 
-    // shield_mesh
-    shield_mesh.resize(poffile.SHLD_Count_Faces());
-    int fcs[3], nbs[3];
-    for (i = 0; i < shield_mesh.size(); i++) {
-        poffile.SHLD_Get_Face(i, shield_mesh[i].norm, fcs, nbs);
+    // shield_mesh: the vertex table and the triangles' indices are both file
+    // data (SHLD is a flat array, no BSP walk), so they are kept as stored
+    // rather than resolved.
+    shield_mesh.verts.resize(poffile.SHLD_Count_Vertices());
+    for (i = 0; i < shield_mesh.verts.size(); i++) {
+        poffile.SHLD_Get_Vertex(i, shield_mesh.verts[i]);
+        shield_mesh.verts[i] = pof::bsp::POFTranslate(shield_mesh.verts[i]);
+    }
 
-        shield_mesh[i].norm = pof::bsp::POFTranslate(shield_mesh[i].norm);
-
-        for (j = 0; j < 3; j++) {
-            poffile.SHLD_Get_Vertex(fcs[j], shield_mesh[i].corners[j]);
-            shield_mesh[i].corners[j] = pof::bsp::POFTranslate(shield_mesh[i].corners[j]);
-        }
+    shield_mesh.tris.resize(poffile.SHLD_Count_Faces());
+    int fcs[3];
+    for (i = 0; i < shield_mesh.tris.size(); i++) {
+        auto &tri = shield_mesh.tris[i];
+        poffile.SHLD_Get_Face(i, tri.norm, fcs, tri.neighbors);
+        tri.norm = pof::bsp::POFTranslate(tri.norm);
+        for (j = 0; j < 3; j++)
+            tri.verts[j] = fcs[j];
     }
 
     // insignia
@@ -258,6 +272,7 @@ model_t::LoadFromPOF(std::string filename)
             poffile.PATH_Get_Vert(i, j, ai_paths[i].verts[j].pos,
                                   ai_paths[i].verts[j].radius);
             ai_paths[i].verts[j].pos = pof::bsp::POFTranslate(ai_paths[i].verts[j].pos);
+            poffile.PATH_Get_Turrets(i, j, ai_paths[i].verts[j].turrets);
         }
     }
 
@@ -306,29 +321,12 @@ model_t::LoadFromPOF(std::string filename)
 
         poffile.OBJ2_Get_Name(i, obj->name);
         poffile.OBJ2_Get_Props(i, obj->properties);
-        int type;
-        poffile.OBJ2_Get_MoveType(i, type); // -1 = none, 1 = rotate
-        switch (type) {
-        case 1:
-            obj->movement_type = ROTATE;
-            break;
-        default:
-            obj->movement_type = MNONE;
-        }
-        poffile.OBJ2_Get_MoveAxis(i, type); // -1 = none, 1 = X, 2 = Z, 3 = Y
-        switch (type) {
-        case 0:
-            obj->movement_axis = MV_X;
-            break;
-        case 1:
-            obj->movement_axis = MV_Z;
-            break;
-        case 2:
-            obj->movement_axis = MV_Y;
-            break;
-        default:
-            obj->movement_axis = ANONE;
-        }
+
+        // The file's own encodings, kept as stored. The old mapping to local
+        // enums folded the distinct file values -1 and 0 into one, and 39
+        // retail submodels carry a 0.
+        poffile.OBJ2_Get_MoveType(i, obj->movement_type);
+        poffile.OBJ2_Get_MoveAxis(i, obj->movement_axis);
 
         // fast method
         int bspsz;

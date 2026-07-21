@@ -38,7 +38,12 @@ read_flat_poly(reader &r, const defpoints_t &points,
 
     pof::model::poly_t poly;
     poly.norm = POFTranslate(fpoly.normal);
+    poly.center = POFTranslate(fpoly.center);
+    poly.radius = fpoly.radius;
     poly.texture_id = -1;
+    poly.red = fpoly.red;
+    poly.green = fpoly.green;
+    poly.blue = fpoly.blue;
     poly.verts.resize(fpoly.nverts);
 
     for (int i = 0; i < fpoly.nverts; i++) {
@@ -62,6 +67,8 @@ read_tmap_poly(reader &r, const defpoints_t &points,
 
     pof::model::poly_t poly;
     poly.norm = POFTranslate(tpoly.normal);
+    poly.center = POFTranslate(tpoly.center);
+    poly.radius = tpoly.radius;
     poly.texture_id = tpoly.tmap_num;
     poly.verts.resize(tpoly.nverts);
 

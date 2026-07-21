@@ -294,6 +294,7 @@ struct insignia_chunk_t
 struct autocenter_chunk_t
 {
     geom::vec_t point{};
+    bool present = false; // the chunk appeared in the file
 };
 
 // 'GLOW' - hull running lights (fs2_open, not a version 2117 chunk).
