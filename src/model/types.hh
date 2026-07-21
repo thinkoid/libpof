@@ -5,7 +5,6 @@
 #pragma once
 
 #include <geometry/vec3d.hh>
-#include <geometry/transform.hh>
 
 #include <algorithm>
 #include <string>
@@ -69,8 +68,6 @@ struct sobj_t
 
     // hull radius, with editor override alongside
     float radius{};
-    float radius_override{};
-    bool radius_overridden{};
 
     geom::vec_t offset{}; // position relative to the parent subobject
     geom::vec_t geometric_center{};
@@ -78,10 +75,6 @@ struct sobj_t
     // axis-aligned bounding box, with editor overrides alongside
     geom::vec_t bounding_box_min_point{};
     geom::vec_t bounding_box_max_point{};
-    geom::vec_t bounding_box_min_point_override{};
-    geom::vec_t bounding_box_max_point_override{};
-    bool bounding_box_min_point_overridden{};
-    bool bounding_box_max_point_overridden{};
 
     std::string name;
     std::string properties;
@@ -90,35 +83,17 @@ struct sobj_t
     int movement_axis = ANONE; // ANONE | MV_X | MV_Y | MV_Z
 
     poly_array_t polygons;
-    void transform(model_t &model, int idx, const geom::transform_t &transform,
-                   const geom::vec_t &translation, bool transform_pivot,
-                   bool fixed_pivot);
 
 private:
-    void transform_before(model_t &model, int idx);
-    void transform_after(model_t &model, int idx,
-                        const geom::transform_t &transform,
-                        const geom::vec_t &translation,
-                        bool transform_pivot, bool fixed_pivot);
 };
 
 inline bool
 operator==(const sobj_t &t, const sobj_t &o)
 {
-    return t.parent_sobj == o.parent_sobj && t.radius == o.radius &&
-           t.radius_override == o.radius_override &&
-           t.radius_overridden == o.radius_overridden && t.offset == o.offset &&
+    return t.parent_sobj == o.parent_sobj && t.radius == o.radius && t.offset == o.offset &&
            t.geometric_center == o.geometric_center &&
            t.bounding_box_min_point == o.bounding_box_min_point &&
-           t.bounding_box_min_point_overridden ==
-               o.bounding_box_min_point_overridden &&
-           t.bounding_box_min_point_override ==
-               o.bounding_box_min_point_override &&
            t.bounding_box_max_point == o.bounding_box_max_point &&
-           t.bounding_box_max_point_overridden ==
-               o.bounding_box_max_point_overridden &&
-           t.bounding_box_max_point_override ==
-               o.bounding_box_max_point_override &&
            t.name == o.name && t.properties == o.properties &&
            t.movement_type == o.movement_type &&
            t.movement_axis == o.movement_axis && t.polygons == o.polygons;
@@ -148,8 +123,6 @@ struct eye_pos_t
     geom::vec_t sobj_offset{}; // offset from subobject
     geom::vec_t norm{ 0, 0, 1 };
 
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -170,8 +143,6 @@ struct special_t
     geom::vec_t point{}; // location of the special point
     float radius{}; // radius of its sphere of influence
 
-    void transform(model_t &model, const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -189,8 +160,6 @@ struct hardpoint_t
 {
     geom::vec_t point{};
     geom::vec_t norm{ 0, 0, 1 };
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 inline bool
 operator==(const hardpoint_t &t, const hardpoint_t &o)
@@ -204,8 +173,6 @@ struct slot_t
 {
     int type = GUN; // GUN/MISSILE
     hardpoint_array_t muzzles;
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -226,8 +193,6 @@ struct turret_t
     geom::vec_t norm{}; // rest/aim direction
     geom::vec_array_t fire_points; // barrel muzzle positions
 
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -246,8 +211,6 @@ struct dock_point_t
     std::string properties; // notes below
     std::vector< int > paths; // indices into the model's ai_paths
     hardpoint_array_t dockpoints;
-    void transform(model_t &model, const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -266,8 +229,6 @@ struct thrust_glow_t
     geom::vec_t norm{ 0, 0, -1 }; // used to tell if behind glow
     float radius{};
 
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -282,8 +243,6 @@ struct thruster_t
 {
     thrust_glow_array_t glow_points;
     std::string properties;
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -299,8 +258,6 @@ struct shield_triangle_t
 {
     geom::vec_t norm{};
     geom::vec_t corners[3]{};
-    void transform(model_t &model, const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -321,8 +278,6 @@ struct insig_face_t
     float u[3]{};
     float v[3]{};
 
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -347,8 +302,6 @@ struct insig_generator_t
     float distance = 0.005f; // offset above the hull surface
     int subdivision = 128; // tessellation subdivisions
     float merge_eps = 0.9999f; // threshold for merging near-coincident verts
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -365,8 +318,6 @@ struct insig_t
     insig_face_array_t faces;
 
     insig_generator_t generator;
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -384,8 +335,6 @@ struct pvert_t
     geom::vec_t pos{};
     float radius{};
 
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -401,8 +350,6 @@ struct path_t
     std::string name;
     std::string parent; // name of the subobject this path is attached to
     pvert_array_t verts;
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -429,8 +376,6 @@ struct glow_bank_t
     std::string properties;
     thrust_glow_array_t lights; // the individual glow points
 
-    void transform(const geom::transform_t &transform,
-                   const geom::vec_t &translation);
 };
 
 inline bool
@@ -448,18 +393,10 @@ using glow_bank_array_t = std::vector< glow_bank_t >;
 struct header_data
 {
     // ++++ "header" information ++++ //HDR2
-    float max_radius{}; // maximum radius of entire ship
-    float max_radius_override{}; // custom maximum radius of entire ship
-    bool max_radius_overridden{};
+    float max_radius{}; // maximum radius of entire ship // custom maximum radius of entire ship
 
     geom::vec_t min_bounding{}; // min bounding box point
-    geom::vec_t max_bounding{}; // max bounding box point
-    geom::vec_t
-        min_bounding_override{}; // user-specified override for min bounding box point
-    geom::vec_t
-        max_bounding_override{}; // user-specified override for max bounding box point
-    bool min_bounding_overridden{};
-    bool max_bounding_overridden{};
+    geom::vec_t max_bounding{}; // max bounding box point // user-specified override for min bounding box point // user-specified override for max bounding box point
 
     std::vector< int > detail_levels; // indexes into the subobjects vector
     // defining "top level" for each sobj
@@ -479,13 +416,7 @@ inline bool
 operator==(const header_data &t, const header_data &h)
 {
     return t.max_radius == h.max_radius &&
-           t.max_radius_override == h.max_radius_override &&
-           t.max_radius_overridden == h.max_radius_overridden &&
            t.min_bounding == h.min_bounding && t.max_bounding == h.max_bounding &&
-           t.min_bounding_override == h.min_bounding_override &&
-           t.max_bounding_override == h.max_bounding_override &&
-           t.min_bounding_overridden == h.min_bounding_overridden &&
-           t.max_bounding_overridden == h.max_bounding_overridden &&
            t.detail_levels == h.detail_levels &&
            t.debris_pieces == h.debris_pieces && t.mass == h.mass &&
            t.mass_center == h.mass_center &&

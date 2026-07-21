@@ -34,7 +34,6 @@ pof_sources = files(
     'src/bsp/types.cc',
     'src/model/file.cc',
     'src/model/pmf_pof.cc',
-    'src/model/types.cc',
     'src/model/versions.cc',
     'src/pof/handler.cc',
     'src/util/nul_strings.cc',

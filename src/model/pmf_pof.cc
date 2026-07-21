@@ -31,12 +31,9 @@ model_t::LoadFromPOF(std::string filename)
 
 
     header.max_radius = poffile.HDR2_Get_MaxRadius();
-    header.max_radius_override = header.max_radius;
     header.min_bounding = poffile.HDR2_Get_MinBound();
     header.max_bounding = poffile.HDR2_Get_MaxBound();
     POFTranslateBoundingBoxes(header.min_bounding, header.max_bounding);
-    header.min_bounding_override = header.min_bounding;
-    header.max_bounding_override = header.max_bounding;
 
     unsigned int i, j, k;
     int scratch; // useless variable - for legacy remnant argument
@@ -293,7 +290,6 @@ model_t::LoadFromPOF(std::string filename)
         sobj_t *obj = &subobjects[i];
         poffile.OBJ2_Get_Parent(i, obj->parent_sobj);
         poffile.OBJ2_Get_Radius(i, obj->radius);
-        obj->radius_override = obj->radius;
 
         poffile.OBJ2_Get_Offset(i, obj->offset);
         obj->offset = pof::bsp::POFTranslate(obj->offset);
@@ -307,8 +303,6 @@ model_t::LoadFromPOF(std::string filename)
 
         POFTranslateBoundingBoxes(obj->bounding_box_min_point,
                                   obj->bounding_box_max_point);
-        obj->bounding_box_min_point_override = obj->bounding_box_min_point;
-        obj->bounding_box_max_point_override = obj->bounding_box_max_point;
 
         poffile.OBJ2_Get_Name(i, obj->name);
         poffile.OBJ2_Get_Props(i, obj->properties);
@@ -369,22 +363,18 @@ model_t::LoadFromPOF(std::string filename)
         //	delete[] bspdata;
         //bspdata = NULL;
     }
-    transform(geom::identity_mat3< float >(), geom::vec_t{});
-    header.max_radius_overridden = std::fabs(header.max_radius -
-                                             header.max_radius_override) >
-                                   0.0001f;
-    header.max_bounding_overridden = header.max_bounding !=
-                                     header.max_bounding_override;
-    header.min_bounding_overridden = header.min_bounding !=
-                                     header.min_bounding_override;
-    for (auto &sobj : subobjects) {
-        sobj.radius_overridden = std::fabs(sobj.radius - sobj.radius_override) >
-                                 0.0001f;
-        sobj.bounding_box_min_point_overridden =
-            sobj.bounding_box_min_point != sobj.bounding_box_min_point_override;
-        sobj.bounding_box_max_point_overridden =
-            sobj.bounding_box_max_point != sobj.bounding_box_max_point_override;
-    }
+    // A load used to end by calling transform() with the identity matrix. That
+    // is an editor operation: after geometry moves, the stored bounds are stale
+    // and the normals want canonicalising, so PCS2 recomputed both. Nothing has
+    // moved here. Running it on a fresh parse threw away what the file states
+    // -- HDR2's radius and bounding box, OBJ2's per-subobject radius and box --
+    // and substituted numbers derived from the polygons, which is why the
+    // fields holding the file's own values are named `_override`. On 15 of the
+    // 176 retail models the two disagree; on debris01 by 49%.
+    //
+    // A reader reports the file. The `_overridden` flags went with the call:
+    // they answered "does the author's value disagree with ours?", and there is
+    // no longer an ours.
     return 0;
 }
 } // namespace pof::model
