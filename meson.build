@@ -53,10 +53,14 @@ pof_lib = static_library(
 # What consumers link against. `override_dependency` lets a parent project write
 # dependency('libpof') and get this whether libpof is installed or vendored as a
 # subproject.
+# -fsigned-char travels with the dependency: the POF readers assume signed
+# char, and the headers carry inline code, so a consumer compiled without it
+# would disagree with the library about what a char is.
 libpof_dep = declare_dependency(
     link_with: pof_lib,
     include_directories: pof_inc,
     dependencies: boost_dep,
+    compile_args: cpp.get_supported_arguments('-fsigned-char'),
 )
 
 meson.override_dependency('libpof', libpof_dep)
