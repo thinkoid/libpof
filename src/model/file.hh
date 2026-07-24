@@ -51,6 +51,9 @@ private:
     bsp_cache_array_t bsp_cache;
     bool can_bsp_cache;
 
+    // The parse mirrors X on every point (POFTranslate in bsp/funcs.cc, a
+    // PCS2 inheritance); negating X also exchanges which corner is min and
+    // which is max on that axis, hence the swap.
     inline void POFTranslateBoundingBoxes(geom::vec_t &min,
                                           geom::vec_t &max)
     {
@@ -82,6 +85,7 @@ public:
     // Accessors
     const header_data &get_header() { return header; }
     void set_header(const header_data &h) { header = h; }
+    std::vector< std::string > get_textures() { return textures; }
     int GetVersion() const { return pof_version; }
     float GetMaxRadius();
     geom::vec_t GetAutoCenter();
@@ -102,9 +106,6 @@ public:
     glow_bank_t &Light(unsigned int idx);
 
     void SetObjectChanged(unsigned int idx);
-
-    //interface accessors
-    std::vector< std::string > get_textures() { return textures; }
 };
 
 
