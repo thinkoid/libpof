@@ -85,7 +85,7 @@ public:
     // Accessors
     const header_data &get_header() { return header; }
     void set_header(const header_data &h) { header = h; }
-    std::vector< std::string > get_textures() { return textures; }
+    const std::vector< std::string > &get_textures() const { return textures; }
     int GetVersion() const { return pof_version; }
     float GetMaxRadius();
     geom::vec_t GetAutoCenter();
@@ -106,6 +106,23 @@ public:
     glow_bank_t &Light(unsigned int idx);
 
     void SetObjectChanged(unsigned int idx);
+
+    // Const views of the remaining per-chunk vectors, for consumers that map
+    // the whole model rather than render it (the pof2glb converter). Same
+    // coordinate convention as everything above: libpof's X-mirrored space.
+    const sobj_array_t &get_subobjects() const { return subobjects; }
+    const std::vector< std::string > &get_model_info() const { return model_info; }
+    const eye_array_t &get_eyes() const { return eyes; }
+    const special_array_t &get_specials() const { return special; }
+    const slot_array_t &get_weapons() const { return weapons; }
+    const turret_array_t &get_turrets() const { return turrets; }
+    const dock_point_array_t &get_docking() const { return docking; }
+    const thruster_array_t &get_thrusters() const { return thrusters; }
+    const shield_t &get_shield() const { return shield_mesh; }
+    const insig_array_t &get_insignia() const { return insignia; }
+    const path_array_t &get_paths() const { return ai_paths; }
+    const glow_bank_array_t &get_glows() const { return light_arrays; }
+    bool autocentered() const { return has_autocenter; }
 };
 
 
